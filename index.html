@@ -63,7 +63,7 @@ let mapIndex=0,monsters=[];
 const NRO_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
 const nroData={maps:[],mobs:[],npcs:[],items:[],classes:[]},spriteCache={};
 function getSprite(path){if(!spriteCache[path]){const im=new Image();im.src=NRO_BASE+path;spriteCache[path]=im}return spriteCache[path]}
-async async function loadNroData(){try{const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];const data=await Promise.all(files.map(async file=>{const r=await fetch(NRO_BASE+file);if(!r.ok)throw Error(file);return r.json()}));[nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data;
+async function loadNroData(){try{const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];const data=await Promise.all(files.map(async file=>{const r=await fetch(NRO_BASE+file);if(!r.ok)throw Error(file);return r.json()}));[nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data;
 if(nroData.maps.length){const realMaps=[...nroData.maps].sort((a,b)=>a.id-b.id).slice(0,3);if(realMaps.length)maps=realMaps.map((m,i)=>({name:m.name||('Map '+m.id),id:m.id,length:2200+i*200,sky:['#78cbed','#9cb9d0','#80bca0'][i],ground:['#c49a62','#9b876b','#8a7951'][i],enemy:nroData.mobs[i]?.name||'Quái',npc:nroData.npcs[i]?.name||'NPC'}));}
 mapIndex=Math.min(mapIndex,maps.length-1);spawn();document.getElementById('zone').textContent=maps[mapIndex].name+' · KHU '+mapIndex;toast('Đã nạp dữ liệu NRO: bản đồ, quái, NPC, vật phẩm, kỹ năng');}catch(e){console.warn('DataNRO unavailable',e);toast('Không tải được máy chủ DataNRO · đang dùng dữ liệu dự phòng')}}
 function spawn(){
@@ -160,39 +160,52 @@ function drawMonster(m){
  text(m.template?.name||maps[mapIndex].enemy,x-5,y-22,10);
 }
 function drawPlayer(){
- let sx=player.x-camera,sy=player.y;
- const moving=Math.abs(player.vx||0)>.4&&!player.onGround?false:Math.abs(player.vx||0)>.4;
- const step=moving?Math.sin(tick*.28)*4:0;
- const bob=player.onGround?Math.abs(step)*.25:0;
- ctx.save();ctx.translate(sx+24,sy+62-bob);
+ const sx=Math.round(player.x-camera),sy=Math.round(player.y);
+ const running=Math.abs(player.vx||0)>.4&&player.onGround;
+ const airborne=!player.onGround;
+ const phase=tick*.24;
+ const stride=running?Math.sin(phase)*5:0;
+ const bodyBob=running?Math.abs(Math.sin(phase))*1.5:(!airborne?Math.sin(tick*.055)*1.1:0);
+ const jumpPose=airborne;
+ const attack=player.atk>0;
+ ctx.save();
+ ctx.translate(sx+24,sy+62-bodyBob);
  if(player.face<0)ctx.scale(-1,1);
- // Bóng chân và phong cách pixel-art, vẽ bằng khối màu sắc nét.
- ctx.fillStyle='#18212a88';ctx.beginPath();ctx.ellipse(0,1,17,4,0,0,Math.PI*2);ctx.fill();
  const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
  const outline='#35251f',skin='#f0bd91',skinShade='#c98768',hair='#29232b',hairHi='#55404a',cloth='#e7a33c',clothHi='#ffd16c',clothShade='#a94e2b',blue='#315f9a',blueHi='#6d9bd0',boot='#453b36';
- // Chân và giày thay đổi theo nhịp chạy.
- px(-11,-22+step,9,17,outline);px(-10,-21+step,7,14,blue);px(-13,-7+step,11,5,boot);
- px(2,-22-step,9,17,outline);px(3,-21-step,7,14,blue);px(1,-7-step,12,5,boot);
- // Thân áo võ phục.
- px(-13,-49,27,29,outline);px(-11,-48,23,25,cloth);px(-9,-46,9,21,clothHi);
- px(1,-45,9,20,clothShade);px(-3,-43,5,21,'#f4d18a');
- // Đai lưng và viền áo.
- px(-12,-27,25,4,outline);px(-10,-26,21,2,'#f3d88d');px(-2,-25,5,3,'#7b3e2b');
- // Cổ và đầu.
- px(-6,-55,12,8,skinShade);px(-5,-55,10,6,skin);
- px(-12,-76,25,23,outline);px(-10,-74,21,19,skin);px(-10,-74,5,16,skinShade);
- // Tóc nhọn kiểu nhân vật võ thuật, thiết kế nguyên bản.
- px(-12,-79,24,8,hair);px(-8,-85,8,9,hair);px(0,-88,8,11,hair);
- px(7,-82,8,8,hair);px(-13,-78,7,10,hairHi);px(-4,-81,6,4,hairHi);
- // Mắt và lông mày.
- px(4,-68,7,3,outline);px(8,-67,3,3,'#fff4d6');px(9,-67,2,2,'#24202a');
- // Tay hoạt ảnh.
- if(player.atk>0){
-   px(9,-47,13,8,outline);px(12,-46,13,5,skin);px(23,-47,4,7,skinShade);
-   ctx.strokeStyle='#fff0a1';ctx.lineWidth=4;ctx.beginPath();ctx.arc(14,-39,27,-1.05,.45);ctx.stroke();
+ // Bóng chân bám mặt đất, co lại khi nhảy.
+ ctx.fillStyle='#18212a88';ctx.beginPath();ctx.ellipse(0,jumpPose?8:1,jumpPose?11:17,3,0,0,Math.PI*2);ctx.fill();
+ // Chân: 4 nhịp chạy, tư thế gập khi nhảy.
+ if(jumpPose){
+  px(-12,-25,10,12,outline);px(-11,-24,7,10,blue);px(-16,-16,10,5,boot);
+  px(3,-24,10,12,outline);px(4,-23,7,10,blue);px(8,-14,10,5,boot);
  }else{
-   px(-18,-47,9,18,outline);px(-16,-45,6,13,clothShade);px(-17,-33,8,6,skin);
-   px(9,-47,9,17,outline);px(11,-45,6,12,cloth);px(13,-34,8,6,skin);
+  px(-11,-22+stride,9,17,outline);px(-10,-21+stride,7,14,blue);px(-13,-7+stride,11,5,boot);
+  px(2,-22-stride,9,17,outline);px(3,-21-stride,7,14,blue);px(1,-7-stride,12,5,boot);
+ }
+ // Thân áo và đai.
+ const lean=attack?2:0;
+ px(-13+lean,-49,27,29,outline);px(-11+lean,-48,23,25,cloth);
+ px(-9+lean,-46,9,21,clothHi);px(1+lean,-45,9,20,clothShade);
+ px(-3+lean,-43,5,21,'#f4d18a');
+ px(-12+lean,-27,25,4,outline);px(-10+lean,-26,21,2,'#f3d88d');px(-2+lean,-25,5,3,'#7b3e2b');
+ // Cổ, mặt và tóc.
+ px(-6+lean,-55,12,8,skinShade);px(-5+lean,-55,10,6,skin);
+ px(-12+lean,-76,25,23,outline);px(-10+lean,-74,21,19,skin);px(-10+lean,-74,5,16,skinShade);
+ px(-12+lean,-79,24,8,hair);px(-8+lean,-85,8,9,hair);px(lean,-88,8,11,hair);
+ px(7+lean,-82,8,8,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-81,6,4,hairHi);
+ px(4+lean,-68,7,3,outline);px(8+lean,-67,3,3,'#fff4d6');px(9+lean,-67,2,2,'#24202a');
+ // Tay thay đổi theo trạng thái chiến đấu, chạy và nhảy.
+ if(attack){
+  px(8,-48,13,8,outline);px(12,-47,13,5,skin);px(24,-48,5,7,skinShade);
+  ctx.strokeStyle='#fff0a1';ctx.lineWidth=4;ctx.beginPath();ctx.arc(14,-39,27,-1.05,.45);ctx.stroke();
+ }else if(jumpPose){
+  px(-18,-54,9,15,outline);px(-16,-53,6,11,clothShade);px(-21,-62,8,10,skin);
+  px(9,-55,9,14,outline);px(11,-54,6,10,cloth);px(17,-62,8,10,skin);
+ }else{
+  const armSwing=running?Math.sin(phase+Math.PI)*3:0;
+  px(-18,-47+armSwing,9,18,outline);px(-16,-45+armSwing,6,13,clothShade);px(-17,-33+armSwing,8,6,skin);
+  px(9,-47-armSwing,9,17,outline);px(11,-45-armSwing,6,12,cloth);px(13,-34-armSwing,8,6,skin);
  }
  if(player.ki<player.maxKi*.2){ctx.globalAlpha=.35;px(-18,-83,38,4,'#8cecff');ctx.globalAlpha=1}
  ctx.restore();
