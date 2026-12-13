@@ -1,0 +1,66 @@
+name: Temporary archive chunk bridge
+on:
+  push:
+    paths:
+      - ".github/workflows/bridge-release-chunks.yml"
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 "https://github.com/nrogame1ok-source/long-khi-online/releases/download/game-data-inspection/Teamobi2026.rar" -o Teamobi2026.rar
+          echo "aadf7b2e6d19b2a29026841725e7ef7f13b03576f2f35ba11c45f4514170377a  Teamobi2026.rar" | sha256sum -c -
+          split -b 90m -d -a 2 Teamobi2026.rar chunk_
+      - name: Upload chunk 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-00
+          path: chunk_00
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-01
+          path: chunk_01
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-02
+          path: chunk_02
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-03
+          path: chunk_03
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 04
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-04
+          path: chunk_04
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 05
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-05
+          path: chunk_05
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 06
+        uses: actions/upload-artifact@v4
+        with:
+          name: teamobi-chunk-06
+          path: chunk_06
+          compression-level: 0
+          retention-days: 1
