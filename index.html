@@ -141,10 +141,24 @@ async function precacheNroAssets(){
  }));
  console.info('NRO assets cached:',unique.length);
 }
+function getMapMobTemplates(map){
+ const explicit=map?.mobTemplateIds??map?.mobIds??map?.mobTemplates;
+ if(Array.isArray(explicit)){
+  const ids=explicit.map(v=>Number(typeof v==='object'?(v.mobTemplateId??v.id):v));
+  return ids.map(id=>nroData.mobs.find(m=>Number(m.mobTemplateId)===id)).filter(Boolean);
+ }
+ const single=map?.mobTemplateId;
+ if(single!=null){
+  const found=nroData.mobs.find(m=>Number(m.mobTemplateId)===Number(single));
+  return found?[found]:[];
+ }
+ // Maps.json chỉ chứa ID và tên map; khi không có danh sách quái theo map,
+ // dùng một nhóm mẫu từ MobTemplates.json để game vẫn có thể chơi thử.
+ return nroData.mobs.filter(t=>Number.isFinite(Number(t.mobTemplateId))).slice(0,8);
+}
 function spawn(){
  monsters=[];
- if(!nroData.mobs.length)return;
- const pool=nroData.mobs.filter(t=>Number.isFinite(Number(t.mobTemplateId))).slice(0,8);
+ const pool=getMapMobTemplates(maps[mapIndex]);
  pool.forEach((t,i)=>{
   const hp=Math.max(1,Number(t.hp)||1);
   const flying=Number(t.type)===4;
@@ -323,7 +337,7 @@ function drawPlayer(){
  ctx.clearRect(0,0,W,H);
  const mapImage=m.id!=null?getSprite('Maps/'+m.id+'.png'):null;
  if(mapImage&&mapImage.complete&&mapImage.naturalWidth){
-  if(mapImage.naturalWidth>W&&m.length!==mapImage.naturalWidth)m.length=mapImage.naturalWidth;
+  if(m.length!==Math.max(W,mapImage.naturalWidth))m.length=Math.max(W,mapImage.naturalWidth);
   ctx.fillStyle='#86c9e8';ctx.fillRect(0,0,W,H);
   const imageHeight=Math.min(H,mapImage.naturalHeight);
   ctx.drawImage(mapImage,Math.round(-camera),H-imageHeight);
@@ -501,7 +515,13 @@ function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(type){const price=type==='bean'?20:40;if(player.coin<price){toast('Không đủ xu!');return}player.coin-=price;if(type==='bean')bag.beans++;else bag.stones++;saveGame();openPanel('Cửa hàng');toast(type==='bean'?'Đã mua Đậu hồi phục!':'Đã mua Đá năng lượng!')}
 function upgradeGear(i){const cost=20+gearLevels.reduce((a,b)=>a+b,0)*10;if(bag.stones<1){toast('Cần 1 đá năng lượng!');return}if(player.coin<cost){toast('Cần '+cost+' xu để nâng cấp!');return}bag.stones--;player.coin-=cost;gearLevels[i]++;player.power+=i===2?12:8;if(i<2){player.maxHp+=10;player.hp+=10}saveGame();openPanel('Hành trang');toast('Nâng cấp thành công! '+['Áo','Quần','Găng','Giày'][i]+' +'+gearLevels[i])}
 function useBean(){if(bag.beans<1){toast('Không có đậu hồi phục!');return}if(player.hp>=player.maxHp){toast('HP đang đầy!');return}bag.beans--;player.hp=Math.min(player.maxHp,player.hp+50);saveGame();openPanel('Hành trang');toast('Đã dùng đậu hồi phục · +50 HP')}
-function travel(i){if(i>mapIndex+1)return;if(i>0&&quest<5){toast('Hoàn thành thử thách 5 quái để mở đường!');return}mapIndex=i;player.x=100;camera=0;spawn();document.getElementById('zone').textContent=maps[i].name+' · ID '+(maps[i].id??'?');closePanel();toast('Đã đến '+maps[i].name)}
+function travel(i){
+ if(!Number.isInteger(i)||i<0||i>=maps.length)return;
+ mapIndex=i;player.x=100;player.y=ground-59;player.vx=0;player.vy=0;camera=0;
+ spawn();
+ document.getElementById('zone').textContent=maps[i].name+' · ID '+(maps[i].id??'?');
+ closePanel();saveGame();toast('Đã đến '+maps[i].name);
+}
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
 window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.useBean=useBean;window.upgradeGear=upgradeGear;window.buyItem=buyItem;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
