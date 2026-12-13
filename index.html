@@ -47,6 +47,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
   <button class="uiBtn" onclick="openPanel('Kỹ năng')">Kỹ năng<small>Chiêu thức</small></button>
   <button class="uiBtn" onclick="openPanel('Nhiệm vụ')">Nhiệm vụ<small>Hành trình</small></button>
   <button class="uiBtn" onclick="openPanel('Bản đồ')">Bản đồ<small>Khu vực</small></button>
+  <button class="uiBtn" onclick="openPanel('Dữ liệu NRO')">Dữ liệu<small>Kiểm tra nguồn</small></button>
  </nav>
  <div id="combat"><button class="ctl attack" onclick="hit()">ĐÁNH<br>J</button><button class="ctl skill" onclick="blast()">CHƯỞNG<br>K</button></div>
 </footer>
@@ -77,6 +78,7 @@ const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/'
 const NRO_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
 const DATA_CACHE_NAME='longkhi-nro-data-v1';
 const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[]},spriteCache={};
+let nroDataFileStatus=[];
 function getSprite(path){
  const clean=String(path).split('/').filter(Boolean).join('/');
  const url=NRO_ASSET_BASE+clean;
@@ -104,6 +106,7 @@ async function loadNroData(){
   const results=await Promise.allSettled(files.map(readNroJson));
   const data=results.map(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value:[]);
   [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.itemOptions,nroData.classes,nroData.parts]=data.map(v=>Array.isArray(v)?v:[]);
+  nroDataFileStatus=files.map((file,i)=>({file,loaded:results[i].status==='fulfilled'&&Array.isArray(results[i].value),count:data[i].length,error:results[i].status==='rejected'?String(results[i].reason?.message||results[i].reason):''}));
   if(!nroData.classes.some(c=>Number(c.classId)===Number(player.classId)))player.classId=Number(nroData.classes[0]?.classId??0);
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
   if(ordered.length){
@@ -227,15 +230,6 @@ function drawNpc(x){
   const scale=Math.min(1,64/im.naturalWidth,76/im.naturalHeight);
   const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
   ctx.drawImage(im,Math.round(x-w/2),Math.round(420-h),w,h);
- }else if(t){
-  const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(b),w,h,c);
-  p(12,371,25,48,'#302a32');p(15,373,19,43,'#416b9b');
-  p(10,350,29,25,'#34272a');p(13,354,23,21,'#efc49a');
-  p(10,346,29,9,'#4b3328');p(8,352,7,15,'#4b3328');
-  p(17,362,3,3,'#34252a');p(27,362,3,3,'#34252a');
-  p(18,380,5,18,'#8fb4d9');p(26,380,5,18,'#8fb4d9');
-  p(13,414,10,9,'#493b35');p(29,414,10,9,'#493b35');
-  p(6,373,7,24,'#d8b18c');p(36,373,7,24,'#d8b18c');
  }
  if(t)text(t.name,x-25,338,12,'#fff2b6');
 }
@@ -256,15 +250,6 @@ function drawMonster(m){
   const scale=Math.min(1.15,64/im.naturalWidth,64/im.naturalHeight);
   const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
   ctx.drawImage(im,Math.round(x-w/2),Math.round(y+42-h+bob),w,h);
- }else if(m.template){
-  const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(y+b+bob),w,h,c);
-  p(8,8,38,29,'#30253b');p(12,4,30,31,'#8957a1');
-  p(13,0,8,10,'#d7c1e7');p(31,0,8,10,'#d7c1e7');
-  p(17,12,7,7,'#fff0a6');p(32,12,7,7,'#fff0a6');
-  p(19,14,3,4,'#25202d');p(34,14,3,4,'#25202d');
-  p(20,25,13,4,'#56324f');p(5,17,8,12,'#68427f');p(41,17,8,12,'#68427f');
-  p(12,34,11,9,'#45304e');p(32,34,11,9,'#45304e');
-  p(9,41,15,5,'#30253b');p(31,41,15,5,'#30253b');
  }
  if(m.template){
   const barW=64;
@@ -509,6 +494,27 @@ function renderItemOptionCatalog(query=''){
  const rows=options.map(option=>'<div class="slot" style="text-align:left"><b>'+escapeHtml(option.name||('Thuộc tính #'+option.id))+'</b><small>ID thuộc tính: '+escapeHtml(option.id)+' · Type: '+escapeHtml(option.type)+'</small></div>').join('');
  target.innerHTML='<p>'+options.length+'/'+nroData.itemOptions.length+' định nghĩa thuộc tính. Đây là danh mục loại thuộc tính, không phải option đã gắn lên từng món đồ.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy thuộc tính.</div>')+'</div>';
 }
+function renderPartsCatalog(query=''){
+ const target=document.getElementById('partsCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const rows=[];
+ nroData.parts.forEach((part,index)=>{
+  const entries=Array.isArray(part.pi)?part.pi:[];
+  entries.forEach(entry=>{
+   const row={type:part.type,id:entry?.id,dx:entry?.dx,dy:entry?.dy,index};
+   if(!q||[row.type,row.id,row.dx,row.dy,row.index].some(v=>String(v??'').toLocaleLowerCase('vi').includes(q)))rows.push(row);
+  });
+ });
+ const total=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
+ target.innerHTML='<p>'+rows.length+' mục khớp / '+total+' part mapping. Chỉ hiển thị đúng type, id, dx, dy từ Parts.json; chưa suy ra đường dẫn ảnh hoặc cách ghép sprite.</p><div class="slotgrid">'+(rows.slice(0,160).map(r=>'<div class="slot"><b>Type '+escapeHtml(r.type??'?')+'</b><small>ID '+escapeHtml(r.id??'?')+' · dx '+escapeHtml(r.dx??'?')+' · dy '+escapeHtml(r.dy??'?')+'</small></div>').join('')||'<div class="slot">Không có mục phù hợp.</div>')+'</div>'+(rows.length>160?'<p>Đang giới hạn 160 dòng đầu để tránh làm chậm trình duyệt.</p>':'');
+}
+function renderDataAudit(){
+ const target=document.getElementById('dataAudit');if(!target)return;
+ const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
+ const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
+ const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
+ target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn chỉ công bố ID và độ lệch dx/dy; chưa xác nhận file ảnh part để ghép nhân vật.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+}
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
  html+='<p>Danh mục tra cứu bên dưới lấy trực tiếp từ toàn bộ ItemTemplates.json. Đây là mẫu vật phẩm trong dữ liệu, không đồng nghĩa nhân vật đang sở hữu.</p>';
@@ -536,7 +542,9 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')">'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':'(Có thể đến)')+'</p>';
  }).join('');
-}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}document.getElementById('panelBody').innerHTML=html;if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}document.getElementById('window').style.display='block'}
+}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}else if(name==='Dữ liệu NRO'){
+ html='<div id="dataAudit"></div><hr><p><b>Tra cứu Parts.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm type, ID, dx hoặc dy..." oninput="renderPartsCatalog(this.value)"><div id="partsCatalog"></div>';
+}document.getElementById('panelBody').innerHTML=html;if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}if(name==='Dữ liệu NRO'){renderDataAudit();renderPartsCatalog('');}document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán chính thức; không tự tạo giao dịch.');}
 function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
@@ -548,7 +556,7 @@ function travel(i){
  closePanel();saveGame();toast('Đã đến '+maps[i].name);
 }
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
-window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;
+window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
 let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
