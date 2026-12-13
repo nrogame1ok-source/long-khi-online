@@ -55,10 +55,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
-let offlineDataReady=false;
+let offlineDataReady=false,offlineAssetStatus='';
 function updateConnectionStatus(){
  const el=document.getElementById('connectionStatus');
- if(el)el.textContent=navigator.onLine?(offlineDataReady?'Online · đã lưu offline':'Online · đang đồng bộ'):(offlineDataReady?'Offline · data đã lưu':'Offline · chưa có cache');
+ if(el){const cacheNote=offlineAssetStatus?' · ảnh '+offlineAssetStatus:'';el.textContent=navigator.onLine?(offlineDataReady?'Online · data đã lưu'+cacheNote:'Online · đang đồng bộ'):(offlineDataReady?'Offline · data đã lưu'+cacheNote:'Offline · chưa có cache');}
 }
 window.addEventListener('online',updateConnectionStatus);
 window.addEventListener('offline',updateConnectionStatus);
@@ -88,8 +88,9 @@ async function readNroJson(file){
  try{
   const response=await fetch(url);
   if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
-  if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);cache.put(url,response.clone()).catch(()=>{});}
-  return await response.json();
+  const payload=await response.clone().json();
+  if('caches' in window){try{const cache=await caches.open(DATA_CACHE_NAME);await cache.put(url,response.clone())}catch(cacheError){console.warn('Không lưu được JSON vào cache:',file,cacheError)}}
+  return payload;
  }catch(error){
   try{
    if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);const saved=await cache.match(url);if(saved)return await saved.json();}
@@ -117,10 +118,12 @@ async function loadNroData(){
    mapIndex=savedIndex>=0?savedIndex:Math.max(0,Math.min(savedMapIndex,maps.length-1));
   }
   spawn();
-  if('caches' in window)precacheNroAssets().then(()=>{offlineDataReady=true;updateConnectionStatus()}).catch(e=>console.warn('Asset cache:',e));
+  const missing=files.filter((file,i)=>results[i].status!=='fulfilled');
+  offlineDataReady=missing.length===0;
+  updateConnectionStatus();
+  if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;updateConnectionStatus()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
-  const missing=files.filter((file,i)=>results[i].status!=='fulfilled');
   toast('Đã nạp data: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm'+(missing.length?' · thiếu '+missing.length+' tệp':''));
  }catch(e){
   console.warn('DataNRO unavailable; giữ cache/dữ liệu dự phòng',e);
@@ -138,12 +141,11 @@ async function precacheNroAssets(){
  nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.icon??skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
  const cache=await caches.open(DATA_CACHE_NAME);
  const unique=[...new Set(paths)];
- await Promise.all(unique.map(async path=>{
-  const url=NRO_ASSET_BASE+path;
-  if(await cache.match(url))return;
-  try{const response=await fetch(url);if(response.ok)await cache.put(url,response.clone())}catch(e){}
- }));
- console.info('NRO assets cached:',unique.length);
+ let cursor=0,saved=0,failed=0;
+ async function worker(){while(cursor<unique.length){const index=cursor++;const url=NRO_ASSET_BASE+unique[index];try{if(await cache.match(url)){saved++;continue}const response=await fetch(url);if(response.ok){await cache.put(url,response.clone());saved++}else failed++}catch(e){failed++}}}
+ await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));
+ console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);
+ return {total:unique.length,saved,failed};
 }
 function getMapMobTemplates(map){
  const explicit=map?.mobTemplateIds??map?.mobIds??map?.mobTemplates;
