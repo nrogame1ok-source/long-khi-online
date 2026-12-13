@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Long Khí Online</title>
+<meta name="theme-color" content="#19263a"><link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{--ink:#f7edcf;--gold:#f3c96b;--panel:#19263a;--line:#65758b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101723;color:var(--ink);font:14px Tahoma,Arial,sans-serif;touch-action:manipulation}
+#stage{height:100dvh;display:flex;align-items:center;justify-content:center;padding:8px;background:radial-gradient(ellipse at 50% 0,#35465c,#0d1420 70%)}
+#shell{width:min(1100px,100%);display:flex;flex-direction:column;gap:6px}
+#top{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.panel{background:linear-gradient(#283b55,#142236);border:2px solid #77859a;border-radius:7px;box-shadow:inset 0 0 0 1px #0b1523,0 2px 4px #0008;padding:6px 9px}
+.brand{font-weight:900;color:#ffe08a;letter-spacing:1px;min-width:155px;text-shadow:1px 2px #633}
+.stats{display:flex;gap:8px;align-items:center;flex:1;min-width:260px}.stat{min-width:130px;font-size:12px}.bar{height:9px;background:#090f18;border:1px solid #65758b;border-radius:8px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;width:100%}.hp{background:linear-gradient(90deg,#a92332,#ff7770)}.ki{background:linear-gradient(90deg,#0876bb,#6eeaff)}.exp{background:linear-gradient(90deg,#a16b18,#ffe17a)}
+#numbers{font-size:12px;line-height:1.7;white-space:nowrap}
+#viewport{position:relative;border:3px solid #8b9ab0;border-radius:8px;overflow:hidden;background:#80c9e8;box-shadow:0 5px 18px #0009}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+#zone{position:absolute;left:10px;top:8px;color:#fff5d5;text-shadow:1px 2px #26364c;font-weight:bold;font-size:13px;pointer-events:none}
+#hint{position:absolute;right:9px;top:8px;color:white;text-shadow:1px 2px #26364c;font-size:11px;pointer-events:none}
+#toast{position:absolute;top:42px;left:50%;transform:translateX(-50%);background:#17243aee;border:1px solid #e3c77c;border-radius:6px;padding:7px 12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;z-index:5}
+#bottom{display:flex;gap:6px;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.uiBtn,.ctl{border:1px solid #8b9ab0;border-radius:6px;background:linear-gradient(#405b7b,#1b2b42);color:#fff1c9;padding:8px 12px;font-weight:bold;box-shadow:inset 0 1px #ffffff22;cursor:pointer}.uiBtn:active,.ctl:active{filter:brightness(1.35);transform:translateY(1px)}.uiBtn small{display:block;color:#a9c9e5;font-size:10px;font-weight:normal}
+#combat{display:flex;gap:5px}.ctl{min-width:58px;min-height:43px}.ctl.attack{background:linear-gradient(#9c513f,#522a2b)}.ctl.skill{background:linear-gradient(#286c9a,#183b63)}
+#window{position:absolute;inset:12% 18%;z-index:4;background:#18283eee;border:2px solid #d4b76d;border-radius:8px;box-shadow:0 8px 30px #000b;padding:12px;display:none;overflow:auto}
+#window h3{margin:0 0 9px;color:#ffe08a;text-align:center}#window .close{float:right;padding:4px 9px}#window p{line-height:1.55;margin:7px 0}.slotgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.slot{border:1px solid #71839a;background:#0e1a2b;border-radius:5px;min-height:58px;padding:7px;text-align:center;font-size:11px}.slot b{display:block;color:#ffdb85;font-size:12px;margin-bottom:5px}
+#touch{display:none;justify-content:space-between;gap:8px;user-select:none}.touchgroup{display:flex;gap:5px}
+@media(max-width:650px){#stage{padding:4px}#shell{gap:4px}.brand{min-width:100%;text-align:center}.stats{min-width:100%}.stat{flex:1;min-width:0}#numbers{display:none}#viewport{border-width:2px}#bottom{gap:4px}.actions{gap:3px}.uiBtn{padding:7px 8px;font-size:11px}.uiBtn small{display:none}#touch{display:flex}.ctl{min-width:48px;min-height:42px;padding:6px;font-size:12px}#window{inset:8% 5%;}}
+</style></head>
+<body><div id="stage"><main id="shell">
+<header id="top">
+ <div class="panel brand">LONG KHÍ ONLINE <small style="display:block;font-size:10px;color:#b9c8d8">Hành trình chiến binh · <span id="connectionStatus">Đang kết nối</span></small></div>
+ <div class="panel stats">
+  <div class="stat">HP <b id="hpv">180/180</b><div class="bar"><i id="hpbar" class="hp"></i></div></div>
+  <div class="stat">KI <b id="kiv">120/120</b><div class="bar"><i id="kibar" class="ki"></i></div></div>
+  
+ </div>
+ <div class="panel" id="numbers">Cấp <b id="lv">1</b><br>Sức mạnh <b id="power">120</b><br></div>
+</header>
+<section id="viewport"><canvas id="game" width="960" height="540"></canvas><div id="zone">LÀNG GIÓ · KHU 0</div><div id="hint">A/D di chuyển · Space nhảy · J đánh · K chưởng · E nói chuyện</div><div id="toast"></div>
+<div id="window"><button class="uiBtn close" onclick="closePanel()">Đóng ✕</button><h3 id="panelTitle">Hành trang</h3><div id="panelBody"></div></div>
+</section>
+<footer id="bottom">
+ <nav class="actions">
+  <button class="uiBtn" onclick="openPanel('Nhân vật')">Nhân vật<small>Thông tin</small></button>
+  <button class="uiBtn" onclick="openPanel('Hành tinh')">Hành tinh<small>Trái đất · Namek · Xayda</small></button>
+  <button class="uiBtn" onclick="openPanel('Hành trang')">Hành trang<small>Trang bị · vật phẩm</small></button>
+  <button class="uiBtn" onclick="openPanel('Kỹ năng')">Kỹ năng<small>Chiêu thức</small></button>
+  <button class="uiBtn" onclick="openPanel('Nhiệm vụ')">Nhiệm vụ<small>Hành trình</small></button>
+  <button class="uiBtn" onclick="openPanel('Bản đồ')">Bản đồ<small>Khu vực</small></button>
+  <button class="uiBtn" onclick="openPanel('Sổ quái')">Sổ quái<small>Luyện tập</small></button>
+  <button class="uiBtn" onclick="openPanel('Dữ liệu NRO')">Dữ liệu<small>Kiểm tra nguồn</small></button>
+ </nav>
+ <div id="combat"><button class="ctl attack" onclick="hit()">ĐÁNH<br>J</button><button class="ctl skill" onclick="blast()">CHƯỞNG<br>K</button></div>
+</footer>
+<div id="touch"><div class="touchgroup"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button><button class="ctl" data-key="jump">▲</button></div><div class="touchgroup"><button class="ctl attack" data-key="hit">ĐÁNH</button><button class="ctl skill" data-key="blast">CHƯỞNG</button><button class="ctl" data-key="talk">NPC</button></div></div>
+</main></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
+let offlineDataReady=false,offlineAssetStatus='',offlineAssetFailureCount=0;
+function updateConnectionStatus(){
+ const el=document.getElementById('connectionStatus');
+ if(el){const cacheNote=offlineAssetStatus?' · ảnh '+offlineAssetStatus:'';el.textContent=navigator.onLine?(offlineDataReady?'Online · data đã lưu'+cacheNote:'Online · đang đồng bộ'):(offlineDataReady?'Offline · data đã lưu'+cacheNote:'Offline · chưa có cache');}
+}
+window.addEventListener('online',updateConnectionStatus);
+window.addEventListener('offline',updateConnectionStatus);
+updateConnectionStatus();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.register('./sw.js').then(()=>console.info('Offline cache ready')).catch(e=>console.warn('Service worker:',e));
+}
+let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false,classId:0,planetId:'earth',meleeSkillId:null,kiSkillId:null};
+let camera=0,keys={},tick=0,projectiles=[],gearLevels=[0,0,0,0],toastTimer;
+let questState={active:null,completed:[],tokens:0};
+function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,planetId:player.planetId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,questState,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
+let savedMapId=null,savedMapIndex=0,hasSavedPlanetChoice=false;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});hasSavedPlanetChoice=['earth','namek','xayda'].includes(s.player?.planetId);if(!hasSavedPlanetChoice)player.planetId='earth';savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;questState=s.questState&&typeof s.questState==='object'?{active:s.questState.active||null,completed:Array.isArray(s.questState.completed)?s.questState.completed:[],tokens:Math.max(0,Number(s.questState.tokens)||0)}:questState;}}catch(e){}}
+let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
+let mapIndex=0,monsters=[];
+const NRO_DATA_BASE='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/Server1/';
+const NRO_EXTRA_DATA_BASE='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/';
+const NRO_FALLBACK_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
+const NRO_ASSET_BASE='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/';
+const NRO_MAP_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
+const DATA_CACHE_NAME='longkhi-nro-data-v2';
+const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[],skillOptions:[],mobFrames:[],mapTiles:[],effectFrames:[],effectAnim:[],effectMissing:[],iconMissing:[],iconSizes:{}},spriteCache={};
+let mobFramesById=new Map(),mapTilesById=new Map();
+let nroDataFileStatus=[];
+
+let npcPositionRecords=[];
+let npcPositionByMap=new Map();
+let npcPositionSourceMeta=null;
+let npcPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,noSprite:0,invalid:0,duplicates:0,error:''};
+let mobPositionRecords=[];
+let mobPositionByMap=new Map();
+let mobPositionSourceMeta=null;
+let mobPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,invalid:0,duplicates:0,error:''};
+function normalizeNroPositionName(value){
+ return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function rebuildNpcPositionIndex(){
+ const mapById=new Map(nroData.maps.map(item=>[Number(item.id),item]));
+ const npcById=new Map(nroData.npcs.map(item=>[Number(item.npcTemplateId),item]));
+ const grouped=new Map(),seen=new Set();
+ let accepted=0,rejected=0,noSprite=0,invalid=0,duplicates=0;
+ npcPositionRecords.forEach(record=>{
+  if(!record||typeof record!=='object'){invalid++;return;}
+  const mapId=Number(record.mapId),npcId=Number(record.npcTemplateId);
+  const map=mapById.get(mapId),template=npcById.get(npcId);
+  if(!Number.isInteger(mapId)||!Number.isInteger(npcId)||!map||!template||
+   normalizeNroPositionName(map.name)!==normalizeNroPositionName(record.mapName)||
+   normalizeNroPositionName(template.name)!==normalizeNroPositionName(record.npcName)){
+   rejected++;return;
+  }
+  // Ảnh NPC ghép sẵn được lấy theo npcTemplateId; chỉ 4, 50, 51 thiếu ảnh trong nguồn.
+  // Vẫn giữ vị trí và tương tác cho NPC thiếu ảnh, chỉ bỏ phần vẽ sprite.
+  if([4,50,51].includes(npcId))noSprite++;
+  const x=Number(record.x),y=Number(record.y);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0){invalid++;return;}
+  const key=mapId+':'+npcId+':'+x+':'+y;
+  if(seen.has(key)){duplicates++;return;}
+  seen.add(key);
+  if(!grouped.has(mapId))grouped.set(mapId,[]);
+  grouped.get(mapId).push({mapId,npcTemplateId:npcId,mapName:map.name,npcName:template.name,x,y,template,key});
+  accepted++;
+ });
+ npcPositionByMap=grouped;
+ npcPositionSourceStatus={loaded:true,total:npcPositionRecords.length,accepted,rejected,noSprite,invalid,duplicates,error:''};
+}
+function rebuildMobPositionIndex(){
+ const mapById=new Map(nroData.maps.map(item=>[Number(item.id),item]));
+ const mobById=new Map(nroData.mobs.map(item=>[Number(item.mobTemplateId),item]));
+ const grouped=new Map(),seen=new Set();
+ let accepted=0,rejected=0,invalid=0,duplicates=0;
+ mobPositionRecords.forEach(record=>{
+  if(!record||typeof record!=='object'){invalid++;return;}
+  const mapId=Number(record.mapId),mobId=Number(record.mobTemplateId);
+  const map=mapById.get(mapId),template=mobById.get(mobId);
+  if(!Number.isInteger(mapId)||!Number.isInteger(mobId)||!map||!template||
+   normalizeNroPositionName(map.name)!==normalizeNroPositionName(record.mapName)||
+   normalizeNroPositionName(template.name)!==normalizeNroPositionName(record.mobName)){
+   rejected++;return;
+  }
+  const x=Number(record.x),y=Number(record.y),level=Number(record.level),hp=Number(record.hp);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||!Number.isInteger(level)||level<0||!Number.isFinite(hp)||hp<1){invalid++;return;}
+  const key=mapId+':'+mobId+':'+x+':'+y+':'+level+':'+hp;
+  if(seen.has(key)){duplicates++;return;}
+  seen.add(key);
+  if(!grouped.has(mapId))grouped.set(mapId,[]);
+  grouped.get(mapId).push({mapId,mobTemplateId:mobId,mapName:map.name,mobName:template.name,x,y,level,hp,template,key});
+  accepted++;
+ });
+ mobPositionByMap=grouped;
+ mobPositionSourceStatus={loaded:true,total:mobPositionRecords.length,accepted,rejected,invalid,duplicates,error:''};
+}
+async function readLocalJson(file){
+ const response=await fetch('./'+file);
+ if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
+ return await response.json();
+}
+function getAssetUrl(path){
+ const clean=String(path).split('/').filter(Boolean).join('/');
+ let match;
+ if((match=clean.match(/^Icons\/(\d+)\.png$/))){const id=Number(match[1]);return NRO_ASSET_BASE+'Icons/'+Math.floor(id/1000)+'/'+id+'.png';}
+ if(clean.startsWith('Maps/'))return NRO_MAP_ASSET_BASE+clean;
+ if(clean.startsWith('NPCs/'))return NRO_ASSET_BASE+'NpcHinh/'+clean.slice(5);
+ if(clean.startsWith('Monsters/'))return NRO_ASSET_BASE+'Mobs/'+clean.slice(9);
+ if(clean.startsWith('NpcHinh/')||clean.startsWith('MobHinh/')||clean.startsWith('Mobs/')||clean.startsWith('Effects/')||clean.startsWith('EffectHinh/'))return NRO_ASSET_BASE+clean;
+ return NRO_ASSET_BASE+clean;
+}
+function getIconUrl(id){const value=Number(id);if(!Number.isInteger(value)||value<0)return '';if(Object.keys(nroData.iconSizes||{}).length&&!Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(value)))return '';return getAssetUrl('Icons/'+value+'.png')}
+function getSprite(path){
+ const url=getAssetUrl(path);
+ if(!spriteCache[url]){
+  const im=new Image();im.decoding='async';spriteCache[url]=im;
+  if('caches' in window)caches.open(DATA_CACHE_NAME).then(cache=>cache.match(url)).then(async response=>{
+   if(response&&response.type!=='opaque'){const blob=await response.blob();if(blob.size){im.src=URL.createObjectURL(blob);return;}}
+   im.src=url;
+  }).catch(()=>{im.src=url});else im.src=url;
+ }
+ return spriteCache[url];
+}
+
+function getNroDataUrl(file){return file.includes('/')?NRO_EXTRA_DATA_BASE+file:NRO_DATA_BASE+file}
+async function readNroJson(file){
+ const url=getNroDataUrl(file);
+ const readAndCache=async target=>{
+  const response=await fetch(target);if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
+  const payload=await response.clone().json();
+  if('caches' in window){try{const cache=await caches.open(DATA_CACHE_NAME);await cache.put(target,response.clone())}catch(cacheError){console.warn('Không lưu được JSON vào cache:',file,cacheError)}}
+  return payload;
+ };
+ try{return await readAndCache(url)}
+ catch(primaryError){
+  try{if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);const saved=await cache.match(url);if(saved&&saved.type!=='opaque')return await saved.json();}}catch(cacheError){console.warn('Offline cache unavailable',cacheError)}
+  if(!file.includes('/')){
+   const fallbackUrl=NRO_FALLBACK_DATA_BASE+file;
+   try{return await readAndCache(fallbackUrl)}
+   catch(fallbackError){
+    try{if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);const saved=await cache.match(fallbackUrl);if(saved&&saved.type!=='opaque')return await saved.json();}}catch(cacheError){}
+    throw fallbackError;
+   }
+  }
+  throw primaryError;
+ }
+}
+async function verifyOfflineDataCache(files){
+ if(!('caches' in window))return false;
+ try{
+  const cache=await caches.open(DATA_CACHE_NAME);
+  const checks=await Promise.all(files.map(async file=>{
+   const url=getNroDataUrl(file);let response=await cache.match(url);
+   if(!response&&!file.includes('/'))response=await cache.match(NRO_FALLBACK_DATA_BASE+file);
+   if(!response||response.type==='opaque')return false;
+   try{await response.clone().json();return true}catch(e){return false}
+  }));
+  return checks.every(Boolean);
+ }catch(e){return false}
+}
+
+async function loadNroData(){
+ try{
+  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json','EffectHinh/Anim.json','Effects/KhongCo.json','Icons/KhongCo.json'];
+  const results=await Promise.allSettled(files.map(readNroJson));
+  const values=results.map(r=>r.status==='fulfilled'?r.value:null),arr=i=>Array.isArray(values[i])?values[i]:[];
+  nroData.maps=arr(0);nroData.mobs=arr(1);nroData.npcs=arr(2);nroData.items=arr(3);nroData.itemOptions=arr(4);nroData.classes=arr(5);nroData.parts=arr(6);nroData.skillOptions=arr(7);nroData.mobFrames=arr(8);nroData.mapTiles=arr(9);nroData.effectFrames=arr(10);nroData.effectAnim=arr(12);nroData.effectMissing=arr(13);nroData.iconMissing=arr(14);
+  nroData.iconSizes=values[11]&&typeof values[11]==='object'&&!Array.isArray(values[11])?values[11]:{};
+  mobFramesById=new Map(nroData.mobFrames.map(item=>[Number(item.mobTemplateId),item]));mapTilesById=new Map(nroData.mapTiles.map(item=>[Number(item.id),item]));
+  nroDataFileStatus=files.map((path,i)=>({file:path.split('/').pop(),path,loaded:results[i].status==='fulfilled',count:Array.isArray(values[i])?values[i].length:(values[i]&&typeof values[i]==='object'?Object.keys(values[i]).length:0),error:results[i].status==='rejected'?String(results[i].reason?.message||results[i].reason):''}));
+  try{const positionPayload=await readLocalJson('NpcMapPositions.json');if(positionPayload?.schemaVersion!==1||!Array.isArray(positionPayload.records))throw Error('Sai schema NpcMapPositions.json');npcPositionRecords=positionPayload.records;npcPositionSourceMeta=positionPayload.source||null;rebuildNpcPositionIndex();}
+  catch(positionError){npcPositionRecords=[];npcPositionByMap=new Map();npcPositionSourceMeta=null;npcPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,noSprite:0,invalid:0,duplicates:0,error:String(positionError?.message||positionError)};}
+  try{const mobPayload=await readLocalJson('MapMobPlacements.json');if(mobPayload?.schemaVersion!==1||!Array.isArray(mobPayload.records))throw Error('Sai schema MapMobPlacements.json');mobPositionRecords=mobPayload.records;mobPositionSourceMeta=mobPayload.source||null;rebuildMobPositionIndex();}
+  catch(mobPositionError){mobPositionRecords=[];mobPositionByMap=new Map();mobPositionSourceMeta=null;mobPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,invalid:0,duplicates:0,error:String(mobPositionError?.message||mobPositionError)};}
+  if(!nroData.classes.some(c=>Number(c.classId)===Number(player.classId)))player.classId=Number(nroData.classes[0]?.classId??0);
+  if(!hasSavedPlanetChoice)syncPlanetFromClass();
+  const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
+  if(ordered.length){maps=ordered.map(m=>{const tile=mapTilesById.get(Number(m.id)),tileWidth=Number(tile?.w||0)*24;return {...m,id:Number(m.id),name:String(m.name||('Map '+m.id)),length:Math.max(W,tileWidth||Number(m.mapTemplate?.width||m.width||0)*24||2200),sky:'#78cbed',ground:'#c49a62'};});const gohanIndex=maps.findIndex(m=>Number(m.id)===21);const savedIndex=savedMapId==null?-1:maps.findIndex(m=>String(m.id)===String(savedMapId));mapIndex=gohanIndex>=0?gohanIndex:(savedIndex>=0?savedIndex:Math.max(0,Math.min(savedMapIndex,maps.length-1)));if(gohanIndex>=0){player.x=120;player.y=ground-59;camera=0;}}
+  spawn();const missing=files.filter((file,i)=>results[i].status!=='fulfilled');offlineDataReady=await verifyOfflineDataCache(files);updateConnectionStatus();
+  if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;offlineAssetFailureCount=stats.failed;updateConnectionStatus();if(document.getElementById('dataAudit'))renderDataAudit()}).catch(e=>console.warn('Asset cache:',e));
+  const current=maps[mapIndex];document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
+  toast('Đã nạp '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm · '+nroData.classes.length+' hệ phái · '+nroData.skillOptions.length+' skill options'+(missing.length?' · thiếu '+missing.length+' tệp':''));
+ }catch(e){console.warn('DataNro unavailable; giữ cache/dữ liệu dự phòng',e);offlineDataReady=await verifyOfflineDataCache(['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json','EffectHinh/Anim.json','Effects/KhongCo.json','Icons/KhongCo.json']);updateConnectionStatus();spawn();toast('Chưa tải đủ dữ liệu NRO. Kiểm tra kết nối hoặc cache offline.');}
+}
+
+async function precacheNroAssets(){
+ if(!('caches' in window))return {total:0,saved:0,failed:0};
+ const paths=[];
+ nroData.mobs.forEach(m=>{const id=Number(m.mobTemplateId);if(Number.isInteger(id)){paths.push('Mobs/'+id+'.png');paths.push('MobHinh/'+id+'.png')}});
+ nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(Number.isInteger(id))paths.push('NpcHinh/'+id+'.png')});
+ const iconIds=new Set();nroData.items.forEach(item=>{const id=Number(item.iconID);if(Number.isInteger(id)&&Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id)))iconIds.add(id)});
+ nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.iconId);if(Number.isInteger(id)&&Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id)))iconIds.add(id)}));
+ [...iconIds].forEach(id=>paths.push('Icons/'+id+'.png'));const missingEffectIds=new Set(nroData.effectMissing.map(Number));
+ nroData.effectFrames.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id)&&!missingEffectIds.has(id))paths.push('Effects/'+id+'.png')});
+ nroData.effectAnim.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id))paths.push('EffectHinh/'+id+'.png')});
+ paths.push('Maps/21.png');
+ const cache=await caches.open(DATA_CACHE_NAME),unique=[...new Set(paths.map(getAssetUrl))];let cursor=0,saved=0,failed=0;
+ async function worker(){while(cursor<unique.length){const url=unique[cursor++];try{const existing=await cache.match(url);if(existing){saved++;continue}const response=await fetch(url,{mode:'no-cors'});if(response&&(response.ok||response.type==='opaque')){await cache.put(url,response.clone());saved++;}else failed++;}catch(e){failed++;}}}
+ await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));offlineAssetFailureCount=failed;console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);return {total:unique.length,saved,failed};
+}
+function getCurrentMapRenderScale(){return 1;}
+function getCurrentMapImage(){
+ const map=maps[mapIndex];
+ if(!map||map.id==null)return null;
+ const image=getSprite('Maps/'+Number(map.id)+'.png');
+ return image&&image.complete&&image.naturalWidth>0?image:null;
+}
+function getCurrentMapBounds(){
+ const map=maps[mapIndex];
+ if(!map||map.id==null)return {width:Infinity,height:Infinity,scale:1,imageReady:false};
+ const tile=mapTilesById.get(Number(map.id));
+ const image=getCurrentMapImage();
+ // Tọa độ NPC/quái là pixel map gốc; MapTiles quy đổi số ô sang pixel (24px/ô).
+ // Ảnh map được co về đúng kích thước nguồn để mọi tọa độ giữ nguyên.
+ return {
+  width:Number(tile?.w)>0?Number(tile.w)*24:(image?image.naturalWidth:Infinity),
+  height:Number(tile?.h)>0?Number(tile.h)*24:(image?image.naturalHeight:Infinity),
+  scale:1,
+  imageReady:!!image
+ };
+}
+function drawMapBackground(map){
+ if(!map||map.id==null)return false;
+ const image=getSprite('Maps/'+Number(map.id)+'.png');
+ if(!image||!image.complete||!image.naturalWidth)return false;
+ const bounds=getCurrentMapBounds();
+ const width=Number.isFinite(bounds.width)?bounds.width:image.naturalWidth;
+ const height=Number.isFinite(bounds.height)?bounds.height:image.naturalHeight;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(image,Math.round(-camera),0,width,height);
+ return true;
+}
+function getCurrentMapMobPlacements(){
+ const map=maps[mapIndex];
+ if(!map||map.id==null||!mobPositionSourceStatus.loaded)return [];
+ const records=mobPositionByMap.get(Number(map.id))||[];
+ if(!records.length)return [];
+ const bounds=getCurrentMapBounds();
+ return records.filter(record=>
+  Number.isInteger(record.x)&&Number.isInteger(record.y)&&
+  record.x>=0&&record.x<bounds.width&&record.y>=0&&record.y<=bounds.height
+ ).map(record=>({
+  template:record.template,x:record.x,y:record.y,
+  level:record.level,hp:record.hp,sourceX:record.x,sourceY:record.y,key:record.key
+ }));
+}
+function spawn(){
+ monsters=[];
+ const map=maps[mapIndex];
+ if(!map||map.id==null||!mobPositionSourceStatus.loaded)return;
+ const buildSpawn=()=>{
+  if(Number(maps[mapIndex]?.id)!==Number(map.id))return;
+  const placements=getCurrentMapMobPlacements();
+  placements.forEach((placement,i)=>{
+   const hp=Math.max(1,Number(placement.hp)||Number(placement.template?.hp)||1);
+   monsters.push({x:placement.x,y:placement.y-42,hp,max:hp,alive:true,phase:i%3,hit:0,template:placement.template,level:placement.level,spawnX:placement.x});
+  });
+ };
+ // Bố trí cộng đồng đã ở đơn vị pixel map gốc; MapTiles xác định biên map.
+ buildSpawn();
+}
+loadGame();spawn();loadNroData();
+
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function text(s,x,y,size=13,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px Tahoma';ctx.fillText(s,x,y)}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1700)}
+function drawCloud(x,y){ctx.save();ctx.globalAlpha=.88;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x+25,y,36,11,0,0,Math.PI*2);ctx.ellipse(x+13,y-8,17,13,0,0,Math.PI*2);ctx.ellipse(x+34,y-12,20,16,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8f0f7';ctx.fillRect(x+3,y+5,43,3);ctx.restore()}
+function drawEnvironment(m){
+ const theme=mapIndex===2?2:mapIndex===1?1:0;
+ const par=(v)=>((v-camera*v*.001)%2600+2600)%2600;
+ // Núi xa nhiều lớp, đường viền bậc pixel.
+ for(let layer=0;layer<3;layer++){
+  const base=310+layer*34,shift=par(.12+layer*.09);
+  for(let i=-1;i<7;i++){
+   const x=i*230-shift;
+   ctx.fillStyle=theme===2?['#668e78','#527c68','#3e6a58'][layer]:theme===1?['#9baeb1','#78979a','#5e7f7d'][layer]:['#a6c9b4','#7fb18e','#609b78'][layer];
+   ctx.beginPath();ctx.moveTo(x-35,base+48);ctx.lineTo(x-35,base+22);ctx.lineTo(x+10,base-22);ctx.lineTo(x+34,base-22);ctx.lineTo(x+72,base-65);ctx.lineTo(x+91,base-65);ctx.lineTo(x+145,base+2);ctx.lineTo(x+190,base+27);ctx.lineTo(x+230,base+48);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#dce9d1';ctx.beginPath();ctx.moveTo(x+58,base-48);ctx.lineTo(x+72,base-65);ctx.lineTo(x+91,base-65);ctx.lineTo(x+108,base-43);ctx.lineTo(x+88,base-50);ctx.lineTo(x+77,base-42);ctx.closePath();ctx.fill();
+  }
+ }
+ // Dải cỏ nền có bụi cây và thân cây pixel-art lặp theo chiều cuộn.
+ for(let i=-1;i<12;i++){
+  const x=i*112-((camera*.62)%112);
+  const h=theme===2?70:theme===1?58:50;
+  ctx.fillStyle=theme===2?'#315f48':theme===1?'#557c68':'#39794b';
+  ctx.fillRect(x+38,ground-h,12,h);
+  ctx.fillStyle='#694a32';ctx.fillRect(x+42,ground-h+22,4,h-22);
+  const leaf=theme===2?'#286744':theme===1?'#487b58':'#398b4b';
+  ctx.fillStyle=leaf;
+  ctx.fillRect(x+10,ground-h-17,68,27);ctx.fillRect(x+19,ground-h-31,49,19);ctx.fillRect(x+29,ground-h-42,28,16);
+  ctx.fillStyle=theme===2?'#55965b':'#6ab45d';
+  ctx.fillRect(x+18,ground-h-20,16,8);ctx.fillRect(x+42,ground-h-35,14,7);ctx.fillRect(x+58,ground-h-14,13,6);
+  ctx.fillStyle='#e1c27c';ctx.fillRect(x+34,ground-5,4,3);ctx.fillRect(x+67,ground-8,3,3);
+ }
+ // Mép đất, lớp đất cắt ngang, đá và cỏ tiền cảnh.
+ ctx.fillStyle=theme===2?'#604a35':theme===1?'#76634c':'#a77b4d';
+ ctx.fillRect(0,ground+13,W,H-ground-13);
+ ctx.fillStyle=theme===2?'#477c48':theme===1?'#6c9652':'#65a84c';
+ ctx.fillRect(0,ground,W,13);
+ ctx.fillStyle='#9bc96b';
+ for(let i=0;i<100;i++){const x=((i*47-camera*.83)%W+W)%W;ctx.fillRect(x,ground+(i%4)*3,3,2)}
+ for(let i=0;i<22;i++){const x=((i*71-camera*.71)%W+W)%W;const y=ground+20+(i%5)*13;ctx.fillStyle=i%2?'#795b42':'#8b7051';ctx.fillRect(x,y,12+(i%3)*4,5);ctx.fillStyle='#b18d62';ctx.fillRect(x+2,y,5,2)}
+ // Bụi cỏ sát mặt đất.
+ for(let i=0;i<35;i++){const x=((i*83-camera*.94)%W+W)%W;const y=ground-2-(i%3)*2;ctx.fillStyle=i%2?'#397b43':'#4e984b';ctx.fillRect(x,y-7,3,7);ctx.fillRect(x+3,y-4,3,4)}
+}
+// Vị trí nguồn là pixel map gốc. Chỉ kích hoạt khi map image tải được và cặp ID+tên khớp DataNRO.
+function getCurrentMapNpcPlacements(){
+ const map=maps[mapIndex];if(!map||map.id==null||!npcPositionSourceStatus.loaded)return [];
+ const records=npcPositionByMap.get(Number(map.id))||[];if(!records.length)return [];const bounds=getCurrentMapBounds();
+ return records.filter(r=>Number.isInteger(r.x)&&Number.isInteger(r.y)&&r.x>=0&&r.y>=0&&r.x<bounds.width&&r.y<=bounds.height)
+  .map(r=>({template:r.template,x:r.x*bounds.scale,y:r.y*bounds.scale,sourceX:r.x,sourceY:r.y,key:String(r.mapId)+':'+String(r.npcTemplateId)+':'+r.x+':'+r.y}));
+}
+
+let activeNpcPlacement=null;
+function isActiveNpcNearby(){
+ if(!activeNpcPlacement)return false;
+ const current=getCurrentMapNpcPlacements().find(p=>p.key===activeNpcPlacement.key);
+ if(!current)return false;
+ const playerAnchorY=player.y+59;
+ return Math.abs(player.x-current.x)<=110&&Math.abs(playerAnchorY-current.y)<=100;
+}
+function getCurrentNpcTemplate(){return isActiveNpcNearby()?activeNpcPlacement.template:null}
+function drawNpc(placement){
+ if(!placement)return;const t=placement.template,id=Number(t.npcTemplateId),im=getSprite('NpcHinh/'+id+'.png');
+ if(im&&im.complete&&im.naturalWidth){const scale=Math.min(1,64/im.naturalWidth,76/im.naturalHeight)*getCurrentMapRenderScale(),w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,Math.round(placement.x-camera-w/2),Math.round(placement.y-h),w,h);}
+ text(t.name||('NPC #'+id),placement.x-camera-30,placement.y-82,12,'#fff2b6');
+}
+
+function formatGameNumber(value){
+ const n=Number(value)||0;
+ if(n>=1e9)return (n/1e9).toFixed(n>=1e10?0:1)+'B';
+ if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:1)+'M';
+ if(n>=1e3)return (n/1e3).toFixed(n>=1e4?0:1)+'K';
+ return String(Math.floor(n));
+}
+function drawMonster(m){
+ const x=m.x-camera,y=m.y,foot=Math.round(y+42);if(!m.alive||x<-100||x>W+100)return;
+ const id=Number(m.template?.mobTemplateId),bob=Math.round(Math.sin(tick*.08+m.phase)*2),meta=mobFramesById.get(id),sheet=meta?getSprite('Mobs/'+id+'.png'):null;
+ let drewSprite=false;
+ if(meta&&sheet&&sheet.complete&&sheet.naturalWidth&&Array.isArray(meta.frames)&&meta.frames.length){
+  const anim=Array.isArray(meta.anim)&&meta.anim.length?meta.anim:[0],frameIndex=Number(anim[Math.floor(tick/7)%anim.length])||0,pieces=meta.frames[frameIndex]||meta.frames[0]||[],sourceScale=Math.max(1,Number(meta.scale)||1),worldScale=getCurrentMapRenderScale();
+  pieces.forEach(piece=>{const r=meta.rects?.[Number(piece.o)];if(!r)return;const sx=Number(r.x)*sourceScale,sy=Number(r.y)*sourceScale,sw=Number(r.w)*sourceScale,sh=Number(r.h)*sourceScale,dx=Math.round(x+Number(piece.dx||0)*worldScale),dy=Math.round(foot+Number(piece.dy||0)*worldScale+bob),dw=Number(r.w)*worldScale,dh=Number(r.h)*worldScale;if([sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)&&sw>0&&sh>0&&dw>0&&dh>0){ctx.drawImage(sheet,sx,sy,sw,sh,dx,dy,dw,dh);drewSprite=true;}});
+ }
+ if(!drewSprite){const im=Number.isFinite(id)?getSprite('MobHinh/'+id+'.png'):null;if(im&&im.complete&&im.naturalWidth){const scale=Math.min(1,64/im.naturalWidth,64/im.naturalHeight)*getCurrentMapRenderScale(),w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,Math.round(x-w/2),Math.round(foot-h+bob),w,h);drewSprite=true;}}
+ if(!drewSprite){const tone=(Number(id)||0)%3,body=['#8a9a52','#b66c42','#668db0'][tone],shade=['#596a32','#87472f','#405d82'][tone];ctx.fillStyle=shade;ctx.fillRect(Math.round(x-17),foot-27,34,24);ctx.fillStyle=body;ctx.fillRect(Math.round(x-15),foot-32,30,25);ctx.fillRect(Math.round(x-12),foot-43,24,15);ctx.fillStyle='#f4e4b0';ctx.fillRect(Math.round(x-8),foot-37,5,5);ctx.fillRect(Math.round(x+3),foot-37,5,5);ctx.fillStyle='#24202a';ctx.fillRect(Math.round(x-7),foot-36,2,3);ctx.fillRect(Math.round(x+4),foot-36,2,3);ctx.fillStyle=shade;ctx.fillRect(Math.round(x-12),foot-7,7,8);ctx.fillRect(Math.round(x+5),foot-7,7,8);}
+ if(m.template){const barW=64;rect(x-4,y-15,barW,5,'#202a37');rect(x-4,y-15,barW*Math.max(0,m.hp/m.max),5,'#ed5960');text(m.template.name||('Mob '+id),x-5,y-22,10);text(formatGameNumber(m.hp)+' / '+formatGameNumber(m.max),x-4,y+55,9,'#fff2b6');}
+}
+
+function drawPlayer(){
+ // Sprite nhân vật gốc chưa có trong tài nguyên được xác minh.
+ // Cố ý không vẽ avatar canvas thay thế; gameplay và tọa độ nhân vật vẫn hoạt động.
+}
+function draw(){
+ tick++;
+ const m=maps[mapIndex]||{name:'',sky:'#78cbed'};
+ ctx.clearRect(0,0,W,H);
+ // Ưu tiên ảnh map gốc từ DataNRO; chỉ dùng nền dự phòng khi ảnh chưa tải hoặc nguồn thiếu.
+ const mapImageReady=drawMapBackground(m);
+ if(!mapImageReady){
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){
+   const x=((i*230-tick*.22)%1250+1250)%1250-100;
+   const y=64+(i%3)*38;
+   rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
+  }
+  drawEnvironment(m);
+ }
+ getCurrentMapNpcPlacements().forEach(drawNpc);
+ monsters.forEach(drawMonster);
+ projectiles.forEach(b=>{
+  const x=b.x-camera;
+  ctx.fillStyle='#4cccf2';ctx.fillRect(Math.round(x-8),Math.round(b.y-5),16,10);
+  ctx.fillStyle='#eaffff';ctx.fillRect(Math.round(x-3),Math.round(b.y-3),7,6);
+ });
+ drawPlayer();
+ text('LONG KHÍ · '+m.name,18,28,15,'#20344b');
+}
+function killReward(x,y,target){recordQuestKill(target);saveGame()} 
+function update(){
+ const map=maps[mapIndex]||{length:2200};
+ player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);
+ if(player.vx)player.face=Math.sign(player.vx);
+ player.x=Math.max(20,Math.min((Number(map.length)||2200)-50,player.x+player.vx));
+ player.vy+=.55;
+ player.y+=player.vy;
+ if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;
+ if(player.atk>0)player.atk--;else player.action='';
+ if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);
+ monsters.forEach(m=>{
+  if(!m.alive)return;
+  const distance=player.x-m.x;
+  const rangeMove=Math.max(0,Number(m.template?.rangeMove)||0);
+  const speed=Math.max(0,Number(m.template?.speed)||0);
+  // Mô phỏng di chuyển cục bộ chỉ dùng hai trường số được DataNRO công bố.
+  // Không suy diễn enum type thành bay/đi/chủ động tấn công khi nguồn không định nghĩa enum.
+  if(rangeMove>0&&speed>0&&Math.abs(distance)<rangeMove&&Math.abs(distance)>55){
+   m.x+=Math.sign(distance)*Math.min(2,speed*.45);
+  }
+ });
+ projectiles.forEach(b=>{
+  if(b.dead)return;
+  b.x+=b.vx;
+  monsters.forEach(m=>{
+   if(!b.dead&&m.alive&&Math.abs(b.x-m.x)<32){
+    m.hp-=Math.max(1,Number(b.damage)||1);b.dead=true;
+    if(m.hp<=0){m.alive=false;killReward(m.x,m.y,m);toast('Đã hạ '+(m.template?.name||'quái'))}
+   }
+  });
+ });
+ projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);
+ camera=Math.max(0,Math.min((Number(map.length)||2200)-W,player.x-350));
+ document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;
+ document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;
+ document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';
+ document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';
+ document.getElementById('lv').textContent=player.level;
+ document.getElementById('power').textContent=player.power;
+}
+function getCurrentClass(){return nroData.classes.find(c=>Number(c.classId)===Number(player.classId))||nroData.classes[0]||null;}
+function planetLabel(id){return ({earth:'Trái đất',namek:'Namek',xayda:'Xayda'})[id]||'Trái đất';}
+function getPlanetClass(planetId){
+ const aliases={earth:['trai dat','earth'],namek:['namek'],xayda:['xayda']};
+ const names=aliases[planetId]||[];
+ return nroData.classes.find(cls=>names.includes(normalizeNroPositionName(cls.name)))||null;
+}
+function syncPlanetFromClass(){
+ const cls=getCurrentClass();if(!cls)return;
+ const name=normalizeNroPositionName(cls.name);
+ if(name==='namek')player.planetId='namek';
+ else if(name==='xayda')player.planetId='xayda';
+ else if(name==='trai dat'||name==='earth')player.planetId='earth';
+}
+function selectPlanet(id){
+ if(!['earth','namek','xayda'].includes(id))return;
+ player.planetId=id;
+ const cls=getPlanetClass(id);
+ if(cls){player.classId=Number(cls.classId);player.meleeSkillId=null;player.kiSkillId=null;}
+ saveGame();openPanel('Hành tinh');
+ toast(cls?'Đã chọn hệ phái '+planetLabel(id)+' · '+cls.name+'; sprite gốc chưa có':'Đã chọn metadata '+planetLabel(id)+'; sprite gốc chưa có trong nguồn đã xác minh');
+}
+function renderPlanetPanel(){
+ const current=player.planetId||'earth',cards=[{id:'earth',title:'Trái đất'},{id:'namek',title:'Namek'},{id:'xayda',title:'Xayda'}];
+ return '<p>Chọn hành tinh/hệ phái để lưu metadata nhân vật. Sprite người chơi gốc chưa đủ dữ liệu ghép chính xác; không vẽ canvas và không dùng ảnh NPC/quái thay thế.</p><div class="slotgrid">'+cards.map(card=>{
+  const cls=getPlanetClass(card.id),selected=current===card.id;
+  return '<div class="slot" style="text-align:left"><b>'+card.title+(selected?' · Đang chọn':'')+'</b><small>Sprite người chơi: chưa có mapping đầu/thân/chân mặc định và pose tương ứng.</small><small>'+(cls?'NClasses: '+escapeHtml(cls.name)+' · classId '+escapeHtml(cls.classId):'Chưa có class khớp tên trong NClasses.json')+'</small><button class="uiBtn" onclick="selectPlanet(&quot;'+card.id+'&quot;)">'+(selected?'Đang chọn':'Chọn metadata')+'</button></div>';
+ }).join('')+'</div><p>Parts.json có ID ảnh và offset; ảnh part được tra qua Icons/{floor(id/1000)}/{id}.png. Nhưng Parts không chỉ ra bộ part mặc định cho người chơi từng hành tinh, nên chưa thể dựng đúng sprite nhân vật.</p>';
+}
+
+function getSkillManaCost(template,entry){const amount=Math.max(0,Number(entry?.manaUse)||0),type=Number(template?.manaUseType)||0;return type===2?player.maxKi:type===1?player.maxKi*amount/100:amount;}
+function getSkillAction(wantsKi){
+ const cls=getCurrentClass();
+ const templates=(cls?.skillTemplates||[]).filter(t=>Number(t.type)===1&&Array.isArray(t.skills)&&t.skills.length);
+ const candidates=templates.map(template=>{
+  const levels=[...template.skills].sort((x,y)=>Number(x.point)-Number(y.point));
+  const unlocked=levels.filter(entry=>Number(entry.powRequire||0)<=player.power);
+  const entry=unlocked.length?unlocked[unlocked.length-1]:levels[0];
+  return {template,entry,cost:getSkillManaCost(template,entry)};
+ }).filter(x=>wantsKi?x.cost>0:x.cost===0);
+ const selectedId=wantsKi?player.kiSkillId:player.meleeSkillId;
+ return candidates.find(x=>selectedId!=null&&Number(x.template.id)===Number(selectedId))||candidates[0]||null;
+}
+function selectClass(id){
+ const cls=nroData.classes.find(c=>Number(c.classId)===Number(id));if(!cls)return;
+ player.classId=Number(cls.classId);syncPlanetFromClass();player.meleeSkillId=null;player.kiSkillId=null;
+ saveGame();openPanel('Kỹ năng');toast('Đã chọn hệ phái '+cls.name);
+}
+function selectSkill(id,kind){
+ const cls=getCurrentClass(),skill=(cls?.skillTemplates||[]).find(t=>Number(t.id)===Number(id));if(!skill)return;
+ const entry=[...(skill.skills||[])].sort((x,y)=>Number(x.point)-Number(y.point))[0];if(!entry)return;
+ const isKi=getSkillManaCost(skill,entry)>0;if((kind==='ki')!==isKi)return;
+ if(kind==='ki')player.kiSkillId=Number(skill.id);else player.meleeSkillId=Number(skill.id);
+ saveGame();openPanel('Kỹ năng');toast('Đã chọn '+skill.name);
+}
+let hitReadyAt=0,blastReadyAt=0;
+function hit(){
+ if(tick<hitReadyAt)return;
+ const action=getSkillAction(false);
+ const entry=action?.entry;
+ if(action&&Number(entry?.powRequire||0)>player.power){toast('Chiêu '+action.template.name+' cần sức mạnh '+formatGameNumber(entry.powRequire));return}
+ if(!action&&nroData.classes.length){toast('Hệ phái này chưa có chiêu đánh thường phù hợp trong dữ liệu');return}
+ if(!action){toast('Chưa có chiêu đánh thường hợp lệ trong NClasses.json');return}
+ const damage=Math.max(1,Number(entry.damage)||1);
+ const cooldown=Number(entry.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):1;
+ hitReadyAt=tick+Math.max(1,cooldown);
+ player.atk=10;player.action='melee';
+ const target=monsters.find(m=>m.alive&&Math.abs(m.x-player.x)<78&&Math.sign(m.x-player.x)===player.face);
+ if(target){
+  target.hp-=damage;
+  if(target.hp<=0){target.alive=false;killReward(target.x,target.y,target);toast('Hạ '+(target.template?.name||'quái'))}
+ }
+}
+function blast(){
+ if(tick<blastReadyAt)return;
+ const action=getSkillAction(true);
+ if(!action){toast('Hệ phái này chưa có kỹ năng KI tấn công trong dữ liệu');return}
+ let manaCost=0,damage=1,cooldown=1;
+ if(action){
+  const entry=action.entry,template=action.template;
+  const required=Number(entry.powRequire)||0;
+  if(required>player.power){toast('Chiêu '+template.name+' cần sức mạnh '+formatGameNumber(required));return}
+  manaCost=getSkillManaCost(template,entry);
+  damage=Math.max(1,Number(entry.damage)||damage);
+  cooldown=Number(entry.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):cooldown;
+ }
+ if(player.ki<manaCost){toast('Không đủ KI! Cần '+Math.ceil(manaCost));return}
+ player.ki-=manaCost;player.atk=12;player.action='ki';blastReadyAt=tick+Math.max(1,cooldown);
+ projectiles.push({x:player.x+player.face*25,y:player.y+28,vx:9*player.face,damage,dead:false});
+}
+function talk(){
+ const placements=getCurrentMapNpcPlacements();
+ if(!placements.length){toast('Map này chưa có tọa độ NPC khớp Maps và NpcTemplates; không kích hoạt NPC');return}
+ const playerAnchorY=player.y+59;
+ const nearby=placements.map(p=>({...p,distance:Math.hypot(player.x-p.x,(playerAnchorY-p.y)*0.65)}))
+  .filter(p=>Math.abs(player.x-p.x)<=110&&Math.abs(playerAnchorY-p.y)<=100)
+  .sort((a,b)=>a.distance-b.distance);
+ if(!nearby.length){toast('Hãy đến gần NPC được đặt hợp lệ trên bản đồ');return}
+ openNpcDialogue(nearby[0]);
+}
+function openNpcDialogue(placement){
+ if(!placement||!getCurrentMapNpcPlacements().some(p=>p.key===placement.key)){toast('Vị trí NPC không còn hợp lệ trên map này');return}
+ activeNpcPlacement=placement;openPanel('Đối thoại');
+}
+function openNpcQuestBoard(){
+ if(!isActiveNpcNearby()){activeNpcPlacement=null;toast('Hãy đến gần một NPC có vị trí hợp lệ rồi mới mở bảng nhiệm vụ');return}
+ const body=document.getElementById('panelBody');
+ body.innerHTML='<p><b>'+escapeHtml(activeNpcPlacement.template.name)+'</b> · Bảng nhiệm vụ nội bộ Long Khí Online.</p><p>Đây là nhiệm vụ thử nghiệm của Long Khí, không phải dữ liệu quest gốc NRO.</p><div id="questPanel"></div>';
+ renderQuestPanel();
+}
+function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
+function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;')}
+
+
+function getQuestMob(id){return nroData.mobs.find(m=>Number(m.mobTemplateId)===Number(id))||null}
+function acceptMobQuest(id){
+ const mob=getQuestMob(id);
+ if(!mob){toast('Không tìm thấy mẫu quái trong MobTemplates.json');return}
+ if(!isActiveNpcNearby()){toast('Hãy đứng gần NPC có vị trí hợp lệ để nhận nhiệm vụ');return}
+ if(questState.active){toast('Bạn đang có nhiệm vụ; hãy hoàn thành và báo cáo đúng NPC đã giao');return}
+ const questId='practice-mob-'+Number(mob.mobTemplateId);
+ if(questState.completed.includes(questId)){toast('Nhiệm vụ này đã hoàn thành');return}
+ questState.active={id:questId,mobId:Number(mob.mobTemplateId),target:3,progress:0,giverNpcId:Number(activeNpcPlacement.template.npcTemplateId),giverMapId:Number(maps[mapIndex]?.id)};
+ saveGame();openNpcQuestBoard();toast('NPC '+activeNpcPlacement.template.name+' giao nhiệm vụ: hạ 3 '+mob.name);
+}
+function recordQuestKill(target){
+ const q=questState.active;
+ if(!q||!target?.template||Number(target.template.mobTemplateId)!==Number(q.mobId))return;
+ const targetCount=Math.max(1,Math.floor(Number(q.target)||3));
+ q.target=targetCount;q.progress=Math.min(targetCount,Math.max(0,Math.floor(Number(q.progress)||0)+1));
+ saveGame();
+ if(document.getElementById('questPanel'))renderQuestPanel();
+ if(q.progress>=q.target)toast('Đã đủ mục tiêu. Quay lại NPC giao nhiệm vụ để báo cáo.');
+}
+function claimQuestReward(){
+ const q=questState.active;
+ if(!q||Number(q.progress)<Number(q.target)||questState.completed.includes(q.id)){toast('Chưa đủ điều kiện báo cáo nhiệm vụ');return}
+ if(!isActiveNpcNearby()){toast('Hãy đứng gần NPC giao nhiệm vụ để báo cáo');return}
+ if(q.giverNpcId!=null&&Number(q.giverNpcId)!==Number(activeNpcPlacement.template.npcTemplateId)){toast('Hãy quay lại đúng NPC đã giao nhiệm vụ');return}
+ if(q.giverMapId!=null&&Number(q.giverMapId)!==Number(maps[mapIndex]?.id)){toast('Hãy quay lại đúng bản đồ của NPC giao nhiệm vụ');return}
+ questState.completed=[...new Set([...questState.completed,String(q.id)])];
+ questState.tokens=Math.max(0,Number(questState.tokens)||0)+1;
+ questState.active=null;saveGame();openNpcQuestBoard();toast('NPC đã xác nhận nhiệm vụ · +1 điểm nhiệm vụ nội bộ');
+}
+function renderQuestMobList(query=''){
+ const el=document.getElementById('questMobList');if(!el)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const canAccept=isActiveNpcNearby()&&!questState.active;
+ const filtered=nroData.mobs.filter(m=>!q||String(m.name||'').toLocaleLowerCase('vi').includes(q)||String(m.mobTemplateId).includes(q)).slice(0,120);
+ el.innerHTML=filtered.map(m=>{
+  const id='practice-mob-'+Number(m.mobTemplateId),done=questState.completed.includes(id),active=questState.active?.id===id;
+  const disabled=done||active||!canAccept;
+  const label=done?'Đã hoàn thành':active?'Đang thực hiện':questState.active?'Hoàn thành nhiệm vụ hiện tại trước':(!isActiveNpcNearby()?'Đến gần NPC để nhận':'Nhận nhiệm vụ: hạ 3');
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name||('Quái #'+m.mobTemplateId))+'</b><small>ID '+escapeHtml(m.mobTemplateId)+' · HP '+escapeHtml(m.hp??'—')+'</small><button class="uiBtn" '+(disabled?'disabled':'')+' onclick="acceptMobQuest('+Number(m.mobTemplateId)+')">'+label+'</button></div>';
+ }).join('')||'<p>Không tìm thấy mẫu quái.</p>';
+}
+function renderQuestPanel(){
+ const el=document.getElementById('questPanel');if(!el)return;
+ const q=questState.active,mob=q?getQuestMob(q.mobId):null;
+ const completed=Array.isArray(questState.completed)?questState.completed:[];
+ let h='<p><b>Nhiệm vụ Long Khí</b> · Nhiệm vụ nội bộ, không phải quest gốc NRO.</p><p>Điểm nhiệm vụ: <b>'+Math.max(0,Number(questState.tokens)||0)+'</b> · Đã hoàn thành: '+completed.length+'</p>';
+ if(q){
+  const target=Math.max(1,Number(q.target)||3),progress=Math.min(target,Math.max(0,Number(q.progress)||0));
+  const giver=q.giverNpcId==null?'NPC chưa xác định (nhiệm vụ cũ)':('NPC template #'+q.giverNpcId);
+  h+='<h3>Đang thực hiện</h3><div class="slot" style="text-align:left"><b>Hạ '+escapeHtml(mob?.name||('quái #'+q.mobId))+'</b><small>ID '+q.mobId+' · Tiến độ '+progress+'/'+target+'</small><small>NPC giao: '+escapeHtml(giver)+' · Map ID '+escapeHtml(q.giverMapId??'chưa lưu')+'</small><div style="height:7px;background:#263344;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*progress/target)+'%;background:#67c78a"></div></div>';
+  if(progress>=target){
+   const canReport=isActiveNpcNearby()&&(q.giverNpcId==null||(Number(q.giverNpcId)===Number(activeNpcPlacement.template.npcTemplateId)&&Number(q.giverMapId)===Number(maps[mapIndex]?.id)));
+   h+=canReport?'<button class="uiBtn" onclick="claimQuestReward()">Báo cáo và nhận 1 điểm nhiệm vụ</button>':'<small>Đã đủ mục tiêu. Quay lại đúng NPC và bản đồ đã giao nhiệm vụ để báo cáo.</small>';
+  }else h+='<small>Tiến độ tự cập nhật khi hạ đúng mẫu quái; không cần đứng cạnh NPC để xem.</small>';
+  h+='</div>';
+ }else h+='<p>Chưa có nhiệm vụ đang thực hiện. Mở mục Nhiệm vụ để xem lịch sử; muốn nhận nhiệm vụ mới, hãy đến gần NPC hợp lệ trên bản đồ.</p>';
+ h+='<h3>Nhiệm vụ đã hoàn thành</h3>';
+ const history=completed.slice(-20).reverse().map(id=>{
+  const match=String(id).match(/^practice-mob-(\d+)$/),entry=match?getQuestMob(Number(match[1])):null;
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(entry?.name||('Nhiệm vụ '+id))+'</b><small>'+escapeHtml(id)+' · Đã hoàn thành</small></div>';
+ }).join('');
+ h+=history||'<p>Chưa có nhiệm vụ nào hoàn thành.</p>';
+ h+='<h3>Nhận nhiệm vụ mới</h3><p>Chỉ cần đứng gần NPC hợp lệ để nhận nhiệm vụ. Bảng này vẫn cho xem tiến độ và lịch sử ở bất kỳ map nào.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm quái theo tên hoặc ID..." oninput="renderQuestMobList(this.value)"><div id="questMobList"></div>';
+ el.innerHTML=h;renderQuestMobList('');
+}
+function renderMapCatalog(query=''){
+ const el=document.getElementById('mapCatalog');if(!el)return;
+ const q=String(query||'').toLocaleLowerCase('vi');
+ const list=maps.map((m,i)=>({m,i})).filter(x=>!q||String(x.m.name||'').toLocaleLowerCase('vi').includes(q)||String(x.m.id).includes(q));
+ const cards=list.map(({m,i})=>{
+  const tile=mapTilesById.get(Number(m.id));
+  const tileInfo=tile?' · bố cục '+tile.w+'×'+tile.h+' ô':' · chưa có MapTiles';
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name)+'</b><small>ID '+escapeHtml(m.id)+tileInfo+(i===mapIndex?' · Đang ở đây':'')+'</small><button class="uiBtn" onclick="travel('+i+')">'+(i===mapIndex?'Đang ở bản đồ này':'Di chuyển đến map')+'</button></div>';
+ }).join('');
+ el.innerHTML='<p>'+list.length+'/'+maps.length+' bản đồ từ Maps.json. Nguồn hiện có dữ liệu bố cục tile nhưng chưa có ảnh nền/atlas tile; cảnh hiện dùng nền dự phòng.</p>'+(cards||'<p>Không tìm thấy bản đồ.</p>');
+}
+
+function renderMobCatalog(query=''){
+ const target=document.getElementById('mobCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const mobs=nroData.mobs.filter(m=>!q||['mobTemplateId','name','hp','rangeMove','speed','type','dartType'].some(k=>String(m[k]??'').toLocaleLowerCase('vi').includes(q)));
+ const rows=mobs.map(m=>{
+  const id=Number(m.mobTemplateId),imgUrl=getAssetUrl('MobHinh/'+id+'.png'),frame=mobFramesById.get(id);
+  const img=Number.isFinite(id)?'<img loading="lazy" src="'+imgUrl+'" width="42" height="42" style="object-fit:contain;vertical-align:middle" onerror="this.remove()">':'';
+  return '<div class="slot" style="text-align:left">'+img+' <b>'+escapeHtml(m.name||('Quái #'+id))+'</b><small>ID '+escapeHtml(id)+' · HP nguồn: '+escapeHtml(m.hp??'—')+' · Tầm: '+escapeHtml(m.rangeMove??'—')+' · Tốc độ: '+escapeHtml(m.speed??'—')+' · '+(frame?(frame.frames||[]).length+' frame':'không có frame')+'</small><button class="uiBtn" onclick="summonPracticeMob('+id+')">Gọi vào luyện tập</button></div>';
+ }).join('');
+ target.innerHTML='<p>'+nroData.mobs.length+' mẫu quái. Map dùng MobFrames.json + Mobs/{id}.png; ảnh MobHinh là dự phòng tĩnh. Thiếu sprite cho ID 28, 29, 30, 85.</p><p>Đang hiển thị '+mobs.length+' mẫu.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy mẫu quái.</div>')+'</div>';
+}
+
+function renderItemCatalog(query=''){
+ const target=document.getElementById('itemCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const items=nroData.items.filter(item=>{
+  const fields=['id','itemTemplateId','name','description','type','gender','level','strRequire','iconID','part','isUpToUp'];
+  return !q||fields.some(key=>String(item[key]??'').toLocaleLowerCase('vi').includes(q));
+ });
+ const rows=items.map(item=>{
+  const id=item.id??item.itemTemplateId??'?',icon=Number(item.iconID),iconUrl=getIconUrl(icon);
+  const iconHtml=Number.isFinite(icon)&&iconUrl?'<img loading="lazy" src="'+iconUrl+'" width="32" height="32" style="object-fit:contain;vertical-align:middle" onerror="this.remove()">':'';
+  const facts=[],labels={type:'Loại',gender:'Hành tinh/giới',level:'Cấp',strRequire:'Sức mạnh yêu cầu',iconID:'ID biểu tượng',part:'Part',isUpToUp:'Có thể xếp chồng'};
+  for(const key of Object.keys(labels))if(item[key]!==undefined&&item[key]!==null&&item[key]!=='')facts.push('<span>'+labels[key]+': '+escapeHtml(item[key])+'</span>');
+  return '<div class="slot" style="text-align:left">'+iconHtml+' <b>'+escapeHtml(item.name||('Vật phẩm #'+id))+'</b><small>ID: '+escapeHtml(id)+'</small><div>'+escapeHtml(item.description||'Không có mô tả trong dữ liệu.')+'</div><small>'+facts.join(' · ')+'</small></div>';
+ }).join('');
+ target.innerHTML='<p>Hiển thị '+items.length+'/'+nroData.items.length+' mẫu vật phẩm.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy vật phẩm phù hợp.</div>')+'</div>';
+}
+function renderItemOptionCatalog(query=''){
+ const target=document.getElementById('itemOptionCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const options=nroData.itemOptions.filter(option=>[option.id,option.type,option.name].some(v=>String(v??'').toLocaleLowerCase('vi').includes(q)));
+ const rows=options.map(option=>'<div class="slot" style="text-align:left"><b>'+escapeHtml(option.name||('Thuộc tính #'+option.id))+'</b><small>ID thuộc tính: '+escapeHtml(option.id)+' · Type: '+escapeHtml(option.type)+'</small></div>').join('');
+ target.innerHTML='<p>'+options.length+'/'+nroData.itemOptions.length+' định nghĩa thuộc tính. Đây là danh mục loại thuộc tính, không phải option đã gắn lên từng món đồ.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy thuộc tính.</div>')+'</div>';
+}
+function renderNpcCatalog(query=''){
+ const target=document.getElementById('npcCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const rows=nroData.npcs.filter(n=>!q||[n.npcTemplateId,n.name,n.headId,n.bodyId,n.legId].some(v=>String(v??'').toLocaleLowerCase('vi').includes(q))).map(n=>{
+  const id=Number(n.npcTemplateId),imgUrl=getAssetUrl('NpcHinh/'+id+'.png');
+  const image=Number.isFinite(id)?'<img loading="lazy" src="'+imgUrl+'" alt="NPC '+escapeHtml(n.name||id)+'" width="54" height="64" style="object-fit:contain;vertical-align:middle" onerror="this.remove()">':'';
+  return '<div class="slot" style="text-align:left">'+image+' <b>'+escapeHtml(n.name||('NPC #'+id))+'</b><small>ID '+escapeHtml(id)+' · head '+escapeHtml(n.headId??'—')+' · body '+escapeHtml(n.bodyId??'—')+' · leg '+escapeHtml(n.legId??'—')+'</small><small>'+escapeHtml(Array.isArray(n.menu)?n.menu.flat(Infinity).filter(Boolean).join(' · '):'')+'</small></div>';
+ }).join('');
+ target.innerHTML='<p>'+nroData.npcs.length+' mẫu NPC. Ảnh ghép thật dùng NpcHinh/{npcTemplateId}.png; NPC 4, 50, 51 không có ảnh ghép tĩnh trong nguồn.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy NPC.</div>')+'</div>';
+}
+
+function renderPartsCatalog(query=''){
+ const target=document.getElementById('partsCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi'),rows=[];
+ nroData.parts.forEach((part,index)=>(Array.isArray(part.pi)?part.pi:[]).forEach(entry=>{
+  const row={type:part.type,id:Number(entry?.id),dx:entry?.dx,dy:entry?.dy,index};
+  if(!q||[row.type,row.id,row.dx,row.dy,row.index].some(v=>String(v??'').toLocaleLowerCase('vi').includes(q)))rows.push(row);
+ }));
+ const total=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
+ const cards=rows.slice(0,160).map(r=>{
+  const url=getIconUrl(r.id),image=url?'<img loading="lazy" src="'+url+'" width="28" height="28" style="object-fit:contain;vertical-align:middle" onerror="this.remove()">':'';
+  return '<div class="slot">'+image+'<b>Type '+escapeHtml(r.type??'?')+' · part '+escapeHtml(r.index)+'</b><small>Ảnh ID '+escapeHtml(r.id??'?')+' · dx '+escapeHtml(r.dx??'?')+' · dy '+escapeHtml(r.dy??'?')+'</small></div>';
+ }).join('');
+ target.innerHTML='<p>'+rows.length+' mục khớp / '+total+' mapping. ID ảnh được ánh xạ sang Icons/{floor(id/1000)}/{id}.png; đây không phải chỉ số part mặc định của nhân vật người chơi.</p><div class="slotgrid">'+(cards||'<div class="slot">Không có mục phù hợp.</div>')+'</div>'+(rows.length>160?'<p>Đang giới hạn 160 dòng đầu để tránh làm chậm trình duyệt.</p>':'');
+}
+
+function renderDataAudit(){
+ const target=document.getElementById('dataAudit');if(!target)return;
+ const defs=[
+  {label:'Maps.json',path:'Maps.json',items:nroData.maps,key:'id'},
+  {label:'MobTemplates.json',path:'MobTemplates.json',items:nroData.mobs,key:'mobTemplateId'},
+  {label:'NpcTemplates.json',path:'NpcTemplates.json',items:nroData.npcs,key:'npcTemplateId'},
+  {label:'ItemTemplates.json',path:'ItemTemplates.json',items:nroData.items,key:'id'},
+  {label:'ItemOptionTemplates.json',path:'ItemOptionTemplates.json',items:nroData.itemOptions,key:'id'},
+  {label:'NClasses.json',path:'NClasses.json',items:nroData.classes,key:'classId'},
+  {label:'Parts.json',path:'Parts.json',items:nroData.parts,key:'type'},
+  {label:'SkillOptionTemplates.json',path:'SkillOptionTemplates.json',items:nroData.skillOptions,key:'id'},
+  {label:'MobFrames.json',path:'Mobs/MobFrames.json',items:nroData.mobFrames,key:'mobTemplateId'},
+  {label:'MapTiles.json',path:'Maps/MapTiles.json',items:nroData.mapTiles,key:'id'},
+  {label:'EffectFrames.json',path:'Effects/EffectFrames.json',items:nroData.effectFrames,key:'id'},
+  {label:'EffectHinh/Anim.json',path:'EffectHinh/Anim.json',items:nroData.effectAnim,key:'id'}
+ ];
+ const rows=defs.map(def=>{
+  const status=nroDataFileStatus.find(x=>x.path===def.path),items=def.items;
+  const ids=items.map(x=>x?.[def.key]).filter(v=>v!==undefined&&v!==null).map(String);
+  const duplicate=ids.length-new Set(ids).size,missing=items.filter(x=>x?.[def.key]===undefined||x?.[def.key]===null).length;
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(def.label)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu khóa '+missing+' · ID trùng '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>';
+ }).join('');
+ const partIds=new Set(nroData.parts.flatMap(p=>(p.pi||[]).map(v=>Number(v.id))).filter(Number.isInteger));
+ const partImages=[...partIds].filter(id=>Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id))).length;
+ const itemIds=new Set(nroData.items.map(x=>Number(x.iconID)).filter(Number.isInteger));
+ const itemImages=[...itemIds].filter(id=>Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id))).length;
+ const skillIds=new Set(nroData.classes.flatMap(c=>(c.skillTemplates||[]).map(s=>Number(s.iconId))).filter(Number.isInteger));
+ const skillImages=[...skillIds].filter(id=>Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id))).length;
+ const missingTiles=maps.filter(m=>!mapTilesById.has(Number(m.id))).map(m=>m.id);
+ target.innerHTML=
+  '<p>Nguồn bảng và ảnh: Duykhongphai/DataNro, TeaMobi/Server1. JSON và ảnh tải từ API raw rồi lưu Cache Storage. Không gộp các server khác vào Server1 vì ID/dữ liệu có thể khác.</p>'+
+  '<div class="slotgrid">'+rows+'</div>'+
+  '<div class="slot" style="text-align:left"><b>Danh sách ảnh thiếu</b><small>Icons/KhongCo.json: '+nroData.iconMissing.length+' ID thiếu; Icons/Sizes.json: '+Object.keys(nroData.iconSizes).length+' ID có ảnh. Item icons '+itemImages+'/'+itemIds.size+'; skill icons '+skillImages+'/'+skillIds.size+'; part image IDs '+partImages+'/'+partIds.size+'.</small><small>Effects/KhongCo.json: '+nroData.effectMissing.length+' ID hiệu ứng đã xác nhận không có ảnh.</small></div>'+
+  '<div class="slot" style="text-align:left"><b>Ảnh NPC và quái</b><small>NPC ghép sẵn 85/88; thiếu NPC 4 (Đậu thần), 50 (Quả trứng), 51 (Dưa hấu). Quái có sprite sheet/frame 93/97; thiếu 28, 29, 30 và 85.</small></div>'+
+  '<div class="slot" style="text-align:left"><b>MapTiles.json</b><small>'+nroData.mapTiles.length+' bố cục / '+nroData.maps.length+' map; thiếu tile layout map ID '+(missingTiles.join(', ')||'không có')+'. Nguồn không có tile atlas PNG; ảnh nền vẫn thử lấy từ API DataNRO cũ.</small></div>'+
+  '<div class="slot" style="text-align:left"><b>Hiệu ứng</b><small>EffectFrames: '+nroData.effectFrames.length+' bộ cắt; EffectHinh/Anim: '+nroData.effectAnim.length+' dải ảnh ghép sẵn. Chưa có bảng liên kết skill→effect để gán hiệu ứng chính xác cho từng kỹ năng.</small></div>'+
+  '<div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Tổng '+npcPositionSourceStatus.total+' · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · thiếu ảnh ghép '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+'</small></div>'+
+  '<div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Tổng '+mobPositionSourceStatus.total+' · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+'</small></div>'+
+  '<p><b>Ảnh offline:</b> '+(offlineAssetStatus?'đã lưu '+escapeHtml(offlineAssetStatus)+' ảnh; lỗi '+offlineAssetFailureCount:'đang chuẩn bị cache')+'. Lần đầu cần kết nối mạng để đồng bộ.</p>'+
+  '<p><b>Nhân vật Trái đất/Namek/Xayda:</b> không vẽ canvas. Parts.json có mapping ID ảnh và offset, nhưng không xác định bộ đầu/thân/chân mặc định và bảng tư thế/hoạt ảnh người chơi. Avatar tiếp tục để trống thay vì ghép sai.</p>'+
+  '<p><b>Giới hạn còn lại:</b> không có bảng nhiệm vụ gốc, drop table, option cụ thể gắn lên từng item, cửa hàng/giá bán. MapTiles thiếu atlas ảnh. Nhiệm vụ hiện tại là nội bộ Long Khí Online. Các tệp Xmap là dữ liệu cộng đồng chép tay, không phải dữ liệu máy chủ.</p>';
+}
+function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Hành tinh'){html=renderPlanetPanel();}else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
+ html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
+ html+='<p>Danh mục tra cứu bên dưới lấy trực tiếp từ toàn bộ ItemTemplates.json. Đây là mẫu vật phẩm trong dữ liệu, không đồng nghĩa nhân vật đang sở hữu.</p>';
+ html+='<input id="itemSearch" class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm theo tên, mô tả hoặc ID..." oninput="renderItemCatalog(this.value)">';
+ html+='<div id="itemCatalog"></div><hr><p><b>Định nghĩa thuộc tính ItemOptionTemplates.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm thuộc tính theo tên hoặc ID..." oninput="renderItemOptionCatalog(this.value)"><div id="itemOptionCatalog"></div>';
+}else if(name==='Kỹ năng'){
+ const cls=getCurrentClass(),classes=nroData.classes,skills=cls?.skillTemplates||[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const classOptions=classes.map(c=>'<option value="'+Number(c.classId)+'" '+(Number(c.classId)===Number(cls?.classId)?'selected':'')+'>'+esc(c.name)+' · ID '+Number(c.classId)+'</option>').join('');
+ const skillCards=skills.map(sk=>{
+  const levels=[...(sk.skills||[])].sort((x,y)=>Number(x.point)-Number(y.point));
+  const unlocked=levels.filter(level=>Number(level.powRequire||0)<=player.power);
+  const lv=unlocked.length?unlocked[unlocked.length-1]:levels[0];
+  const icon=Number(sk.icon??sk.iconId),cost=lv?getSkillManaCost(sk,lv):0,kind=cost>0?'ki':'melee';
+  const chosen=kind==='ki'?(player.kiSkillId!=null&&Number(player.kiSkillId)===Number(sk.id)):(player.meleeSkillId!=null&&Number(player.meleeSkillId)===Number(sk.id));
+  const image=Number.isFinite(icon)?'<img src="'+getIconUrl(icon)+'" width="28" height="28" style="object-fit:contain" onerror="this.remove()">':'';
+  const usable=Number(sk.type)===1&&!!lv;
+  const status=usable?(Number(lv.powRequire||0)>player.power?'Chưa đủ sức mạnh':(chosen?'Đang chọn':(kind==='ki'?'Chọn chưởng':'Chọn đánh thường'))):'Không phải chiêu tấn công';
+  const action=usable&&Number(lv.powRequire||0)<=player.power?'<button class="uiBtn" onclick="selectSkill('+Number(sk.id)+',\''+kind+'\')">'+(chosen?'Đang dùng':'Chọn '+(kind==='ki'?'chưởng':'đánh'))+'</button>':'';
+  return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Cấp chiêu: '+esc(lv.point)+' · Sát thương: '+esc(lv.damage)+'<br>KI: '+esc(lv.manaUse)+' · Hồi: '+esc(lv.coolDown)+' ms<br>Yêu cầu SM: '+esc(lv.powRequire):'')+'<br>'+status+'<br>'+action+'</div>';
+ }).join('');
+ html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';html+='<hr><p><b>SkillOptionTemplates.json</b> · '+nroData.skillOptions.length+' định nghĩa option của kỹ năng. Nguồn không gắn từng option vào từng skill.</p><div class="slotgrid">'+nroData.skillOptions.map(option=>'<div class="slot"><b>'+escapeHtml(option.name||('Skill option #'+option.id))+'</b><small>ID '+escapeHtml(option.id)+'</small></div>').join('')+'</div>';}else if(name==='Nhiệm vụ')html='<div id="questPanel"></div>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){html='<p><b>Nguồn bản đồ:</b> ID/tên lấy từ Maps.json; kích thước và bố cục tile lấy từ MapTiles.json. Tile atlas PNG chưa có; ảnh nền tiếp tục thử Maps/{id}.png từ API DataNRO cũ. Tọa độ NPC/quái là dữ liệu cộng đồng đã đối chiếu ID/tên.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm bản đồ theo tên hoặc ID..." oninput="renderMapCatalog(this.value)"><div id="mapCatalog"></div>'
+}else if(name==='Đối thoại'){
+ const npc=getCurrentNpcTemplate();
+ if(npc){
+  const menu=Array.isArray(npc.menu)?npc.menu.flat(Infinity).filter(v=>typeof v==='string'&&v.trim()):[];
+  html='<p><b>'+escapeHtml(npc.name)+'</b> · NPC template #'+escapeHtml(npc.npcTemplateId)+'</p><p>Vị trí xác minh: X '+escapeHtml(activeNpcPlacement.x)+' · Y '+escapeHtml(activeNpcPlacement.y)+' · Map ID '+escapeHtml(maps[mapIndex]?.id)+'</p>';
+  html+='<p><b>Lời thoại/menu từ NpcTemplates.json</b></p>'+(menu.length?'<div class="slotgrid">'+menu.map(v=>'<div class="slot">'+escapeHtml(v)+'</div>').join('')+'</div>':'<p>Template không có menu dạng văn bản để hiển thị.</p>');
+  html+='<hr><p><b>Nhiệm vụ Long Khí Online</b></p><p>Chức năng nhiệm vụ dưới đây là nội dung nội bộ, không phải nhiệm vụ gốc NRO.</p><button class="uiBtn" onclick="openNpcQuestBoard()">Mở bảng nhiệm vụ / nhận hoặc báo cáo</button>';
+ }else html='<p>Không có NPC đang được kích hoạt. Map chỉ bật NPC khi có template và tọa độ X/Y hợp lệ.</p>';
+ }else if(name==='Dữ liệu NRO'){
+ html='<div id="dataAudit"></div><hr><p><b>Tra cứu NPC templates</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm NPC theo tên hoặc ID..." oninput="renderNpcCatalog(this.value)"><div id="npcCatalog"></div><hr><p><b>Tra cứu Parts.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm type, ID, dx hoặc dy..." oninput="renderPartsCatalog(this.value)"><div id="partsCatalog"></div>';
+}document.getElementById('panelBody').innerHTML=html;if(name==='Sổ quái'){renderMobCatalog('');}if(name==='Nhiệm vụ'){renderQuestPanel();}if(name==='Bản đồ'){renderMapCatalog('');}if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}if(name==='Dữ liệu NRO'){renderDataAudit();renderNpcCatalog('');renderPartsCatalog('');}document.getElementById('window').style.display='block'}
+function closePanel(){document.getElementById('window').style.display='none'}
+function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán chính thức; không tự tạo giao dịch.');}
+function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
+function travel(i){
+ if(!Number.isInteger(i)||i<0||i>=maps.length)return;
+ mapIndex=i;activeNpcPlacement=null;player.x=100;player.y=ground-59;player.vx=0;player.vy=0;camera=0;
+ spawn();
+ document.getElementById('zone').textContent=maps[i].name+' · ID '+(maps[i].id??'?');
+ closePanel();saveGame();toast('Đã đến '+maps[i].name);
+}
+window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
+window.openNpcQuestBoard=openNpcQuestBoard;window.openNpcDialogue=openNpcDialogue;window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.selectPlanet=selectPlanet;window.renderPartsCatalog=renderPartsCatalog;window.renderNpcCatalog=renderNpcCatalog;
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
+let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
