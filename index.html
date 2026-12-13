@@ -113,6 +113,7 @@ async function loadNroData(){
    mapIndex=Math.max(0,Math.min(mapIndex,maps.length-1));
   }
   spawn();
+  precacheNroAssets().catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
   toast('Đã nạp data TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC');
@@ -121,6 +122,24 @@ async function loadNroData(){
   spawn();
   toast('Chưa tải được data NRO. Cần mở game online một lần để lưu offline.');
  }
+}
+async function precacheNroAssets(){
+ if(!('caches' in window))return;
+ const paths=[];
+ maps.slice(0,3).forEach(m=>{if(m.id!=null)paths.push('Maps/'+m.id+'.png')});
+ nroData.mobs.slice(0,8).forEach(m=>paths.push('Monsters/'+m.mobTemplateId+'.png'));
+ const npc=getCurrentNpcTemplate();
+ if(npc)paths.push('NPCs/'+npc.npcTemplateId+'.png');
+ nroData.items.slice(0,24).forEach(item=>{const id=Number(item.icon??item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
+ nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.icon??skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
+ const cache=await caches.open(DATA_CACHE_NAME);
+ const unique=[...new Set(paths)];
+ await Promise.all(unique.map(async path=>{
+  const url=NRO_ASSET_BASE+path;
+  if(await cache.match(url))return;
+  try{const response=await fetch(url);if(response.ok)await cache.put(url,response.clone())}catch(e){}
+ }));
+ console.info('NRO assets cached:',unique.length);
 }
 function spawn(){
  monsters=[];
