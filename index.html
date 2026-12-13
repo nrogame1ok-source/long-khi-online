@@ -128,10 +128,9 @@ async function precacheNroAssets(){
  if(!('caches' in window))return;
  const paths=[];
  maps.slice(0,3).forEach(m=>{if(m.id!=null)paths.push('Maps/'+m.id+'.png')});
- nroData.mobs.slice(0,8).forEach(m=>paths.push('Monsters/'+m.mobTemplateId+'.png'));
- const npc=getCurrentNpcTemplate();
- if(npc)paths.push('NPCs/'+npc.npcTemplateId+'.png');
- nroData.items.slice(0,24).forEach(item=>{const id=Number(item.icon??item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
+ nroData.mobs.slice(0,12).forEach(m=>paths.push('Monsters/'+m.mobTemplateId+'.png'));
+ nroData.npcs.slice(0,12).forEach(n=>paths.push('NPCs/'+n.npcTemplateId+'.png'));
+ nroData.items.slice(0,36).forEach(item=>{const id=Number(item.icon??item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
  nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.icon??skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
  const cache=await caches.open(DATA_CACHE_NAME);
  const unique=[...new Set(paths)];
@@ -198,14 +197,17 @@ function drawEnvironment(m){
 }
 function getCurrentNpcTemplate(){
  const map=maps[mapIndex]||{};
- const id=map.npcTemplateId??map.mapTemplate?.npcTemplateId;
- return (id!=null?nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(id)):null)||nroData.npcs[0]||null;
+ const id=map.npcTemplateId??map.npcId??map.mapTemplate?.npcTemplateId;
+ if(id==null)return null;
+ return nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(id))||null;
 }
 function drawNpc(x){
  const t=getCurrentNpcTemplate();
  const im=t?getSprite('NPCs/'+t.npcTemplateId+'.png'):null;
  if(im&&im.complete&&im.naturalWidth){
-  ctx.drawImage(im,x-8,342,62,82);
+  const scale=Math.min(1,64/im.naturalWidth,76/im.naturalHeight);
+  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+  ctx.drawImage(im,Math.round(x-w/2),Math.round(420-h),w,h);
  }else if(t){
   const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(b),w,h,c);
   p(12,371,25,48,'#302a32');p(15,373,19,43,'#416b9b');
@@ -232,8 +234,9 @@ function drawMonster(m){
  const id=m.template?.mobTemplateId;
  const im=id!=null?getSprite('Monsters/'+id+'.png'):null;
  if(im&&im.complete&&im.naturalWidth){
-  const scale=Math.min(1.35,Math.max(.7,58/Math.max(im.naturalHeight,1)));
-  ctx.drawImage(im,Math.round(x-4),Math.round(y-18+bob),im.naturalWidth*scale,im.naturalHeight*scale);
+  const scale=Math.min(1.15,64/im.naturalWidth,64/im.naturalHeight);
+  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+  ctx.drawImage(im,Math.round(x-w/2),Math.round(y+42-h+bob),w,h);
  }else if(m.template){
   const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(y+b+bob),w,h,c);
   p(8,8,38,29,'#30253b');p(12,4,30,31,'#8957a1');
@@ -261,6 +264,8 @@ function drawPlayer(){
  const bodyBob=running?Math.abs(Math.sin(phase))*1.5:(!airborne?Math.sin(tick*.055)*1.1:0);
  const jumpPose=airborne;
  const attack=player.atk>0;
+ const kiAttack=attack&&player.action==='ki';
+ const idleBlink=!running&&!airborne&&!attack&&Math.floor(tick/90)%5===0;
  ctx.save();
  ctx.translate(sx+24,sy+62-bodyBob);
  if(player.face<0)ctx.scale(-1,1);
@@ -287,9 +292,16 @@ function drawPlayer(){
  px(-12+lean,-76,25,23,outline);px(-10+lean,-74,21,19,skin);px(-10+lean,-74,5,16,skinShade);
  px(-12+lean,-79,24,8,hair);px(-8+lean,-85,8,9,hair);px(lean,-88,8,11,hair);
  px(7+lean,-82,8,8,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-81,6,4,hairHi);
- px(4+lean,-68,7,3,outline);px(8+lean,-67,3,3,'#fff4d6');px(9+lean,-67,2,2,'#24202a');
+ px(4+lean,-68,7,3,outline);
+ if(!idleBlink){px(8+lean,-67,3,3,'#fff4d6');px(9+lean,-67,2,2,'#24202a')}
+ else px(8+lean,-66,4,2,outline);
  // Tay thay đổi theo trạng thái chiến đấu, chạy và nhảy.
- if(attack){
+ if(kiAttack){
+  px(7,-53,10,10,outline);px(10,-51,9,7,cloth);px(14,-48,10,8,skin);
+  px(-18,-49,9,15,outline);px(-16,-47,6,11,clothShade);px(-16,-37,8,6,skin);
+  ctx.save();ctx.globalAlpha=.6+Math.sin(tick*.8)*.2;ctx.strokeStyle='#72eaff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(18,-38,20,-.9,.9);ctx.stroke();ctx.restore();
+ }else if(attack){
   px(8,-48,13,8,outline);px(12,-47,13,5,skin);px(24,-48,5,7,skinShade);
   ctx.strokeStyle='#fff0a1';ctx.lineWidth=4;ctx.beginPath();ctx.arc(14,-39,27,-1.05,.45);ctx.stroke();
  }else if(jumpPose){
@@ -299,6 +311,9 @@ function drawPlayer(){
   const armSwing=running?Math.sin(phase+Math.PI)*3:0;
   px(-18,-47+armSwing,9,18,outline);px(-16,-45+armSwing,6,13,clothShade);px(-17,-33+armSwing,8,6,skin);
   px(9,-47-armSwing,9,17,outline);px(11,-45-armSwing,6,12,cloth);px(13,-34-armSwing,8,6,skin);
+ }
+ if(kiAttack){
+  ctx.save();ctx.globalAlpha=.32+Math.sin(tick*.7)*.1;ctx.fillStyle='#45cfff';ctx.beginPath();ctx.ellipse(0,-42,29,48,0,0,Math.PI*2);ctx.fill();ctx.restore();
  }
  if(player.ki<player.maxKi*.2){ctx.globalAlpha=.35;px(-18,-83,38,4,'#8cecff');ctx.globalAlpha=1}
  ctx.restore();
@@ -352,7 +367,7 @@ function update(){
  player.vy+=.55;
  player.y+=player.vy;
  if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;
- if(player.atk>0)player.atk--;
+ if(player.atk>0)player.atk--;else player.action='';
  if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);
  monsters.forEach(m=>{
   if(!m.alive)return;
@@ -419,7 +434,7 @@ function hit(){
  const damage=unlocked&&Number(entry?.damage)>0?Number(entry.damage):Math.max(28,Math.floor(player.power*.24));
  const cooldown=unlocked&&Number(entry?.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):10;
  hitReadyAt=tick+Math.max(1,cooldown);
- player.atk=10;
+ player.atk=10;player.action='melee';
  const target=monsters.find(m=>m.alive&&Math.abs(m.x-player.x)<78&&Math.sign(m.x-player.x)===player.face);
  if(target){
   target.hp-=damage;
@@ -441,10 +456,14 @@ function blast(){
   cooldown=Number(entry.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):cooldown;
  }
  if(player.ki<manaCost){toast('Không đủ KI! Cần '+Math.ceil(manaCost));return}
- player.ki-=manaCost;player.atk=9;blastReadyAt=tick+Math.max(1,cooldown);
+ player.ki-=manaCost;player.atk=12;player.action='ki';blastReadyAt=tick+Math.max(1,cooldown);
  projectiles.push({x:player.x+player.face*25,y:player.y+28,vx:9*player.face,damage,dead:false});
 }
-function talk(){if(Math.abs(player.x-npcX)<105){openPanel('Đối thoại');}else toast('Hãy đến gần NPC để trò chuyện')}
+function talk(){
+ if(Math.abs(player.x-npcX)>=105){toast('Hãy đến vị trí NPC để trò chuyện');return}
+ if(!getCurrentNpcTemplate()){toast('Maps.json không có ID NPC cho bản đồ này; không tự gán NPC sai dữ liệu');return}
+ openPanel('Đối thoại');
+}
 function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
 function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;')}
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Chiến binh cấp <b>'+player.level+'</b></p><p>Sức mạnh: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p><p>Xu: '+player.coin+'</p>';else if(name==='Hành trang'){
@@ -474,10 +493,10 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
  }).join(''):'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';
 }else if(name==='Nhiệm vụ')html='<p><b>Thử thách đầu tiên</b></p><p>Đánh bại 5 quái trong khu vực để mở đường sang Đồi Sương.</p><p>Tiến độ: '+Math.min(quest,5)+'/5 '+(quest>=5?'✓ Hoàn thành':'')+'</p><p>Phần thưởng: 100 EXP, 50 xu (đã nhận khi hoàn thành).</p>';else if(name==='Cửa hàng')html='<p>Xu hiện có: <b>'+player.coin+'</b></p><div class="slotgrid"><div class="slot"><b>Đậu hồi phục</b>20 xu<br><button class="uiBtn" onclick="buyItem(\'bean\')">Mua</button></div><div class="slot"><b>Đá năng lượng</b>40 xu<br><button class="uiBtn" onclick="buyItem(\'stone\')">Mua</button></div></div><p>Vật phẩm mua sẽ được cất trong hành trang.</p>';else if(name==='Bản đồ'){
  html=maps.map((m,i)=>{
-  const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'_tile.png" width="64" height="48" style="object-fit:contain;vertical-align:middle">':'';
+  const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')" '+(i>mapIndex+1?'disabled':'')+'>'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':i===mapIndex+1?'(Khu kế tiếp)':'(Chưa mở)')+'</p>';
  }).join('');
-}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();const mob=nroData.mobs[0];html='<p><b>'+escapeHtml(npc?.name||'NPC')+':</b> Chào chiến binh!</p><p>Dữ liệu quái trong nguồn: '+escapeHtml(mob?.name||'chưa tải')+'. Hãy xem mục Nhiệm vụ để theo dõi tiến độ.</p>';}document.getElementById('panelBody').innerHTML=html;document.getElementById('window').style.display='block'}
+}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}document.getElementById('panelBody').innerHTML=html;document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(type){const price=type==='bean'?20:40;if(player.coin<price){toast('Không đủ xu!');return}player.coin-=price;if(type==='bean')bag.beans++;else bag.stones++;saveGame();openPanel('Cửa hàng');toast(type==='bean'?'Đã mua Đậu hồi phục!':'Đã mua Đá năng lượng!')}
 function upgradeGear(i){const cost=20+gearLevels.reduce((a,b)=>a+b,0)*10;if(bag.stones<1){toast('Cần 1 đá năng lượng!');return}if(player.coin<cost){toast('Cần '+cost+' xu để nâng cấp!');return}bag.stones--;player.coin-=cost;gearLevels[i]++;player.power+=i===2?12:8;if(i<2){player.maxHp+=10;player.hp+=10}saveGame();openPanel('Hành trang');toast('Nâng cấp thành công! '+['Áo','Quần','Găng','Giày'][i]+' +'+gearLevels[i])}
