@@ -360,15 +360,6 @@ function drawPlayer(){
  }
  if(nroData.npcs.length)drawNpc(npcX-camera);
  monsters.forEach(drawMonster);
- drops.forEach(d=>{
-  const x=d.x-camera;
-  if(x>-20&&x<W+20){
-   ctx.fillStyle=d.type==='bean'?'#65df78':'#a8c7e8';
-   ctx.fillRect(Math.round(x-6),Math.round(d.y-6+Math.sin(tick*.12)*3),12,12);
-   ctx.strokeStyle='#fff6b0';ctx.lineWidth=2;ctx.strokeRect(Math.round(x-7),Math.round(d.y-7+Math.sin(tick*.12)*3),14,14);
-   text(d.type==='bean'?'ĐẬU':'ĐÁ',x-12,d.y-14,9,'#fff7c9');
-  }
- });
  projectiles.forEach(b=>{
   const x=b.x-camera;
   ctx.fillStyle='#4cccf2';ctx.fillRect(Math.round(x-8),Math.round(b.y-5),16,10);
@@ -377,8 +368,11 @@ function drawPlayer(){
  drawPlayer();
  text('LONG KHÍ · '+m.name,18,28,15,'#20344b');
 }
-function gainExp(n){player.exp+=n;while(player.exp>=100){player.exp-=100;player.level++;player.power+=45;player.maxHp+=15;player.hp=player.maxHp;player.maxKi+=10;player.ki=player.maxKi;toast('LÊN CẤP '+player.level+' · Sức mạnh +45')}saveGame()}
-function killReward(x,y){player.coin+=8;gainExp(30);const roll=Math.random();if(roll<.38)drops.push({x:x+18,y:y-10,type:'bean',life:900});else if(roll<.56)drops.push({x:x+18,y:y-10,type:'stone',life:900});saveGame()} 
+function killReward(){
+ // DataNRO hiện có không cung cấp bảng EXP, xu hoặc vật phẩm rơi theo quái.
+ // Không tự tạo phần thưởng; chỉ lưu trạng thái.
+ saveGame();
+} 
 function update(){
  const map=maps[mapIndex]||{length:2200};
  player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);
@@ -398,31 +392,18 @@ function update(){
    const speed=Number(m.template?.speed)||1;
    m.x+=Math.sign(distance)*Math.min(2,Math.max(.1,speed*.45));
   }
-  if(Math.abs(distance)<52&&tick%75===0){
-   player.hp=Math.max(0,player.hp-5);
-   if(player.hp===0){player.hp=player.maxHp;player.x=120;player.y=ground-59;toast('Bạn đã được đưa về điểm hồi sinh')}
-  }
  });
  projectiles.forEach(b=>{
   if(b.dead)return;
   b.x+=b.vx;
   monsters.forEach(m=>{
    if(!b.dead&&m.alive&&Math.abs(b.x-m.x)<32){
-    m.hp-=Number(b.damage)||55;b.dead=true;
+    m.hp-=Math.max(1,Number(b.damage)||1);b.dead=true;
     if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Hạ '+(m.template?.name||'quái')+' · nhận thưởng')}
    }
   });
  });
  projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);
- drops.forEach(d=>{
-  d.life--;
-  if(Math.abs(d.x-player.x)<38&&Math.abs(d.y-player.y)<90){
-   if(d.type==='bean'){bag.beans++;toast('Nhặt được Đậu hồi phục!')}
-   else{bag.stones++;toast('Nhặt được Đá năng lượng!')}
-   d.life=0;saveGame();
-  }
- });
- drops=drops.filter(d=>d.life>0);
  camera=Math.max(0,Math.min((Number(map.length)||2200)-W,player.x-350));
  document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;
  document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;
@@ -467,8 +448,9 @@ function hit(){
  const entry=action?.entry;
  if(action&&Number(entry?.powRequire||0)>player.power){toast('Chiêu '+action.template.name+' cần sức mạnh '+formatGameNumber(entry.powRequire));return}
  if(!action&&nroData.classes.length){toast('Hệ phái này chưa có chiêu đánh thường phù hợp trong dữ liệu');return}
- const damage=action?Math.max(1,Number(entry.damage)||1):Math.max(28,Math.floor(player.power*.24));
- const cooldown=action&&Number(entry.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):10;
+ if(!action){toast('Chưa có chiêu đánh thường hợp lệ trong NClasses.json');return}
+ const damage=Math.max(1,Number(entry.damage)||1);
+ const cooldown=Number(entry.coolDown)>0?Math.ceil(Number(entry.coolDown)/16.67):1;
  hitReadyAt=tick+Math.max(1,cooldown);
  player.atk=10;player.action='melee';
  const target=monsters.find(m=>m.alive&&Math.abs(m.x-player.x)<78&&Math.sign(m.x-player.x)===player.face);
@@ -480,8 +462,8 @@ function hit(){
 function blast(){
  if(tick<blastReadyAt)return;
  const action=getSkillAction(true);
- let manaCost=18,damage=55,cooldown=18;
- if(!action&&nroData.classes.length){toast('Hệ phái này chưa có kỹ năng KI tấn công trong dữ liệu');return}
+ if(!action){toast('Hệ phái này chưa có kỹ năng KI tấn công trong dữ liệu');return}
+ let manaCost=0,damage=1,cooldown=1;
  if(action){
   const entry=action.entry,template=action.template;
   const required=Number(entry.powRequire)||0;
@@ -529,8 +511,8 @@ function renderItemOptionCatalog(query=''){
  const rows=options.map(option=>'<div class="slot" style="text-align:left"><b>'+escapeHtml(option.name||('Thuộc tính #'+option.id))+'</b><small>ID thuộc tính: '+escapeHtml(option.id)+' · Type: '+escapeHtml(option.type)+'</small></div>').join('');
  target.innerHTML='<p>'+options.length+'/'+nroData.itemOptions.length+' định nghĩa thuộc tính. Đây là danh mục loại thuộc tính, không phải option đã gắn lên từng món đồ.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy thuộc tính.</div>')+'</div>';
 }
-function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Chiến binh cấp <b>'+player.level+'</b></p><p>Sức mạnh: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p><p>Xu: '+player.coin+'</p>';else if(name==='Hành trang'){
- html='<p><b>Vật phẩm hỗ trợ trong bản lưu:</b> Đậu hồi phục: '+bag.beans+' <button class="uiBtn" onclick="useBean()">Dùng 1 đậu</button> · Đá năng lượng: '+bag.stones+'</p>';
+function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu lưu cục bộ của bản thử nghiệm, không phải chỉ số khởi tạo được xác nhận từ DataNRO.</p><p>Cấp: <b>'+player.level+'</b> · Sức mạnh: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p><p>Xu: '+player.coin+' · EXP: '+player.exp+'</p>';else if(name==='Hành trang'){
+ html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
  html+='<p>Danh mục tra cứu bên dưới lấy trực tiếp từ toàn bộ ItemTemplates.json. Đây là mẫu vật phẩm trong dữ liệu, không đồng nghĩa nhân vật đang sở hữu.</p>';
  html+='<input id="itemSearch" class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm theo tên, mô tả hoặc ID..." oninput="renderItemCatalog(this.value)">';
  html+='<div id="itemCatalog"></div><hr><p><b>Định nghĩa thuộc tính ItemOptionTemplates.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm thuộc tính theo tên hoặc ID..." oninput="renderItemOptionCatalog(this.value)"><div id="itemOptionCatalog"></div>';
@@ -559,7 +541,6 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán chính thức; không tự tạo giao dịch.');}
 function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
-function useBean(){if(bag.beans<1){toast('Không có đậu hồi phục!');return}if(player.hp>=player.maxHp){toast('HP đang đầy!');return}bag.beans--;player.hp=Math.min(player.maxHp,player.hp+50);saveGame();openPanel('Hành trang');toast('Đã dùng đậu hồi phục · +50 HP')}
 function travel(i){
  if(!Number.isInteger(i)||i<0||i>=maps.length)return;
  mapIndex=i;player.x=100;player.y=ground-59;player.vx=0;player.vy=0;camera=0;
@@ -568,7 +549,7 @@ function travel(i){
  closePanel();saveGame();toast('Đã đến '+maps[i].name);
 }
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
-window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.useBean=useBean;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;
+window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
 let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
