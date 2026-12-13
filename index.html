@@ -70,9 +70,10 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 }
 let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false,classId:0,meleeSkillId:null,kiSkillId:null};
 let camera=0,keys={},tick=0,projectiles=[],gearLevels=[0,0,0,0],toastTimer;
-function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
+let questState={active:null,completed:[],tokens:0};
+function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,questState,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
 let savedMapId=null,savedMapIndex=0;
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;questState=s.questState&&typeof s.questState==='object'?{active:s.questState.active||null,completed:Array.isArray(s.questState.completed)?s.questState.completed:[],tokens:Math.max(0,Number(s.questState.tokens)||0)}:questState;}}catch(e){}}
 let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
 let mapIndex=0,monsters=[];
 const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
@@ -393,11 +394,7 @@ function drawPlayer(){
  drawPlayer();
  text('LONG KHÍ · '+m.name,18,28,15,'#20344b');
 }
-function killReward(){
- // DataNRO hiện có không cung cấp bảng EXP, xu hoặc vật phẩm rơi theo quái.
- // Không tự tạo phần thưởng; chỉ lưu trạng thái.
- saveGame();
-} 
+function killReward(x,y,target){recordQuestKill(target);saveGame()} 
 function update(){
  const map=maps[mapIndex]||{length:2200};
  player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);
@@ -425,7 +422,7 @@ function update(){
   monsters.forEach(m=>{
    if(!b.dead&&m.alive&&Math.abs(b.x-m.x)<32){
     m.hp-=Math.max(1,Number(b.damage)||1);b.dead=true;
-    if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Đã hạ '+(m.template?.name||'quái')+' · chưa có bảng phần thưởng trong data')}
+    if(m.hp<=0){m.alive=false;killReward(m.x,m.y,m);toast('Đã hạ '+(m.template?.name||'quái'))}
    }
   });
  });
@@ -479,7 +476,7 @@ function hit(){
  const target=monsters.find(m=>m.alive&&Math.abs(m.x-player.x)<78&&Math.sign(m.x-player.x)===player.face);
  if(target){
   target.hp-=damage;
-  if(target.hp<=0){target.alive=false;killReward(target.x,target.y);toast('Hạ '+(target.template?.name||'quái'))}
+  if(target.hp<=0){target.alive=false;killReward(target.x,target.y,target);toast('Hạ '+(target.template?.name||'quái'))}
  }
 }
 function blast(){
@@ -507,6 +504,15 @@ function talk(){
 }
 function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
 function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;')}
+
+
+function getQuestMob(id){return nroData.mobs.find(m=>Number(m.mobTemplateId)===Number(id))||null}
+function acceptMobQuest(id){const mob=getQuestMob(id);if(!mob){toast('Không tìm thấy mẫu quái');return}const questId='practice-mob-'+Number(mob.mobTemplateId);if(questState.completed.includes(questId)){toast('Nhiệm vụ đã hoàn thành');return}questState.active={id:questId,mobId:Number(mob.mobTemplateId),target:3,progress:0};saveGame();openPanel('Nhiệm vụ');toast('Đã nhận: hạ 3 '+mob.name)}
+function recordQuestKill(target){const q=questState.active;if(!q||!target?.template||Number(target.template.mobTemplateId)!==Number(q.mobId))return;q.progress=Math.min(q.target,q.progress+1);saveGame();if(q.progress>=q.target)toast('Hoàn thành mục tiêu! Mở Nhiệm vụ để nhận thưởng.')}
+function claimQuestReward(){const q=questState.active;if(!q||q.progress<q.target){toast('Chưa đủ điều kiện nhận thưởng');return}questState.completed.push(q.id);questState.tokens++;questState.active=null;saveGame();openPanel('Nhiệm vụ');toast('Đã nhận 1 điểm nhiệm vụ nội bộ')}
+function renderQuestMobList(query=''){const el=document.getElementById('questMobList');if(!el)return;const q=String(query||'').toLocaleLowerCase('vi');el.innerHTML=nroData.mobs.filter(m=>!q||String(m.name||'').toLocaleLowerCase('vi').includes(q)||String(m.mobTemplateId).includes(q)).slice(0,120).map(m=>{const id='practice-mob-'+Number(m.mobTemplateId),done=questState.completed.includes(id),active=questState.active?.id===id;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name||('Quái #'+m.mobTemplateId))+'</b><small>ID '+escapeHtml(m.mobTemplateId)+' · HP '+escapeHtml(m.hp??'—')+'</small><button class="uiBtn" '+(done||active?'disabled':'')+' onclick="acceptMobQuest('+Number(m.mobTemplateId)+')">'+(done?'Đã hoàn thành':active?'Đang thực hiện':'Nhận nhiệm vụ: hạ 3')+'</button></div>'}).join('')||'<p>Không tìm thấy mẫu quái.</p>'}
+function renderQuestPanel(){const el=document.getElementById('questPanel');if(!el)return;const q=questState.active,mob=q?getQuestMob(q.mobId):null;let h='<p><b>Nhiệm vụ Long Khí</b> · Nội dung do bản thử nghiệm tạo, không phải quest gốc NRO.</p><p>Điểm nhiệm vụ nội bộ: <b>'+questState.tokens+'</b> · Đã hoàn thành: '+questState.completed.length+'</p>';if(q){h+='<div class="slot" style="text-align:left"><b>Hạ '+escapeHtml(mob?.name||('quái #'+q.mobId))+'</b><small>ID '+q.mobId+' · Tiến độ '+q.progress+'/'+q.target+'</small><div style="height:7px;background:#263344;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*q.progress/q.target)+'%;background:#67c78a"></div></div>'+(q.progress>=q.target?'<button class="uiBtn" onclick="claimQuestReward()">Nhận 1 điểm nhiệm vụ</button>':'<small>Hạ đúng mẫu quái đã chọn.</small>')+'</div>'}else h+='<p>Chưa nhận nhiệm vụ.</p>';h+='<h3>Chọn mục tiêu từ MobTemplates.json</h3><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm quái theo tên hoặc ID..." oninput="renderQuestMobList(this.value)"><div id="questMobList"></div>';el.innerHTML=h;renderQuestMobList('')}
+function renderMapCatalog(query=''){const el=document.getElementById('mapCatalog');if(!el)return;const q=String(query||'').toLocaleLowerCase('vi');const list=maps.map((m,i)=>({m,i})).filter(x=>!q||String(x.m.name||'').toLocaleLowerCase('vi').includes(q)||String(x.m.id).includes(q));el.innerHTML='<p>'+list.length+'/'+maps.length+' bản đồ từ Maps.json.</p>'+list.map(({m,i})=>'<div class="slot" style="text-align:left"><img loading="lazy" src="'+NRO_ASSET_BASE+'Maps/'+Number(m.id)+'.png" width="112" height="66" style="object-fit:contain;vertical-align:middle"> <b>'+escapeHtml(m.name)+'</b><small>ID '+escapeHtml(m.id)+(i===mapIndex?' · Đang ở đây':'')+'</small><button class="uiBtn" onclick="travel('+i+')">'+(i===mapIndex?'Đang ở bản đồ này':'Di chuyển đến map')+'</button></div>').join('')||'<p>Không tìm thấy bản đồ.</p>'}
 
 function renderMobCatalog(query=''){
  const target=document.getElementById('mobCatalog');if(!target)return;
@@ -599,15 +605,10 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const action=usable&&Number(lv.powRequire||0)<=player.power?'<button class="uiBtn" onclick="selectSkill('+Number(sk.id)+',\''+kind+'\')">'+(chosen?'Đang dùng':'Chọn '+(kind==='ki'?'chưởng':'đánh'))+'</button>':'';
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Cấp chiêu: '+esc(lv.point)+' · Sát thương: '+esc(lv.damage)+'<br>KI: '+esc(lv.manaUse)+' · Hồi: '+esc(lv.coolDown)+' ms<br>Yêu cầu SM: '+esc(lv.powRequire):'')+'<br>'+status+'<br>'+action+'</div>';
  }).join('');
- html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<p><b>Dữ liệu nhiệm vụ chưa có trong bộ data đã tải.</b></p><p>Game không tự tạo tên nhiệm vụ, điều kiện mở map hoặc phần thưởng giả. Khi có tệp nhiệm vụ chính thức, mục này sẽ hiển thị theo dữ liệu đó.</p>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){
- html='<p><b>Nguồn bản đồ:</b> Maps.json cung cấp ID và tên bản đồ. Tệp hiện tại không khai báo bãi quái, NPC, cổng dịch chuyển hoặc điều kiện mở khóa theo từng map. Game chỉ hiển thị những liên kết có trong dữ liệu, không tự gán thêm.</p>';
- html+=maps.map((m,i)=>{
-  const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
-  return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')">'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':'(Có thể đến)')+'</p>';
- }).join('');
+ html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<div id="questPanel"></div>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){html='<p><b>Nguồn bản đồ:</b> ID và tên lấy từ Maps.json; ảnh dùng Maps/{id}.png. Data không khai báo bãi quái, NPC, cổng dịch chuyển hoặc điều kiện mở khóa.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm bản đồ theo tên hoặc ID..." oninput="renderMapCatalog(this.value)"><div id="mapCatalog"></div>'
 }else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}else if(name==='Dữ liệu NRO'){
  html='<div id="dataAudit"></div><hr><p><b>Tra cứu Parts.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm type, ID, dx hoặc dy..." oninput="renderPartsCatalog(this.value)"><div id="partsCatalog"></div>';
-}document.getElementById('panelBody').innerHTML=html;if(name==='Sổ quái'){renderMobCatalog('');}if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}if(name==='Dữ liệu NRO'){renderDataAudit();renderPartsCatalog('');}document.getElementById('window').style.display='block'}
+}document.getElementById('panelBody').innerHTML=html;if(name==='Sổ quái'){renderMobCatalog('');}if(name==='Nhiệm vụ'){renderQuestPanel();}if(name==='Bản đồ'){renderMapCatalog('');}if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}if(name==='Dữ liệu NRO'){renderDataAudit();renderPartsCatalog('');}document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán chính thức; không tự tạo giao dịch.');}
 function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
@@ -619,7 +620,7 @@ function travel(i){
  closePanel();saveGame();toast('Đã đến '+maps[i].name);
 }
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
-window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;
+window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
 let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
