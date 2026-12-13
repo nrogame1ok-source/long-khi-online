@@ -33,9 +33,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
  <div class="panel stats">
   <div class="stat">HP <b id="hpv">180/180</b><div class="bar"><i id="hpbar" class="hp"></i></div></div>
   <div class="stat">KI <b id="kiv">120/120</b><div class="bar"><i id="kibar" class="ki"></i></div></div>
-  <div class="stat">EXP <b id="expv">0/100</b><div class="bar"><i id="expbar" class="exp"></i></div></div>
+  
  </div>
- <div class="panel" id="numbers">Cấp <b id="lv">1</b><br>Sức mạnh <b id="power">120</b><br>Xu <b id="coin">0</b></div>
+ <div class="panel" id="numbers">Cấp <b id="lv">1</b><br>Sức mạnh <b id="power">120</b><br></div>
 </header>
 <section id="viewport"><canvas id="game" width="960" height="540"></canvas><div id="zone">LÀNG GIÓ · KHU 0</div><div id="hint">A/D di chuyển · Space nhảy · J đánh · K chưởng · E nói chuyện</div><div id="toast"></div>
 <div id="window"><button class="uiBtn close" onclick="closePanel()">Đóng ✕</button><h3 id="panelTitle">Hành trang</h3><div id="panelBody"></div></div>
@@ -67,10 +67,10 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').then(()=>console.info('Offline cache ready')).catch(e=>console.warn('Service worker:',e));
 }
 let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false,classId:0,meleeSkillId:null,kiSkillId:null};
-let camera=0,keys={},tick=0,projectiles=[],drops=[],bag={beans:0,stones:0},gearLevels=[0,0,0,0],toastTimer;
-function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,coin:player.coin,exp:player.exp,classId:player.classId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},bag,gearLevels,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
+let camera=0,keys={},tick=0,projectiles=[],gearLevels=[0,0,0,0],toastTimer;
+function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
 let savedMapId=null,savedMapIndex=0;
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);bag=Object.assign(bag,s.bag||{});gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
 let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
 let mapIndex=0,monsters=[];
 const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
@@ -399,7 +399,7 @@ function update(){
   monsters.forEach(m=>{
    if(!b.dead&&m.alive&&Math.abs(b.x-m.x)<32){
     m.hp-=Math.max(1,Number(b.damage)||1);b.dead=true;
-    if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Hạ '+(m.template?.name||'quái')+' · nhận thưởng')}
+    if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Đã hạ '+(m.template?.name||'quái')+' · chưa có bảng phần thưởng trong data')}
    }
   });
  });
@@ -407,13 +407,10 @@ function update(){
  camera=Math.max(0,Math.min((Number(map.length)||2200)-W,player.x-350));
  document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;
  document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;
- document.getElementById('expv').textContent=player.exp+'/100';
  document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';
  document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';
- document.getElementById('expbar').style.width=player.exp+'%';
  document.getElementById('lv').textContent=player.level;
  document.getElementById('power').textContent=player.power;
- document.getElementById('coin').textContent=player.coin;
 }
 function getCurrentClass(){return nroData.classes.find(c=>Number(c.classId)===Number(player.classId))||nroData.classes[0]||null;}
 function getSkillManaCost(template,entry){const amount=Math.max(0,Number(entry?.manaUse)||0),type=Number(template?.manaUseType)||0;return type===2?player.maxKi:type===1?player.maxKi*amount/100:amount;}
