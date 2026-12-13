@@ -216,7 +216,7 @@ function spawn(){
  });
 }
 loadGame();spawn();loadNroData();
-const npcX=330;
+
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function text(s,x,y,size=13,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px Tahoma';ctx.fillText(s,x,y)}
 function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1700)}
@@ -259,21 +259,42 @@ function drawEnvironment(m){
  // Bụi cỏ sát mặt đất.
  for(let i=0;i<35;i++){const x=((i*83-camera*.94)%W+W)%W;const y=ground-2-(i%3)*2;ctx.fillStyle=i%2?'#397b43':'#4e984b';ctx.fillRect(x,y-7,3,7);ctx.fillRect(x+3,y-4,3,4)}
 }
-function getCurrentNpcTemplate(){
+// Chỉ đọc vị trí NPC nếu map đang chọn thực sự chứa một bản ghi có template ID và tọa độ X/Y hợp lệ.
+function getCurrentMapNpcPlacements(){
  const map=maps[mapIndex]||{};
- const id=map.npcTemplateId??map.npcId??map.mapTemplate?.npcTemplateId;
- if(id==null)return null;
- return nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(id))||null;
-}
-function drawNpc(x){
- const t=getCurrentNpcTemplate();
- const im=t?getSprite('NPCs/'+t.npcTemplateId+'.png'):null;
- if(im&&im.complete&&im.naturalWidth){
-  const scale=Math.min(1,64/im.naturalWidth,76/im.naturalHeight);
-  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
-  ctx.drawImage(im,Math.round(x-w/2),Math.round(420-h),w,h);
+ const mapLength=Math.max(W,Number(map.length)||2200);
+ const candidates=[];
+ const add=(entry)=>{
+  if(!entry||typeof entry!=='object'||Array.isArray(entry))return;
+  const templateId=entry.npcTemplateId??entry.templateId??entry.npcId??entry.id;
+  const x=Number(entry.x??entry.posX??entry.pixelX);
+  const y=Number(entry.y??entry.posY??entry.pixelY);
+  if(templateId==null||!Number.isFinite(Number(templateId))||!Number.isFinite(x)||!Number.isFinite(y))return;
+  if(x<0||x>mapLength||y<0||y>H)return;
+  if(entry.mapId!=null&&Number(entry.mapId)!==Number(map.id))return;
+  const template=nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(templateId));
+  if(!template)return;
+  candidates.push({template,x,y,key:String(templateId)+'@'+Math.round(x)+','+Math.round(y)});
+ };
+ ['npcPositions','npcPlacements','npcs','npcTemplates'].forEach(key=>{if(Array.isArray(map[key]))map[key].forEach(add)});
+ if(map.npcPosition&&typeof map.npcPosition==='object')add(map.npcPosition);
+ if(map.npcPlacement&&typeof map.npcPlacement==='object')add(map.npcPlacement);
+ if(map.npcTemplateId!=null&&(map.npcX!=null||map.xNpc!=null)&&(map.npcY!=null||map.yNpc!=null)){
+  add({npcTemplateId:map.npcTemplateId,x:map.npcX??map.xNpc,y:map.npcY??map.yNpc,mapId:map.id});
  }
- if(t)text(t.name,x-25,338,12,'#fff2b6');
+ const unique=new Map();candidates.forEach(item=>unique.set(item.key,item));
+ return [...unique.values()];
+}
+let activeNpcPlacement=null;
+function getCurrentNpcTemplate(){return activeNpcPlacement?.template||null}
+function drawNpc(placement){
+ if(!placement)return;
+ const t=placement.template,im=getSprite('NPCs/'+t.npcTemplateId+'.png');
+ if(im&&im.complete&&im.naturalWidth){
+  const scale=Math.min(1,64/im.naturalWidth,76/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+  ctx.drawImage(im,Math.round(placement.x-camera-w/2),Math.round(placement.y-h),w,h);
+ }
+ text(t.name||('NPC #'+t.npcTemplateId),placement.x-camera-30,placement.y-82,12,'#fff2b6');
 }
 function formatGameNumber(value){
  const n=Number(value)||0;
@@ -384,7 +405,7 @@ function drawPlayer(){
   }
   drawEnvironment(m);
  }
- drawNpc(npcX-camera);
+ getCurrentMapNpcPlacements().forEach(drawNpc);
  monsters.forEach(drawMonster);
  projectiles.forEach(b=>{
   const x=b.x-camera;
@@ -497,21 +518,82 @@ function blast(){
  projectiles.push({x:player.x+player.face*25,y:player.y+28,vx:9*player.face,damage,dead:false});
 }
 function talk(){
- const npc=getCurrentNpcTemplate();
- if(!npc){toast('DataNRO chưa xác định NPC cho bản đồ này; không tự gán NPC sai dữ liệu');return}
- if(Math.abs(player.x-npcX)>=105){toast('Hãy đến gần '+npc.name+' để trò chuyện');return}
- openPanel('Đối thoại');
+ const placements=getCurrentMapNpcPlacements();
+ if(!placements.length){toast('Map này chưa có tọa độ NPC hợp lệ trong data; không kích hoạt NPC');return}
+ const playerAnchorY=player.y+59;
+ const nearby=placements.map(p=>({...p,distance:Math.hypot(player.x-p.x,(playerAnchorY-p.y)*0.65)}))
+  .filter(p=>Math.abs(player.x-p.x)<=110&&Math.abs(playerAnchorY-p.y)<=100)
+  .sort((a,b)=>a.distance-b.distance);
+ if(!nearby.length){toast('Hãy đến gần NPC được đặt hợp lệ trên bản đồ');return}
+ openNpcDialogue(nearby[0]);
+}
+function openNpcDialogue(placement){
+ if(!placement||!getCurrentMapNpcPlacements().some(p=>p.key===placement.key)){toast('Vị trí NPC không còn hợp lệ trên map này');return}
+ activeNpcPlacement=placement;openPanel('Đối thoại');
+}
+function openNpcQuestBoard(){
+ if(!activeNpcPlacement){toast('Cần nói chuyện với NPC đang đứng trên map');return}
+ const body=document.getElementById('panelBody');
+ body.innerHTML='<p><b>'+escapeHtml(activeNpcPlacement.template.name)+'</b> · Bảng nhiệm vụ nội bộ Long Khí Online.</p><p>Đây là nhiệm vụ thử nghiệm của Long Khí, không phải dữ liệu quest gốc NRO.</p><div id="questPanel"></div>';
+ renderQuestPanel();
 }
 function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
 function escapeHtml(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;')}
 
 
 function getQuestMob(id){return nroData.mobs.find(m=>Number(m.mobTemplateId)===Number(id))||null}
-function acceptMobQuest(id){const mob=getQuestMob(id);if(!mob){toast('Không tìm thấy mẫu quái');return}if(questState.active){toast('Bạn đang có nhiệm vụ: hãy hoàn thành hoặc tiếp tục nhiệm vụ hiện tại');return}const questId='practice-mob-'+Number(mob.mobTemplateId);if(questState.completed.includes(questId)){toast('Nhiệm vụ đã hoàn thành');return}questState.active={id:questId,mobId:Number(mob.mobTemplateId),target:3,progress:0};saveGame();openPanel('Nhiệm vụ');toast('Đã nhận: hạ 3 '+mob.name)}
-function recordQuestKill(target){const q=questState.active;if(!q||!target?.template||Number(target.template.mobTemplateId)!==Number(q.mobId))return;const targetCount=Math.max(1,Math.floor(Number(q.target)||3));q.target=targetCount;q.progress=Math.min(targetCount,Math.max(0,Math.floor(Number(q.progress)||0)+1));saveGame();if(q.progress>=q.target)toast('Hoàn thành mục tiêu! Mở Nhiệm vụ để nhận thưởng.')}
-function claimQuestReward(){const q=questState.active;if(!q||Number(q.progress)<Number(q.target)||questState.completed.includes(q.id)){toast('Chưa đủ điều kiện nhận thưởng');return}questState.completed=[...new Set([...questState.completed,String(q.id)])];questState.tokens=Math.max(0,Number(questState.tokens)||0)+1;questState.active=null;saveGame();openPanel('Nhiệm vụ');toast('Đã nhận 1 điểm nhiệm vụ nội bộ')}
-function renderQuestMobList(query=''){const el=document.getElementById('questMobList');if(!el)return;const q=String(query||'').toLocaleLowerCase('vi');el.innerHTML=nroData.mobs.filter(m=>!q||String(m.name||'').toLocaleLowerCase('vi').includes(q)||String(m.mobTemplateId).includes(q)).slice(0,120).map(m=>{const id='practice-mob-'+Number(m.mobTemplateId),done=questState.completed.includes(id),active=questState.active?.id===id;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name||('Quái #'+m.mobTemplateId))+'</b><small>ID '+escapeHtml(m.mobTemplateId)+' · HP '+escapeHtml(m.hp??'—')+'</small><button class="uiBtn" '+(done||active?'disabled':'')+' onclick="acceptMobQuest('+Number(m.mobTemplateId)+')">'+(done?'Đã hoàn thành':active?'Đang thực hiện':'Nhận nhiệm vụ: hạ 3')+'</button></div>'}).join('')||'<p>Không tìm thấy mẫu quái.</p>'}
-function renderQuestPanel(){const el=document.getElementById('questPanel');if(!el)return;const q=questState.active,mob=q?getQuestMob(q.mobId):null;let h='<p><b>Nhiệm vụ Long Khí</b> · Nội dung do bản thử nghiệm tạo, không phải quest gốc NRO.</p><p>Điểm nhiệm vụ nội bộ: <b>'+questState.tokens+'</b> · Đã hoàn thành: '+questState.completed.length+'</p>';if(q){h+='<div class="slot" style="text-align:left"><b>Hạ '+escapeHtml(mob?.name||('quái #'+q.mobId))+'</b><small>ID '+q.mobId+' · Tiến độ '+q.progress+'/'+q.target+'</small><div style="height:7px;background:#263344;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*q.progress/q.target)+'%;background:#67c78a"></div></div>'+(q.progress>=q.target?'<button class="uiBtn" onclick="claimQuestReward()">Nhận 1 điểm nhiệm vụ</button>':'<small>Hạ đúng mẫu quái đã chọn.</small>')+'</div>'}else h+='<p>Chưa nhận nhiệm vụ.</p>';h+='<h3>Chọn mục tiêu từ MobTemplates.json</h3><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm quái theo tên hoặc ID..." oninput="renderQuestMobList(this.value)"><div id="questMobList"></div>';el.innerHTML=h;renderQuestMobList('')}
+function acceptMobQuest(id){
+ const mob=getQuestMob(id);
+ if(!mob){toast('Không tìm thấy mẫu quái trong MobTemplates.json');return}
+ if(!activeNpcPlacement){toast('Chỉ nhận nhiệm vụ khi đang đối thoại với NPC có vị trí hợp lệ');return}
+ if(questState.active){toast('Bạn đang có nhiệm vụ; hãy hoàn thành và báo cáo đúng NPC đã giao');return}
+ const questId='practice-mob-'+Number(mob.mobTemplateId);
+ if(questState.completed.includes(questId)){toast('Nhiệm vụ này đã hoàn thành');return}
+ questState.active={id:questId,mobId:Number(mob.mobTemplateId),target:3,progress:0,giverNpcId:Number(activeNpcPlacement.template.npcTemplateId),giverMapId:Number(maps[mapIndex]?.id)};
+ saveGame();openNpcQuestBoard();toast('NPC '+activeNpcPlacement.template.name+' giao nhiệm vụ: hạ 3 '+mob.name);
+}
+function recordQuestKill(target){
+ const q=questState.active;
+ if(!q||!target?.template||Number(target.template.mobTemplateId)!==Number(q.mobId))return;
+ const targetCount=Math.max(1,Math.floor(Number(q.target)||3));
+ q.target=targetCount;q.progress=Math.min(targetCount,Math.max(0,Math.floor(Number(q.progress)||0)+1));
+ saveGame();
+ if(q.progress>=q.target)toast('Đã đủ mục tiêu. Quay lại NPC giao nhiệm vụ để báo cáo.');
+}
+function claimQuestReward(){
+ const q=questState.active;
+ if(!q||Number(q.progress)<Number(q.target)||questState.completed.includes(q.id)){toast('Chưa đủ điều kiện báo cáo nhiệm vụ');return}
+ if(!activeNpcPlacement){toast('Hãy nói chuyện với NPC để báo cáo nhiệm vụ');return}
+ if(q.giverNpcId!=null&&Number(q.giverNpcId)!==Number(activeNpcPlacement.template.npcTemplateId)){toast('Hãy quay lại đúng NPC đã giao nhiệm vụ');return}
+ if(q.giverMapId!=null&&Number(q.giverMapId)!==Number(maps[mapIndex]?.id)){toast('Hãy quay lại đúng bản đồ của NPC giao nhiệm vụ');return}
+ questState.completed=[...new Set([...questState.completed,String(q.id)])];
+ questState.tokens=Math.max(0,Number(questState.tokens)||0)+1;
+ questState.active=null;saveGame();openNpcQuestBoard();toast('NPC đã xác nhận nhiệm vụ · +1 điểm nhiệm vụ nội bộ');
+}
+function renderQuestMobList(query=''){
+ const el=document.getElementById('questMobList');if(!el)return;
+ const q=String(query||'').toLocaleLowerCase('vi');
+ el.innerHTML=nroData.mobs.filter(m=>!q||String(m.name||'').toLocaleLowerCase('vi').includes(q)||String(m.mobTemplateId).includes(q)).slice(0,120).map(m=>{
+  const id='practice-mob-'+Number(m.mobTemplateId),done=questState.completed.includes(id),active=questState.active?.id===id;
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name||('Quái #'+m.mobTemplateId))+'</b><small>ID '+escapeHtml(m.mobTemplateId)+' · HP '+escapeHtml(m.hp??'—')+'</small><button class="uiBtn" '+(done||active||!activeNpcPlacement?'disabled':'')+' onclick="acceptMobQuest('+Number(m.mobTemplateId)+')">'+(done?'Đã hoàn thành':active?'Đang thực hiện':(!activeNpcPlacement?'Cần nói chuyện NPC':'Nhận nhiệm vụ: hạ 3'))+'</button></div>';
+ }).join('')||'<p>Không tìm thấy mẫu quái.</p>';
+}
+function renderQuestPanel(){
+ const el=document.getElementById('questPanel');if(!el)return;
+ const q=questState.active,mob=q?getQuestMob(q.mobId):null;
+ let h='<p><b>Nhiệm vụ Long Khí</b> · Nhiệm vụ nội bộ, không phải quest gốc NRO.</p><p>Điểm nhiệm vụ: <b>'+Math.max(0,Number(questState.tokens)||0)+'</b> · Đã hoàn thành: '+questState.completed.length+'</p>';
+ if(q){
+  const giver=q.giverNpcId==null?'NPC chưa xác định (nhiệm vụ cũ)':('NPC template #'+q.giverNpcId);
+  h+='<div class="slot" style="text-align:left"><b>Hạ '+escapeHtml(mob?.name||('quái #'+q.mobId))+'</b><small>ID '+q.mobId+' · Tiến độ '+Math.max(0,Number(q.progress)||0)+'/'+Math.max(1,Number(q.target)||3)+'</small><small>NPC giao: '+escapeHtml(giver)+' · Map ID '+escapeHtml(q.giverMapId??'chưa lưu')+'</small><div style="height:7px;background:#263344;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*(Number(q.progress)||0)/Math.max(1,Number(q.target)||3))+'%;background:#67c78a"></div></div>';
+  if(Number(q.progress)>=Number(q.target)){
+   const canReport=!!activeNpcPlacement&&(q.giverNpcId==null||(Number(q.giverNpcId)===Number(activeNpcPlacement.template.npcTemplateId)&&Number(q.giverMapId)===Number(maps[mapIndex]?.id)));
+   h+=canReport?'<button class="uiBtn" onclick="claimQuestReward()">Báo cáo và nhận 1 điểm nhiệm vụ</button>':'<small>Đã đủ mục tiêu. Quay lại đúng NPC và bản đồ đã giao nhiệm vụ để báo cáo.</small>';
+  }else h+='<small>Hạ đúng mẫu quái đã nhận để tăng tiến độ.</small>';
+  h+='</div>';
+ }else h+='<p>Chưa có nhiệm vụ đang thực hiện. Nói chuyện với NPC hợp lệ trên bản đồ để nhận nhiệm vụ.</p>';
+ h+='<h3>Chọn mục tiêu từ MobTemplates.json</h3><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm quái theo tên hoặc ID..." oninput="renderQuestMobList(this.value)"><div id="questMobList"></div>';
+ el.innerHTML=h;renderQuestMobList('');
+}
 function renderMapCatalog(query=''){const el=document.getElementById('mapCatalog');if(!el)return;const q=String(query||'').toLocaleLowerCase('vi');const list=maps.map((m,i)=>({m,i})).filter(x=>!q||String(x.m.name||'').toLocaleLowerCase('vi').includes(q)||String(x.m.id).includes(q));el.innerHTML='<p>'+list.length+'/'+maps.length+' bản đồ từ Maps.json.</p>'+list.map(({m,i})=>'<div class="slot" style="text-align:left"><img loading="lazy" alt="Ảnh map '+escapeHtml(m.name)+'" src="'+NRO_ASSET_BASE+'Maps/'+Number(m.id)+'.png" width="100%" height="92" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'"><b>'+escapeHtml(m.name)+'</b><small>ID '+escapeHtml(m.id)+(i===mapIndex?' · Đang ở đây':'')+'</small><button class="uiBtn" onclick="travel('+i+')">'+(i===mapIndex?'Đang ở bản đồ này':'Di chuyển đến map')+'</button></div>').join('')||'<p>Không tìm thấy bản đồ.</p>'}
 
 function renderMobCatalog(query=''){
@@ -583,7 +665,7 @@ function renderDataAudit(){
  const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
  const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
  const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
- target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+ target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Vị trí NPC:</b> chỉ kích hoạt bản ghi NPC có npcTemplateId và tọa độ X/Y tường minh, hợp lệ trong map hiện tại. Với Maps.json hiện chỉ có ID/tên và NpcTemplates.json chỉ có template/menu, NPC sẽ không tự xuất hiện nếu không có dữ liệu vị trí bổ sung.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
 }
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
@@ -607,7 +689,15 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Cấp chiêu: '+esc(lv.point)+' · Sát thương: '+esc(lv.damage)+'<br>KI: '+esc(lv.manaUse)+' · Hồi: '+esc(lv.coolDown)+' ms<br>Yêu cầu SM: '+esc(lv.powRequire):'')+'<br>'+status+'<br>'+action+'</div>';
  }).join('');
  html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<div id="questPanel"></div>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){html='<p><b>Nguồn bản đồ:</b> ID và tên lấy từ Maps.json; ảnh dùng Maps/{id}.png. Data không khai báo bãi quái, NPC, cổng dịch chuyển hoặc điều kiện mở khóa.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm bản đồ theo tên hoặc ID..." oninput="renderMapCatalog(this.value)"><div id="mapCatalog"></div>'
-}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}else if(name==='Dữ liệu NRO'){
+}else if(name==='Đối thoại'){
+ const npc=getCurrentNpcTemplate();
+ if(npc){
+  const menu=Array.isArray(npc.menu)?npc.menu.flat(Infinity).filter(v=>typeof v==='string'&&v.trim()):[];
+  html='<p><b>'+escapeHtml(npc.name)+'</b> · NPC template #'+escapeHtml(npc.npcTemplateId)+'</p><p>Vị trí xác minh: X '+escapeHtml(activeNpcPlacement.x)+' · Y '+escapeHtml(activeNpcPlacement.y)+' · Map ID '+escapeHtml(maps[mapIndex]?.id)+'</p>';
+  html+='<p><b>Lời thoại/menu từ NpcTemplates.json</b></p>'+(menu.length?'<div class="slotgrid">'+menu.map(v=>'<div class="slot">'+escapeHtml(v)+'</div>').join('')+'</div>':'<p>Template không có menu dạng văn bản để hiển thị.</p>');
+  html+='<hr><p><b>Nhiệm vụ Long Khí Online</b></p><p>Chức năng nhiệm vụ dưới đây là nội dung nội bộ, không phải nhiệm vụ gốc NRO.</p><button class="uiBtn" onclick="openNpcQuestBoard()">Mở bảng nhiệm vụ / nhận hoặc báo cáo</button>';
+ }else html='<p>Không có NPC đang được kích hoạt. Map chỉ bật NPC khi có template và tọa độ X/Y hợp lệ.</p>';
+ }else if(name==='Dữ liệu NRO'){
  html='<div id="dataAudit"></div><hr><p><b>Tra cứu NPC templates</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm NPC theo tên hoặc ID..." oninput="renderNpcCatalog(this.value)"><div id="npcCatalog"></div><hr><p><b>Tra cứu Parts.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm type, ID, dx hoặc dy..." oninput="renderPartsCatalog(this.value)"><div id="partsCatalog"></div>';
 }document.getElementById('panelBody').innerHTML=html;if(name==='Sổ quái'){renderMobCatalog('');}if(name==='Nhiệm vụ'){renderQuestPanel();}if(name==='Bản đồ'){renderMapCatalog('');}if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}if(name==='Dữ liệu NRO'){renderDataAudit();renderNpcCatalog('');renderPartsCatalog('');}document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
@@ -615,13 +705,13 @@ function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán ch
 function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
 function travel(i){
  if(!Number.isInteger(i)||i<0||i>=maps.length)return;
- mapIndex=i;player.x=100;player.y=ground-59;player.vx=0;player.vy=0;camera=0;
+ mapIndex=i;activeNpcPlacement=null;player.x=100;player.y=ground-59;player.vx=0;player.vy=0;camera=0;
  spawn();
  document.getElementById('zone').textContent=maps[i].name+' · ID '+(maps[i].id??'?');
  closePanel();saveGame();toast('Đã đến '+maps[i].name);
 }
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
-window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;window.renderNpcCatalog=renderNpcCatalog;
+window.openNpcQuestBoard=openNpcQuestBoard;window.openNpcDialogue=openNpcDialogue;window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;window.renderNpcCatalog=renderNpcCatalog;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
 let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
