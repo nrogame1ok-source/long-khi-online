@@ -567,7 +567,7 @@ function blast(){
 }
 function talk(){
  const placements=getCurrentMapNpcPlacements();
- if(!placements.length){toast('Map này chưa có vị trí NPC khớp DataNRO hoặc ảnh map chưa tải được; không kích hoạt NPC');return}
+ if(!placements.length){toast('Map này chưa có tọa độ NPC khớp Maps và NpcTemplates; không kích hoạt NPC');return}
  const playerAnchorY=player.y+59;
  const nearby=placements.map(p=>({...p,distance:Math.hypot(player.x-p.x,(playerAnchorY-p.y)*0.65)}))
   .filter(p=>Math.abs(player.x-p.x)<=110&&Math.abs(playerAnchorY-p.y)<=100)
@@ -784,13 +784,13 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const lv=unlocked.length?unlocked[unlocked.length-1]:levels[0];
   const icon=Number(sk.icon??sk.iconId),cost=lv?getSkillManaCost(sk,lv):0,kind=cost>0?'ki':'melee';
   const chosen=kind==='ki'?(player.kiSkillId!=null&&Number(player.kiSkillId)===Number(sk.id)):(player.meleeSkillId!=null&&Number(player.meleeSkillId)===Number(sk.id));
-  const image=Number.isFinite(icon)?'<img src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="28" height="28" style="object-fit:contain" onerror="this.style.display=\'none\'">':'';
+  const image=Number.isFinite(icon)?'<img src="'+getIconUrl(icon)+'" width="28" height="28" style="object-fit:contain" onerror="this.remove()">':'';
   const usable=Number(sk.type)===1&&!!lv;
   const status=usable?(Number(lv.powRequire||0)>player.power?'Chưa đủ sức mạnh':(chosen?'Đang chọn':(kind==='ki'?'Chọn chưởng':'Chọn đánh thường'))):'Không phải chiêu tấn công';
   const action=usable&&Number(lv.powRequire||0)<=player.power?'<button class="uiBtn" onclick="selectSkill('+Number(sk.id)+',\''+kind+'\')">'+(chosen?'Đang dùng':'Chọn '+(kind==='ki'?'chưởng':'đánh'))+'</button>':'';
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Cấp chiêu: '+esc(lv.point)+' · Sát thương: '+esc(lv.damage)+'<br>KI: '+esc(lv.manaUse)+' · Hồi: '+esc(lv.coolDown)+' ms<br>Yêu cầu SM: '+esc(lv.powRequire):'')+'<br>'+status+'<br>'+action+'</div>';
  }).join('');
- html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<div id="questPanel"></div>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){html='<p><b>Nguồn bản đồ:</b> ID và tên lấy từ Maps.json; ảnh dùng Maps/{id}.png. Data không khai báo bãi quái, NPC, cổng dịch chuyển hoặc điều kiện mở khóa.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm bản đồ theo tên hoặc ID..." oninput="renderMapCatalog(this.value)"><div id="mapCatalog"></div>'
+ html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<div id="questPanel"></div>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){html='<p><b>Nguồn bản đồ:</b> ID/tên lấy từ Maps.json; kích thước và bố cục tile lấy từ MapTiles.json. Tile atlas PNG chưa có; ảnh nền tiếp tục thử Maps/{id}.png từ API DataNRO cũ. Tọa độ NPC/quái là dữ liệu cộng đồng đã đối chiếu ID/tên.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm bản đồ theo tên hoặc ID..." oninput="renderMapCatalog(this.value)"><div id="mapCatalog"></div>'
 }else if(name==='Đối thoại'){
  const npc=getCurrentNpcTemplate();
  if(npc){
