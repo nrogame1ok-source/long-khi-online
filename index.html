@@ -43,6 +43,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 <footer id="bottom">
  <nav class="actions">
   <button class="uiBtn" onclick="openPanel('Nhân vật')">Nhân vật<small>Thông tin</small></button>
+  <button class="uiBtn" onclick="openPanel('Hành tinh')">Hành tinh<small>Trái đất · Namek · Xayda</small></button>
   <button class="uiBtn" onclick="openPanel('Hành trang')">Hành trang<small>Trang bị · vật phẩm</small></button>
   <button class="uiBtn" onclick="openPanel('Kỹ năng')">Kỹ năng<small>Chiêu thức</small></button>
   <button class="uiBtn" onclick="openPanel('Nhiệm vụ')">Nhiệm vụ<small>Hành trình</small></button>
@@ -68,12 +69,12 @@ updateConnectionStatus();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').then(()=>console.info('Offline cache ready')).catch(e=>console.warn('Service worker:',e));
 }
-let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false,classId:0,meleeSkillId:null,kiSkillId:null};
+let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false,classId:0,planetId:'earth',meleeSkillId:null,kiSkillId:null};
 let camera=0,keys={},tick=0,projectiles=[],gearLevels=[0,0,0,0],toastTimer;
 let questState={active:null,completed:[],tokens:0};
-function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,questState,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
-let savedMapId=null,savedMapIndex=0;
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;questState=s.questState&&typeof s.questState==='object'?{active:s.questState.active||null,completed:Array.isArray(s.questState.completed)?s.questState.completed:[],tokens:Math.max(0,Number(s.questState.tokens)||0)}:questState;}}catch(e){}}
+function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,classId:player.classId,planetId:player.planetId,meleeSkillId:player.meleeSkillId,kiSkillId:player.kiSkillId},gearLevels,questState,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
+let savedMapId=null,savedMapIndex=0,hasSavedPlanetChoice=false;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});hasSavedPlanetChoice=['earth','namek','xayda'].includes(s.player?.planetId);if(!hasSavedPlanetChoice)player.planetId='earth';savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;questState=s.questState&&typeof s.questState==='object'?{active:s.questState.active||null,completed:Array.isArray(s.questState.completed)?s.questState.completed:[],tokens:Math.max(0,Number(s.questState.tokens)||0)}:questState;}}catch(e){}}
 let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
 let mapIndex=0,monsters=[];
 const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
@@ -224,6 +225,7 @@ async function loadNroData(){
    mobPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,invalid:0,duplicates:0,error:String(mobPositionError?.message||mobPositionError)};
   }
   if(!nroData.classes.some(c=>Number(c.classId)===Number(player.classId)))player.classId=Number(nroData.classes[0]?.classId??0);
+  if(!hasSavedPlanetChoice)syncPlanetFromClass();
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
   if(ordered.length){
    maps=ordered.map(m=>({
@@ -465,7 +467,13 @@ function drawPlayer(){
  ctx.translate(sx+24,sy+62-bodyBob);
  if(player.face<0)ctx.scale(-1,1);
  const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
- const outline='#35251f',skin='#f0bd91',skinShade='#c98768',hair='#29232b',hairHi='#55404a',cloth='#e7a33c',clothHi='#ffd16c',clothShade='#a94e2b',blue='#315f9a',blueHi='#6d9bd0',boot='#453b36';
+ const planet=player.planetId||'earth';
+ const palette=planet==='namek'
+  ?{skin:'#72b86a',skinShade:'#43834a',hair:'#39734a',hairHi:'#80c875',cloth:'#315b91',clothHi:'#79b9d9',clothShade:'#203b68',blue:'#574b83',blueHi:'#9b8ac6',boot:'#332d50',outline:'#243b32'}
+  :planet==='xayda'
+  ?{skin:'#d6a47c',skinShade:'#98644f',hair:'#241d2d',hairHi:'#655071',cloth:'#8d3548',clothHi:'#e36c61',clothShade:'#54243d',blue:'#38456e',blueHi:'#7486bd',boot:'#30283c',outline:'#29202d'}
+  :{skin:'#f0bd91',skinShade:'#c98768',hair:'#29232b',hairHi:'#55404a',cloth:'#e7a33c',clothHi:'#ffd16c',clothShade:'#a94e2b',blue:'#315f9a',blueHi:'#6d9bd0',boot:'#453b36',outline:'#35251f'};
+ const {outline,skin,skinShade,hair,hairHi,cloth,clothHi,clothShade,blue,blueHi,boot}=palette;
  // Bóng chân bám mặt đất, co lại khi nhảy.
  ctx.fillStyle='#18212a88';ctx.beginPath();ctx.ellipse(0,jumpPose?8:1,jumpPose?11:17,3,0,0,Math.PI*2);ctx.fill();
  // Chân: 4 nhịp chạy, tư thế gập khi nhảy.
@@ -485,8 +493,9 @@ function drawPlayer(){
  // Cổ, mặt và tóc.
  px(-6+lean,-55,12,8,skinShade);px(-5+lean,-55,10,6,skin);
  px(-12+lean,-76,25,23,outline);px(-10+lean,-74,21,19,skin);px(-10+lean,-74,5,16,skinShade);
- px(-12+lean,-79,24,8,hair);px(-8+lean,-85,8,9,hair);px(lean,-88,8,11,hair);
- px(7+lean,-82,8,8,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-81,6,4,hairHi);
+ if(planet==='namek'){px(-4+lean,-80,8,5,skinShade);px(-3+lean,-88,3,10,skin);px(-4+lean,-91,5,4,skinShade);px(8+lean,-79,3,5,skinShade)}
+ else if(planet==='xayda'){px(-12+lean,-80,24,8,hair);px(-10+lean,-87,7,10,hair);px(-2+lean,-91,7,13,hair);px(6+lean,-86,8,11,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-82,6,4,hairHi);px(-16+lean,-48,6,9,clothHi);px(11+lean,-48,6,9,clothHi)}
+ else{px(-12+lean,-79,24,8,hair);px(-8+lean,-85,8,9,hair);px(lean,-88,8,11,hair);px(7+lean,-82,8,8,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-81,6,4,hairHi)}
  px(4+lean,-68,7,3,outline);
  if(!idleBlink){px(8+lean,-67,3,3,'#fff4d6');px(9+lean,-67,2,2,'#24202a')}
  else px(8+lean,-66,4,2,outline);
@@ -585,6 +594,39 @@ function update(){
  document.getElementById('power').textContent=player.power;
 }
 function getCurrentClass(){return nroData.classes.find(c=>Number(c.classId)===Number(player.classId))||nroData.classes[0]||null;}
+function planetLabel(id){return ({earth:'Trái đất',namek:'Namek',xayda:'Xayda'})[id]||'Trái đất';}
+function getPlanetClass(planetId){
+ const aliases={earth:['trai dat','earth'],namek:['namek'],xayda:['xayda']};
+ const names=aliases[planetId]||[];
+ return nroData.classes.find(cls=>names.includes(normalizeNroPositionName(cls.name)))||null;
+}
+function syncPlanetFromClass(){
+ const cls=getCurrentClass();if(!cls)return;
+ const name=normalizeNroPositionName(cls.name);
+ if(name==='namek')player.planetId='namek';
+ else if(name==='xayda')player.planetId='xayda';
+ else if(name==='trai dat'||name==='earth')player.planetId='earth';
+}
+function selectPlanet(id){
+ if(!['earth','namek','xayda'].includes(id))return;
+ player.planetId=id;
+ const cls=getPlanetClass(id);
+ if(cls){player.classId=Number(cls.classId);player.meleeSkillId=null;player.kiSkillId=null;}
+ saveGame();openPanel('Hành tinh');
+ toast(cls?'Đã chọn '+planetLabel(id)+' · hệ phái '+cls.name:'Đã chọn ngoại hình '+planetLabel(id)+' · NClasses chưa có hệ phái khớp tên');
+}
+function renderPlanetPanel(){
+ const current=player.planetId||'earth';
+ const cards=[
+  {id:'earth',title:'Trái đất',desc:'Chiến binh người Trái đất · sprite pixel-art thay thế'},
+  {id:'namek',title:'Namek',desc:'Da xanh, ăng-ten và trang phục Namek · sprite thay thế'},
+  {id:'xayda',title:'Xayda',desc:'Giáp chiến binh và tóc dựng · sprite thay thế'}
+ ];
+ return '<p>Chọn hành tinh cho nhân vật. Lựa chọn được lưu trên thiết bị và dùng được offline.</p><div class="slotgrid">'+cards.map(card=>{
+  const cls=getPlanetClass(card.id),selected=current===card.id;
+  return '<div class="slot" style="text-align:left"><b>'+card.title+(selected?' · Đang chọn':'')+'</b><small>'+card.desc+'</small><small>'+(cls?'NClasses: '+escapeHtml(cls.name)+' · classId '+escapeHtml(cls.classId):'Chưa có class khớp tên trong NClasses.json')+'</small><button class="uiBtn" onclick="selectPlanet(\''+card.id+'\')">'+(selected?'Đang sử dụng':'Chọn hành tinh')+'</button></div>';
+ }).join('')+'</div><p><b>Nguồn sprite:</b> Parts.json hiện chỉ có mapping type/id/dx/dy, không có sheet/đường dẫn ảnh đầu–thân–chân của người chơi. Vì vậy ba hình là sprite pixel-art gốc được vẽ trực tiếp bằng canvas; không giả nhận là ảnh NRO.</p><p><b>Hệ phái:</b> khi NClasses.json có tên Trái đất/Namek/Xayda khớp, lựa chọn sẽ đồng bộ classId. Nếu không khớp, ngoại hình vẫn đổi nhưng giữ nguyên class hiện tại để tránh gán nhầm kỹ năng.</p>';
+}
 function getSkillManaCost(template,entry){const amount=Math.max(0,Number(entry?.manaUse)||0),type=Number(template?.manaUseType)||0;return type===2?player.maxKi:type===1?player.maxKi*amount/100:amount;}
 function getSkillAction(wantsKi){
  const cls=getCurrentClass();
@@ -600,7 +642,7 @@ function getSkillAction(wantsKi){
 }
 function selectClass(id){
  const cls=nroData.classes.find(c=>Number(c.classId)===Number(id));if(!cls)return;
- player.classId=Number(cls.classId);player.meleeSkillId=null;player.kiSkillId=null;
+ player.classId=Number(cls.classId);syncPlanetFromClass();player.meleeSkillId=null;player.kiSkillId=null;
  saveGame();openPanel('Kỹ năng');toast('Đã chọn hệ phái '+cls.name);
 }
 function selectSkill(id,kind){
@@ -806,9 +848,9 @@ function renderDataAudit(){
  const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
  const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
  const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
- target.innerHTML='<p>Kiểm tra 7 tệp DataNRO cùng hai nguồn bố trí map cộng đồng. Vị trí chỉ được kích hoạt khi ID+tên map và ID+tên template khớp, có sprite hợp lệ và tọa độ nằm trong ảnh map.</p><div class="slotgrid">'+rows+'</div><div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Đã nạp '+npcPositionSourceStatus.total+' bản ghi · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · mẫu không có sprite '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp được nguồn vị trí NPC: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Map không có bản ghi khớp hoặc ảnh map không tải được sẽ không kích hoạt NPC.</small></div><div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Đã nạp '+mobPositionSourceStatus.total+' điểm quái · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp được nguồn bố trí quái: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Quái chỉ xuất hiện khi ảnh map đã tải và tọa độ nằm trong biên ảnh.</small></div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Vị trí NPC:</b> '+(npcPositionSourceStatus.loaded?'Nguồn cộng đồng có '+npcPositionSourceStatus.total+' tọa độ ứng viên trên '+new Set(npcPositionRecords.map(r=>Number(r.mapId))).size+' map; chỉ '+npcPositionSourceStatus.accepted+' bản ghi khớp ID/tên map và NPC mới đủ điều kiện.':'Chưa có nguồn vị trí hợp lệ.')+' Tọa độ gốc được đổi tỉ lệ theo kích thước ảnh map; bản ghi ngoài biên hoặc ảnh map thiếu sẽ không kích hoạt.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+ target.innerHTML='<p>Kiểm tra 7 tệp DataNRO cùng hai nguồn bố trí map cộng đồng. Vị trí chỉ được kích hoạt khi ID+tên map và ID+tên template khớp, có sprite hợp lệ và tọa độ nằm trong ảnh map.</p><div class="slotgrid">'+rows+'</div><div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Đã nạp '+npcPositionSourceStatus.total+' bản ghi · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · mẫu không có sprite '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp được nguồn vị trí NPC: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Map không có bản ghi khớp hoặc ảnh map không tải được sẽ không kích hoạt NPC.</small></div><div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Đã nạp '+mobPositionSourceStatus.total+' điểm quái · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp được nguồn bố trí quái: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Quái chỉ xuất hiện khi ảnh map đã tải và tọa độ nằm trong biên ảnh.</small></div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> có 3 sprite pixel-art gốc theo hành tinh (Trái đất/Namek/Xayda), vẽ trực tiếp bằng canvas nên không phụ thuộc CDN và tự hoạt động offline. NClasses được dùng để đồng bộ classId theo tên hành tinh; Parts.json không có đường dẫn/sprite sheet người chơi nên không bị dùng sai ID part.</p><p><b>Vị trí NPC:</b> '+(npcPositionSourceStatus.loaded?'Nguồn cộng đồng có '+npcPositionSourceStatus.total+' tọa độ ứng viên trên '+new Set(npcPositionRecords.map(r=>Number(r.mapId))).size+' map; chỉ '+npcPositionSourceStatus.accepted+' bản ghi khớp ID/tên map và NPC mới đủ điều kiện.':'Chưa có nguồn vị trí hợp lệ.')+' Tọa độ gốc được đổi tỉ lệ theo kích thước ảnh map; bản ghi ngoài biên hoặc ảnh map thiếu sẽ không kích hoạt.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
 }
-function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
+function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Hành tinh'){html=renderPlanetPanel();}else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
  html+='<p>Danh mục tra cứu bên dưới lấy trực tiếp từ toàn bộ ItemTemplates.json. Đây là mẫu vật phẩm trong dữ liệu, không đồng nghĩa nhân vật đang sở hữu.</p>';
  html+='<input id="itemSearch" class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm theo tên, mô tả hoặc ID..." oninput="renderItemCatalog(this.value)">';
@@ -852,7 +894,7 @@ function travel(i){
  closePanel();saveGame();toast('Đã đến '+maps[i].name);
 }
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
-window.openNpcQuestBoard=openNpcQuestBoard;window.openNpcDialogue=openNpcDialogue;window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.renderPartsCatalog=renderPartsCatalog;window.renderNpcCatalog=renderNpcCatalog;
+window.openNpcQuestBoard=openNpcQuestBoard;window.openNpcDialogue=openNpcDialogue;window.summonPracticeMob=summonPracticeMob;window.renderMobCatalog=renderMobCatalog;window.acceptMobQuest=acceptMobQuest;window.claimQuestReward=claimQuestReward;window.renderQuestMobList=renderQuestMobList;window.renderQuestPanel=renderQuestPanel;window.renderMapCatalog=renderMapCatalog;window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.upgradeGear=upgradeGear;window.buyItem=buyItem;window.selectClass=selectClass;window.selectSkill=selectSkill;window.selectPlanet=selectPlanet;window.renderPartsCatalog=renderPartsCatalog;window.renderNpcCatalog=renderNpcCatalog;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
 let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
