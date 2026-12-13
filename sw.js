@@ -1,4 +1,4 @@
-const SHELL_CACHE='longkhi-shell-v8';
+const SHELL_CACHE='longkhi-shell-v9';
 const DATA_CACHE='longkhi-nro-data-v2';
 const DATA_BASE='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/';
 const DATA_FILES=[
