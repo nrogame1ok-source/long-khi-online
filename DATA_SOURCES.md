@@ -23,6 +23,9 @@ Dữ liệu bổ sung:
 - `Maps/MapTiles.json`: kích thước và bố cục tile của map.
 - `Effects/EffectFrames.json`: khung cắt/hoạt ảnh hiệu ứng.
 - `Icons/Sizes.json`: kích thước ảnh theo ID.
+- `EffectHinh/Anim.json`: metadata dải sprite hiệu ứng ghép sẵn.
+- `Effects/KhongCo.json`: danh sách ID hiệu ứng đã xác nhận không có ảnh.
+- `Icons/KhongCo.json`: danh sách ID icon đã xác nhận không có ảnh.
 
 Đường dẫn ảnh của nguồn:
 - Icon/vật phẩm/kỹ năng/part: `Icons/{floor(id/1000)}/{id}.png`.
@@ -47,6 +50,7 @@ README của nguồn mô tả API miễn phí và yêu cầu không dùng để 
 - Có 186 bố cục MapTiles cho 187 map; map ID 78 thiếu bố cục tile.
 - Nguồn DataNro không có ảnh nền map hoặc bộ ảnh tile để dựng nền từ MapTiles. Ứng dụng tiếp tục thử ảnh nền từ API DataNRO cũ; nếu thiếu thì dùng nền dự phòng.
 - Parts.json có mapping ID ảnh và offset; Icons có nhiều ảnh part, nhưng dữ liệu không xác định bộ đầu/thân/chân mặc định của nhân vật người chơi theo từng hành tinh và không kèm đầy đủ bảng tư thế/hoạt ảnh người chơi. Vì vậy không tự ghép hoặc vẽ canvas thay thế nhân vật Trái đất/Namek/Xayda.
+- `Icons/KhongCo.json` có 2.725 ID icon máy chủ xác nhận không có ảnh; `Effects/KhongCo.json` có 203 ID hiệu ứng thiếu ảnh. `EffectHinh/Anim.json` có 97 dải hiệu ứng ghép sẵn.
 - Không có bảng nhiệm vụ gốc, rơi đồ, option cụ thể của từng vật phẩm, cửa hàng/giá bán trong các bảng đang nạp. Nhiệm vụ nội bộ Long Khí Online vẫn được đánh dấu riêng, không giả làm nhiệm vụ NRO.
 - MapTiles chỉ có dữ liệu số; không có atlas/tile PNG tương ứng trong nguồn này nên chưa thể dựng map đúng hình chỉ từ MapTiles.
 
