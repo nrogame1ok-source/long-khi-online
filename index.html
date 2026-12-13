@@ -63,10 +63,18 @@ let mapIndex=0,monsters=[];
 const NRO_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
 const nroData={maps:[],mobs:[],npcs:[],items:[],classes:[]},spriteCache={};
 function getSprite(path){if(!spriteCache[path]){const im=new Image();im.src=NRO_BASE+path;spriteCache[path]=im}return spriteCache[path]}
-async function loadNroData(){try{const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];const data=await Promise.all(files.map(async file=>{const r=await fetch(NRO_BASE+file);if(!r.ok)throw Error(file);return r.json()}));[nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data;
+async async function loadNroData(){try{const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];const data=await Promise.all(files.map(async file=>{const r=await fetch(NRO_BASE+file);if(!r.ok)throw Error(file);return r.json()}));[nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data;
 if(nroData.maps.length){const realMaps=[...nroData.maps].sort((a,b)=>a.id-b.id).slice(0,3);if(realMaps.length)maps=realMaps.map((m,i)=>({name:m.name||('Map '+m.id),id:m.id,length:2200+i*200,sky:['#78cbed','#9cb9d0','#80bca0'][i],ground:['#c49a62','#9b876b','#8a7951'][i],enemy:nroData.mobs[i]?.name||'Quái',npc:nroData.npcs[i]?.name||'NPC'}));}
 mapIndex=Math.min(mapIndex,maps.length-1);spawn();document.getElementById('zone').textContent=maps[mapIndex].name+' · KHU '+mapIndex;toast('Đã nạp dữ liệu NRO: bản đồ, quái, NPC, vật phẩm, kỹ năng');}catch(e){console.warn('DataNRO unavailable',e);toast('Không tải được máy chủ DataNRO · đang dùng dữ liệu dự phòng')}}
-function spawn(){monsters=[];for(let i=0;i<8;i++){const t=nroData.mobs[i%nroData.mobs.length]||null;const hp=t?Math.max(60,Math.min(500,Number(t.hp)||90)):90;monsters.push({x:560+i*205,y:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t})}}
+function spawn(){
+ monsters=[];
+ const count=Math.max(1,Math.min(8,nroData.mobs.length||8));
+ for(let i=0;i<count;i++){
+  const t=nroData.mobs.length?nroData.mobs[i%nroData.mobs.length]:null;
+  const hp=t?Math.max(60,Math.min(500,Number(t.hp)||90)):90;
+  monsters.push({x:560+i*205,y:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t});
+ }
+}
 loadGame();spawn();loadNroData();
 const npcX=330;
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -111,8 +119,46 @@ function drawEnvironment(m){
  // Bụi cỏ sát mặt đất.
  for(let i=0;i<35;i++){const x=((i*83-camera*.94)%W+W)%W;const y=ground-2-(i%3)*2;ctx.fillStyle=i%2?'#397b43':'#4e984b';ctx.fillRect(x,y-7,3,7);ctx.fillRect(x+3,y-4,3,4)}
 }
-function drawNpc(x){const t=nroData.npcs[mapIndex%nroData.npcs.length];const im=t?getSprite('NPCs/'+t.npcTemplateId+'.png'):null;if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,x-8,342,62,82)}else{rect(x+12,370,18,52,'#e6b88b');rect(x+8,352,27,25,'#eac8a0');rect(x+5,347,32,11,'#453b32');rect(x+8,394,11,30,'#365a8b');rect(x+23,394,11,30,'#365a8b')}text(t?.name||maps[mapIndex].npc,x-25,338,12,'#fff2b6')}
-function drawMonster(m){let x=m.x-camera,y=m.y;if(!m.alive||x<-80||x>W+80)return;let bob=Math.sin(tick*.08+m.phase)*3;const im=m.template?getSprite('Monsters/'+m.template.mobTemplateId+'.png'):null;if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,x-4,y-18+bob,62,58)}else{ctx.save();ctx.translate(x,y+bob);ctx.fillStyle='#8d58a6';ctx.beginPath();ctx.ellipse(25,17,26,22,0,0,Math.PI*2);ctx.fill();rect(11,7,6,6,'#fff');rect(34,7,6,6,'#fff');rect(14,9,3,3,'#222');rect(37,9,3,3,'#222');ctx.restore()}rect(x,y-15,52,5,'#202a37');rect(x,y-15,52*m.hp/m.max,5,'#ed5960');text(m.template?.name||maps[mapIndex].enemy,x-5,y-22,10)}
+function drawNpc(x){
+ const t=nroData.npcs.length?nroData.npcs[mapIndex%nroData.npcs.length]:null;
+ const im=t?getSprite('NPCs/'+t.npcTemplateId+'.png'):null;
+ if(im&&im.complete&&im.naturalWidth){
+  ctx.drawImage(im,x-8,342,62,82);
+ }else{
+  // NPC pixel-art: tóc, mặt, áo và chân có viền tối rõ nét.
+  const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(b),w,h,c);
+  p(12,371,25,48,'#302a32');p(15,373,19,43,'#416b9b');
+  p(10,350,29,25,'#34272a');p(13,354,23,21,'#efc49a');
+  p(10,346,29,9,'#4b3328');p(8,352,7,15,'#4b3328');
+  p(17,362,3,3,'#34252a');p(27,362,3,3,'#34252a');
+  p(18,380,5,18,'#8fb4d9');p(26,380,5,18,'#8fb4d9');
+  p(13,414,10,9,'#493b35');p(29,414,10,9,'#493b35');
+  p(6,373,7,24,'#d8b18c');p(36,373,7,24,'#d8b18c');
+ }
+ text(t?.name||maps[mapIndex].npc,x-25,338,12,'#fff2b6');
+}
+function drawMonster(m){
+ let x=m.x-camera,y=m.y;
+ if(!m.alive||x<-80||x>W+80)return;
+ const bob=Math.round(Math.sin(tick*.08+m.phase)*2);
+ const im=m.template?getSprite('Monsters/'+m.template.mobTemplateId+'.png'):null;
+ if(im&&im.complete&&im.naturalWidth){
+  ctx.drawImage(im,x-4,Math.round(y-18+bob),62,58);
+ }else{
+  // Quái pixel-art nguyên bản, có giáp, sừng, mắt và chân.
+  const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(y+b+bob),w,h,c);
+  p(8,8,38,29,'#30253b');p(12,4,30,31,'#8957a1');
+  p(13,0,8,10,'#d7c1e7');p(31,0,8,10,'#d7c1e7');
+  p(17,12,7,7,'#fff0a6');p(32,12,7,7,'#fff0a6');
+  p(19,14,3,4,'#25202d');p(34,14,3,4,'#25202d');
+  p(20,25,13,4,'#56324f');p(5,17,8,12,'#68427f');p(41,17,8,12,'#68427f');
+  p(12,34,11,9,'#45304e');p(32,34,11,9,'#45304e');
+  p(9,41,15,5,'#30253b');p(31,41,15,5,'#30253b');
+  p(19,30,15,3,'#bd82c9');
+ }
+ rect(x,y-15,52,5,'#202a37');rect(x,y-15,52*Math.max(0,m.hp/m.max),5,'#ed5960');
+ text(m.template?.name||maps[mapIndex].enemy,x-5,y-22,10);
+}
 function drawPlayer(){
  let sx=player.x-camera,sy=player.y;
  const moving=Math.abs(player.vx||0)>.4&&!player.onGround?false:Math.abs(player.vx||0)>.4;
@@ -150,7 +196,40 @@ function drawPlayer(){
  }
  if(player.ki<player.maxKi*.2){ctx.globalAlpha=.35;px(-18,-83,38,4,'#8cecff');ctx.globalAlpha=1}
  ctx.restore();
-}function draw(){tick++;let m=maps[mapIndex];ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,m.sky);grad.addColorStop(1,'#e6dfbd');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let i=0;i<6;i++)drawCloud(((i*230-tick*.25)%1150+1150)%1150-80,70+(i%3)*43);for(let i=0;i<8;i++){let xx=((i*190-camera*.22)%1550+1550)%1550-100;ctx.fillStyle=mapIndex===2?'#527f67':'#7ca77d';ctx.beginPath();ctx.arc(xx,420,110,Math.PI,0);ctx.fill()}rect(0,ground,W,H-ground,m.ground);rect(0,ground,W,13,'#4b9a56');for(let i=0;i<45;i++){let xx=((i*27-camera)%1000+1000)%1000;rect(xx,ground+24+(i%3)*14,12,4,'#795b3b')}for(let i=0;i<9;i++){let xx=((i*255-camera*.92)%2450+2450)%2450-80;if(xx>-80&&xx<W+60){rect(xx+20,344,13,100,'#805638');rect(xx,307,54,47,mapIndex===2?'#397b4c':'#398d55');rect(xx+9,284,37,39,mapIndex===2?'#4c9860':'#4ba65d')}}const mapArt=maps[mapIndex].id!=null?getSprite('Maps/'+maps[mapIndex].id+'.png'):null;if(mapArt&&mapArt.complete&&mapArt.naturalWidth)ctx.drawImage(mapArt,0,0,mapArt.naturalWidth,mapArt.naturalHeight,-camera,0,maps[mapIndex].length,H);drawEnvironment(m);drawNpc(npcX-camera);monsters.forEach(drawMonster);drops.forEach(d=>{let x=d.x-camera;if(x>-20&&x<W+20){ctx.fillStyle=d.type==='bean'?'#65df78':'#a8c7e8';ctx.beginPath();ctx.arc(x,d.y+Math.sin(tick*.12)*3,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff6b0';ctx.lineWidth=2;ctx.stroke();text(d.type==='bean'?'ĐẬU':'ĐÁ',x-12,d.y-14,9,'#fff7c9')}});projectiles.forEach(b=>{ctx.fillStyle='#8cecff';ctx.beginPath();ctx.arc(b.x-camera,b.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-camera,b.y,3,0,Math.PI*2);ctx.fill()});drawPlayer();text('LONG KHÍ · '+m.name,18,28,15,'#20344b')}
+}function draw(){
+ tick++;
+ const m=maps[mapIndex];
+ ctx.clearRect(0,0,W,H);
+ const grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,m.sky);grad.addColorStop(1,'#d8e4c4');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // Mây pixel theo lớp, cuộn chậm phía sau địa hình.
+ for(let i=0;i<6;i++){
+  const x=((i*230-tick*.22)%1250+1250)%1250-100;
+  const y=64+(i%3)*38;
+  rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');
+  rect(x+4,y+7,66,5,'#c8e0dc');
+ }
+ drawEnvironment(m);
+ drawNpc(npcX-camera);
+ monsters.forEach(drawMonster);
+ drops.forEach(d=>{
+  const x=d.x-camera;
+  if(x>-20&&x<W+20){
+   ctx.fillStyle=d.type==='bean'?'#65df78':'#a8c7e8';
+   ctx.fillRect(Math.round(x-6),Math.round(d.y-6+Math.sin(tick*.12)*3),12,12);
+   ctx.strokeStyle='#fff6b0';ctx.lineWidth=2;ctx.strokeRect(Math.round(x-7),Math.round(d.y-7+Math.sin(tick*.12)*3),14,14);
+   text(d.type==='bean'?'ĐẬU':'ĐÁ',x-12,d.y-14,9,'#fff7c9');
+  }
+ });
+ projectiles.forEach(b=>{
+  const x=b.x-camera;
+  ctx.fillStyle='#4cccf2';ctx.fillRect(Math.round(x-8),Math.round(b.y-5),16,10);
+  ctx.fillStyle='#eaffff';ctx.fillRect(Math.round(x-3),Math.round(b.y-3),7,6);
+ });
+ drawPlayer();
+ text('LONG KHÍ · '+m.name,18,28,15,'#20344b');
+}
 function gainExp(n){player.exp+=n;while(player.exp>=100){player.exp-=100;player.level++;player.power+=45;player.maxHp+=15;player.hp=player.maxHp;player.maxKi+=10;player.ki=player.maxKi;toast('LÊN CẤP '+player.level+' · Sức mạnh +45')}saveGame()}
 function killReward(x,y){player.coin+=8;gainExp(30);if(Math.random()<.38)drops.push({x:x+18,y:y-10,type:'bean',life:900});else if(Math.random()<.18)drops.push({x:x+18,y:y-10,type:'stone',life:900});quest++;if(quest===5){player.coin+=50;gainExp(100);toast('Hoàn thành thử thách! +50 xu, +100 EXP')}saveGame()} 
 function update(){player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(20,Math.min(maps[mapIndex].length-50,player.x+player.vx));player.vy+=.55;player.y+=player.vy;if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;if(player.atk>0)player.atk--;if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);monsters.forEach(m=>{if(!m.alive)return;let d=player.x-m.x;if(Math.abs(d)<210&&Math.abs(d)>55)m.x+=Math.sign(d)*.45;if(Math.abs(d)<52&&tick%75===0){player.hp=Math.max(0,player.hp-5);if(player.hp===0){player.hp=player.maxHp;player.x=120;toast('Bạn đã được đưa về điểm hồi sinh')}}});projectiles.forEach(b=>{b.x+=b.vx;monsters.forEach(m=>{if(m.alive&&Math.abs(b.x-m.x)<32){m.hp-=55;b.dead=true;if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Hạ '+maps[mapIndex].enemy+' · +8 xu · +30 EXP')}}})});projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);drops.forEach(d=>{d.life--;if(Math.abs(d.x-player.x)<38&&Math.abs(d.y-player.y)<90){if(d.type==='bean'){bag.beans++;toast('Nhặt được Đậu hồi phục!')}else{bag.stones++;toast('Nhặt được Đá năng lượng!')}d.life=0;saveGame()}});drops=drops.filter(d=>d.life>0);camera=Math.max(0,Math.min(maps[mapIndex].length-W,player.x-350));document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;document.getElementById('expv').textContent=player.exp+'/100';document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';document.getElementById('expbar').style.width=player.exp+'%';document.getElementById('lv').textContent=player.level;document.getElementById('power').textContent=player.power;document.getElementById('coin').textContent=player.coin}
