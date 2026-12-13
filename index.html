@@ -81,6 +81,47 @@ const NRO_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
 const DATA_CACHE_NAME='longkhi-nro-data-v1';
 const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[]},spriteCache={};
 let nroDataFileStatus=[];
+
+let npcPositionRecords=[];
+let npcPositionByMap=new Map();
+let npcPositionSourceMeta=null;
+let npcPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,noSprite:0,invalid:0,duplicates:0,error:''};
+function normalizeNroPositionName(value){
+ return String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+}
+function rebuildNpcPositionIndex(){
+ const mapById=new Map(nroData.maps.map(item=>[Number(item.id),item]));
+ const npcById=new Map(nroData.npcs.map(item=>[Number(item.npcTemplateId),item]));
+ const grouped=new Map(),seen=new Set();
+ let accepted=0,rejected=0,noSprite=0,invalid=0,duplicates=0;
+ npcPositionRecords.forEach(record=>{
+  if(!record||typeof record!=='object'){invalid++;return;}
+  const mapId=Number(record.mapId),npcId=Number(record.npcTemplateId);
+  const map=mapById.get(mapId),template=npcById.get(npcId);
+  if(!Number.isInteger(mapId)||!Number.isInteger(npcId)||!map||!template||
+   normalizeNroPositionName(map.name)!==normalizeNroPositionName(record.mapName)||
+   normalizeNroPositionName(template.name)!==normalizeNroPositionName(record.npcName)){
+   rejected++;return;
+  }
+  const parts=[template.headId,template.bodyId,template.legId].map(Number);
+  if(parts.some(value=>!Number.isFinite(value)||value<0)){noSprite++;return;}
+  const x=Number(record.x),y=Number(record.y);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0){invalid++;return;}
+  const key=mapId+':'+npcId+':'+x+':'+y;
+  if(seen.has(key)){duplicates++;return;}
+  seen.add(key);
+  if(!grouped.has(mapId))grouped.set(mapId,[]);
+  grouped.get(mapId).push({mapId,npcTemplateId:npcId,mapName:map.name,npcName:template.name,x,y,template,key});
+  accepted++;
+ });
+ npcPositionByMap=grouped;
+ npcPositionSourceStatus={loaded:true,total:npcPositionRecords.length,accepted,rejected,noSprite,invalid,duplicates,error:''};
+}
+async function readLocalJson(file){
+ const response=await fetch('./'+file);
+ if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
+ return await response.json();
+}
 function getSprite(path){
  const clean=String(path).split('/').filter(Boolean).join('/');
  const url=NRO_ASSET_BASE+clean;
@@ -132,6 +173,16 @@ async function loadNroData(){
   const data=results.map(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value:[]);
   [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.itemOptions,nroData.classes,nroData.parts]=data.map(v=>Array.isArray(v)?v:[]);
   nroDataFileStatus=files.map((file,i)=>({file,loaded:results[i].status==='fulfilled'&&Array.isArray(results[i].value),count:data[i].length,error:results[i].status==='rejected'?String(results[i].reason?.message||results[i].reason):''}));
+  try{
+   const positionPayload=await readLocalJson('NpcMapPositions.json');
+   if(positionPayload?.schemaVersion!==1||!Array.isArray(positionPayload.records))throw Error('Sai schema NpcMapPositions.json');
+   npcPositionRecords=positionPayload.records;
+   npcPositionSourceMeta=positionPayload.source||null;
+   rebuildNpcPositionIndex();
+  }catch(positionError){
+   npcPositionRecords=[];npcPositionByMap=new Map();npcPositionSourceMeta=null;
+   npcPositionSourceStatus={loaded:false,total:0,accepted:0,rejected:0,noSprite:0,invalid:0,duplicates:0,error:String(positionError?.message||positionError)};
+  }
   if(!nroData.classes.some(c=>Number(c.classId)===Number(player.classId)))player.classId=Number(nroData.classes[0]?.classId??0);
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
   if(ordered.length){
@@ -153,7 +204,7 @@ async function loadNroData(){
   if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;offlineAssetFailureCount=stats.failed;updateConnectionStatus();if(document.getElementById('dataAudit'))renderDataAudit()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
-  toast('Đã nạp data: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm'+(missing.length?' · thiếu '+missing.length+' tệp':(!offlineDataReady?' · cache offline chưa đủ':'')));
+  toast('Đã nạp data: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm · '+npcPositionSourceStatus.accepted+' vị trí NPC khớp tên/ID'+(missing.length?' · thiếu '+missing.length+' tệp':(!offlineDataReady?' · cache offline chưa đủ':'')));
  }catch(e){
   console.warn('DataNRO unavailable; giữ cache/dữ liệu dự phòng',e);
   offlineDataReady=await verifyOfflineDataCache(['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json']);
@@ -259,31 +310,27 @@ function drawEnvironment(m){
  // Bụi cỏ sát mặt đất.
  for(let i=0;i<35;i++){const x=((i*83-camera*.94)%W+W)%W;const y=ground-2-(i%3)*2;ctx.fillStyle=i%2?'#397b43':'#4e984b';ctx.fillRect(x,y-7,3,7);ctx.fillRect(x+3,y-4,3,4)}
 }
-// Chỉ đọc vị trí NPC nếu map đang chọn thực sự chứa một bản ghi có template ID và tọa độ X/Y hợp lệ.
+// Vị trí nguồn là pixel map gốc. Chỉ kích hoạt khi map image tải được và cặp ID+tên khớp DataNRO.
 function getCurrentMapNpcPlacements(){
- const map=maps[mapIndex]||{};
- const mapLength=Math.max(W,Number(map.length)||2200);
- const candidates=[];
- const add=(entry)=>{
-  if(!entry||typeof entry!=='object'||Array.isArray(entry))return;
-  const templateId=entry.npcTemplateId??entry.templateId??entry.npcId??entry.id;
-  const x=Number(entry.x??entry.posX??entry.pixelX);
-  const y=Number(entry.y??entry.posY??entry.pixelY);
-  if(templateId==null||!Number.isFinite(Number(templateId))||!Number.isFinite(x)||!Number.isFinite(y))return;
-  if(x<0||x>mapLength||y<0||y>H)return;
-  if(entry.mapId!=null&&Number(entry.mapId)!==Number(map.id))return;
-  const template=nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(templateId));
-  if(!template)return;
-  candidates.push({template,x,y,key:String(templateId)+'@'+Math.round(x)+','+Math.round(y)});
- };
- ['npcPositions','npcPlacements','npcs','npcTemplates'].forEach(key=>{if(Array.isArray(map[key]))map[key].forEach(add)});
- if(map.npcPosition&&typeof map.npcPosition==='object')add(map.npcPosition);
- if(map.npcPlacement&&typeof map.npcPlacement==='object')add(map.npcPlacement);
- if(map.npcTemplateId!=null&&(map.npcX!=null||map.xNpc!=null)&&(map.npcY!=null||map.yNpc!=null)){
-  add({npcTemplateId:map.npcTemplateId,x:map.npcX??map.xNpc,y:map.npcY??map.yNpc,mapId:map.id});
- }
- const unique=new Map();candidates.forEach(item=>unique.set(item.key,item));
- return [...unique.values()];
+ const map=maps[mapIndex];
+ if(!map||map.id==null||!npcPositionSourceStatus.loaded)return [];
+ const records=npcPositionByMap.get(Number(map.id))||[];
+ if(!records.length)return [];
+ const mapImage=getSprite('Maps/'+Number(map.id)+'.png');
+ if(!mapImage||!mapImage.complete||!mapImage.naturalWidth||!mapImage.naturalHeight)return [];
+ const sourceWidth=mapImage.naturalWidth,sourceHeight=mapImage.naturalHeight;
+ const scale=H/sourceHeight;
+ return records.filter(record=>
+  Number.isInteger(record.x)&&Number.isInteger(record.y)&&
+  record.x>=0&&record.y>=0&&record.x<sourceWidth&&record.y<=sourceHeight
+ ).map(record=>({
+  template:record.template,
+  x:record.x*scale,
+  y:record.y*scale,
+  sourceX:record.x,
+  sourceY:record.y,
+  key:String(record.mapId)+':'+String(record.npcTemplateId)+':'+record.x+':'+record.y
+ }));
 }
 let activeNpcPlacement=null;
 function isActiveNpcNearby(){
@@ -526,7 +573,7 @@ function blast(){
 }
 function talk(){
  const placements=getCurrentMapNpcPlacements();
- if(!placements.length){toast('Map này chưa có tọa độ NPC hợp lệ trong data; không kích hoạt NPC');return}
+ if(!placements.length){toast('Map này chưa có vị trí NPC khớp DataNRO hoặc ảnh map chưa tải được; không kích hoạt NPC');return}
  const playerAnchorY=player.y+59;
  const nearby=placements.map(p=>({...p,distance:Math.hypot(player.x-p.x,(playerAnchorY-p.y)*0.65)}))
   .filter(p=>Math.abs(player.x-p.x)<=110&&Math.abs(playerAnchorY-p.y)<=100)
@@ -672,7 +719,7 @@ function renderDataAudit(){
  const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
  const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
  const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
- target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Vị trí NPC:</b> chỉ kích hoạt bản ghi NPC có npcTemplateId và tọa độ X/Y tường minh, hợp lệ trong map hiện tại. Với Maps.json hiện chỉ có ID/tên và NpcTemplates.json chỉ có template/menu, NPC sẽ không tự xuất hiện nếu không có dữ liệu vị trí bổ sung.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+ target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp NRO và nguồn tọa độ NPC bổ sung. Tọa độ chỉ được kích hoạt khi ID+tên map/NPC khớp và điểm nằm trong ảnh map.</p><div class="slotgrid">'+rows+'</div><div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Đã nạp '+npcPositionSourceStatus.total+' bản ghi · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · mẫu không có sprite '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp được nguồn vị trí NPC: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Map không có bản ghi khớp hoặc ảnh map không tải được sẽ không kích hoạt NPC.</small></div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Vị trí NPC:</b> chỉ kích hoạt bản ghi NPC có npcTemplateId và tọa độ X/Y tường minh, hợp lệ trong map hiện tại. Với Maps.json hiện chỉ có ID/tên và NpcTemplates.json chỉ có template/menu, NPC sẽ không tự xuất hiện nếu không có dữ liệu vị trí bổ sung.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
 }
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
