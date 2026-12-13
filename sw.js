@@ -49,12 +49,17 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(DATA_CACHE);
    const saved=await cache.match(req);
-   if(saved)return saved;
+   if(saved){
+    event.waitUntil(fetch(req).then(response=>{
+     if(response&&(response.ok||response.type==='opaque'))return cache.put(req,response.clone());
+    }).catch(()=>{}));
+    return saved;
+   }
    try{
     const response=await fetch(req);
     if(response&&(response.ok||response.type==='opaque'))cache.put(req,response.clone()).catch(()=>{});
     return response;
-   }catch(e){return saved||Response.error()}
+   }catch(e){return Response.error()}
   })());
  }
 });
