@@ -112,8 +112,9 @@ function rebuildNpcPositionIndex(){
    normalizeNroPositionName(template.name)!==normalizeNroPositionName(record.npcName)){
    rejected++;return;
   }
-  const parts=[template.headId,template.bodyId,template.legId].map(Number);
-  if(parts.some(value=>!Number.isFinite(value)||value<0)){noSprite++;return;}
+  // Ảnh NPC ghép sẵn được lấy theo npcTemplateId; chỉ 4, 50, 51 thiếu ảnh trong nguồn.
+  // Vẫn giữ vị trí và tương tác cho NPC thiếu ảnh, chỉ bỏ phần vẽ sprite.
+  if([4,50,51].includes(npcId))noSprite++;
   const x=Number(record.x),y=Number(record.y);
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0){invalid++;return;}
   const key=mapId+':'+npcId+':'+x+':'+y;
@@ -765,7 +766,7 @@ function renderDataAudit(){
   '<div class="slot" style="text-align:left"><b>Ảnh NPC và quái</b><small>NPC ghép sẵn 85/88; thiếu NPC 4 (Đậu thần), 50 (Quả trứng), 51 (Dưa hấu). Quái có sprite sheet/frame 93/97; thiếu 28, 29, 30 và 85.</small></div>'+
   '<div class="slot" style="text-align:left"><b>MapTiles.json</b><small>'+nroData.mapTiles.length+' bố cục / '+nroData.maps.length+' map; thiếu tile layout map ID '+(missingTiles.join(', ')||'không có')+'. Nguồn không có tile atlas PNG; ảnh nền vẫn thử lấy từ API DataNRO cũ.</small></div>'+
   '<div class="slot" style="text-align:left"><b>Hiệu ứng</b><small>EffectFrames: '+nroData.effectFrames.length+' bộ cắt; EffectHinh/Anim: '+nroData.effectAnim.length+' dải ảnh ghép sẵn. Chưa có bảng liên kết skill→effect để gán hiệu ứng chính xác cho từng kỹ năng.</small></div>'+
-  '<div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Tổng '+npcPositionSourceStatus.total+' · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · thiếu part '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+'</small></div>'+
+  '<div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Tổng '+npcPositionSourceStatus.total+' · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · thiếu ảnh ghép '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+'</small></div>'+
   '<div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Tổng '+mobPositionSourceStatus.total+' · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+'</small></div>'+
   '<p><b>Ảnh offline:</b> '+(offlineAssetStatus?'đã lưu '+escapeHtml(offlineAssetStatus)+' ảnh; lỗi '+offlineAssetFailureCount:'đang chuẩn bị cache')+'. Lần đầu cần kết nối mạng để đồng bộ.</p>'+
   '<p><b>Nhân vật Trái đất/Namek/Xayda:</b> không vẽ canvas. Parts.json có mapping ID ảnh và offset, nhưng không xác định bộ đầu/thân/chân mặc định và bảng tư thế/hoạt ảnh người chơi. Avatar tiếp tục để trống thay vì ghép sai.</p>'+
