@@ -1,0 +1,6925 @@
+{
+  "schemaVersion": 1,
+  "coordinateUnit": "source-map-pixels; scaled to rendered map image dimensions at runtime",
+  "source": {
+    "name": "GameNro community server map-template snapshot",
+    "repository": "https://github.com/ahwuoc/GameNro",
+    "file": "database/nro.sql",
+    "revision": "0f6b34c5feff6d096f32f2c4bccf99f67feff5ae",
+    "table": "map_template.mobs",
+    "templateTable": "mob_template",
+    "note": "Community server configuration, not an official TeaMobi export. Each record retains per-map spawn coordinates, configured level and HP. Runtime activates only when map ID+normalized name and mob template ID+normalized name match DataNRO and coordinates fit the loaded map image."
+  },
+  "records": [
+    {
+      "mapId": 0,
+      "mapName": "Làng Aru",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 780,
+      "y": 432
+    },
+    {
+      "mapId": 0,
+      "mapName": "Làng Aru",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 900,
+      "y": 432
+    },
+    {
+      "mapId": 0,
+      "mapName": "Làng Aru",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 1020,
+      "y": 432
+    },
+    {
+      "mapId": 0,
+      "mapName": "Làng Aru",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 660,
+      "y": 432
+    },
+    {
+      "mapId": 1,
+      "mapName": "Đồi hoa cúc",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 348,
+      "y": 384
+    },
+    {
+      "mapId": 1,
+      "mapName": "Đồi hoa cúc",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 804,
+      "y": 408
+    },
+    {
+      "mapId": 1,
+      "mapName": "Đồi hoa cúc",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 972,
+      "y": 360
+    },
+    {
+      "mapId": 1,
+      "mapName": "Đồi hoa cúc",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 540,
+      "y": 408
+    },
+    {
+      "mapId": 2,
+      "mapName": "Thung lũng tre",
+      "mobTemplateId": 4,
+      "mobName": "Khủng long mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 348,
+      "y": 408
+    },
+    {
+      "mapId": 2,
+      "mapName": "Thung lũng tre",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 996,
+      "y": 288
+    },
+    {
+      "mapId": 2,
+      "mapName": "Thung lũng tre",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 876,
+      "y": 336
+    },
+    {
+      "mapId": 2,
+      "mapName": "Thung lũng tre",
+      "mobTemplateId": 4,
+      "mobName": "Khủng long mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 756,
+      "y": 336
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 372,
+      "y": 408
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 540,
+      "y": 408
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 1,
+      "mobName": "Khủng long",
+      "level": 2,
+      "hp": 200,
+      "x": 732,
+      "y": 408
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 4,
+      "mobName": "Khủng long mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 1140,
+      "y": 336
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 444,
+      "y": 288
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 708,
+      "y": 288
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 924,
+      "y": 240
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 1188,
+      "y": 240
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 4,
+      "mobName": "Khủng long mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 1044,
+      "y": 360
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 4,
+      "mobName": "Khủng long mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 684,
+      "y": 360
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 444,
+      "y": 264
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 852,
+      "y": 240
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 7,
+      "mobName": "Thằn lằn bay",
+      "level": 4,
+      "hp": 600,
+      "x": 1260,
+      "y": 288
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 612,
+      "y": 144
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 1092,
+      "y": 144
+    },
+    {
+      "mapId": 6,
+      "mapName": "Đông Karin",
+      "mobTemplateId": 19,
+      "mobName": "Heo rừng mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 228,
+      "y": 336
+    },
+    {
+      "mapId": 6,
+      "mapName": "Đông Karin",
+      "mobTemplateId": 19,
+      "mobName": "Heo rừng mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 396,
+      "y": 336
+    },
+    {
+      "mapId": 6,
+      "mapName": "Đông Karin",
+      "mobTemplateId": 19,
+      "mobName": "Heo rừng mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 564,
+      "y": 336
+    },
+    {
+      "mapId": 6,
+      "mapName": "Đông Karin",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 20000,
+      "x": 780,
+      "y": 168
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 708,
+      "y": 432
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 804,
+      "y": 432
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 900,
+      "y": 432
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 996,
+      "y": 432
+    },
+    {
+      "mapId": 8,
+      "mapName": "Đồi nấm tím",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 276,
+      "y": 384
+    },
+    {
+      "mapId": 8,
+      "mapName": "Đồi nấm tím",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 8,
+      "mapName": "Đồi nấm tím",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 636,
+      "y": 288
+    },
+    {
+      "mapId": 8,
+      "mapName": "Đồi nấm tím",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 852,
+      "y": 360
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 276,
+      "y": 288
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 396,
+      "y": 336
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "mobTemplateId": 5,
+      "mobName": "Lợn lòi mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 540,
+      "y": 384
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "mobTemplateId": 5,
+      "mobName": "Lợn lòi mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 924,
+      "y": 336
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 1044,
+      "y": 312
+    },
+    {
+      "mapId": 10,
+      "mapName": "Thung lũng Namếc",
+      "mobTemplateId": 20,
+      "mobName": "Heo xanh mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 228,
+      "y": 288
+    },
+    {
+      "mapId": 10,
+      "mapName": "Thung lũng Namếc",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 20000,
+      "x": 828,
+      "y": 288
+    },
+    {
+      "mapId": 10,
+      "mapName": "Thung lũng Namếc",
+      "mobTemplateId": 20,
+      "mobName": "Heo xanh mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 420,
+      "y": 288
+    },
+    {
+      "mapId": 10,
+      "mapName": "Thung lũng Namếc",
+      "mobTemplateId": 20,
+      "mobName": "Heo xanh mẹ",
+      "level": 8,
+      "hp": 12000,
+      "x": 588,
+      "y": 288
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 348,
+      "y": 384
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 5,
+      "mobName": "Lợn lòi mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 852,
+      "y": 432
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 2,
+      "mobName": "Lợn lòi",
+      "level": 2,
+      "hp": 200,
+      "x": 1044,
+      "y": 336
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 636,
+      "y": 216
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 396,
+      "y": 264
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 876,
+      "y": 240
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 1092,
+      "y": 216
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 5,
+      "mobName": "Lợn lòi mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 660,
+      "y": 288
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 5,
+      "mobName": "Lợn lòi mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 1068,
+      "y": 288
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 372,
+      "y": 312
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 852,
+      "y": 336
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 8,
+      "mobName": "Phi long",
+      "level": 4,
+      "hp": 600,
+      "x": 1212,
+      "y": 216
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 516,
+      "y": 144
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 1044,
+      "y": 144
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1188,
+      "y": 384
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1020,
+      "y": 384
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1380,
+      "y": 312
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 708,
+      "y": 408
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 804,
+      "y": 408
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 900,
+      "y": 408
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 996,
+      "y": 408
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 228,
+      "y": 408
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 444,
+      "y": 360
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 612,
+      "y": 360
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 900,
+      "y": 312
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 756,
+      "y": 312
+    },
+    {
+      "mapId": 16,
+      "mapName": "Làng Plant",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 564,
+      "y": 312
+    },
+    {
+      "mapId": 16,
+      "mapName": "Làng Plant",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 804,
+      "y": 336
+    },
+    {
+      "mapId": 16,
+      "mapName": "Làng Plant",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 972,
+      "y": 288
+    },
+    {
+      "mapId": 16,
+      "mapName": "Làng Plant",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 684,
+      "y": 384
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 588,
+      "y": 432
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 1212,
+      "y": 360
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 828,
+      "y": 432
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 3,
+      "mobName": "Quỷ đất",
+      "level": 2,
+      "hp": 200,
+      "x": 1020,
+      "y": 408
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 612,
+      "y": 336
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 396,
+      "y": 288
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 924,
+      "y": 312
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 1188,
+      "y": 240
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 1044,
+      "y": 288
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 500,
+      "x": 468,
+      "y": 288
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 852,
+      "y": 312
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 1236,
+      "y": 312
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 9,
+      "mobName": "Quỷ bay",
+      "level": 4,
+      "hp": 600,
+      "x": 660,
+      "y": 312
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 612,
+      "y": 144
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 1188,
+      "y": 144
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "mobTemplateId": 27,
+      "mobName": "Akkuman",
+      "level": 8,
+      "hp": 20000,
+      "x": 876,
+      "y": 360
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "mobTemplateId": 21,
+      "mobName": "Alien",
+      "level": 8,
+      "hp": 12000,
+      "x": 276,
+      "y": 288
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "mobTemplateId": 21,
+      "mobName": "Alien",
+      "level": 8,
+      "hp": 12000,
+      "x": 684,
+      "y": 288
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "mobTemplateId": 21,
+      "mobName": "Alien",
+      "level": 8,
+      "hp": 12000,
+      "x": 468,
+      "y": 288
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 300,
+      "y": 360
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 492,
+      "y": 360
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 684,
+      "y": 360
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 996,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 468,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 804,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 564,
+      "y": 192
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 900,
+      "y": 192
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 204,
+      "y": 360
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 372,
+      "y": 360
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 900,
+      "y": 264
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 1068,
+      "y": 264
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 540,
+      "y": 312
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 16,
+      "mobName": "Heo rừng",
+      "level": 6,
+      "hp": 1500,
+      "x": 732,
+      "y": 312
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 204,
+      "y": 168
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 444,
+      "y": 168
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 684,
+      "y": 144
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "mobTemplateId": 10,
+      "mobName": "Thằn lằn mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 948,
+      "y": 120
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 13,
+      "mobName": "Ốc mượn hồn",
+      "level": 7,
+      "hp": 3000,
+      "x": 396,
+      "y": 240
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 13,
+      "mobName": "Ốc mượn hồn",
+      "level": 7,
+      "hp": 3000,
+      "x": 540,
+      "y": 312
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 13,
+      "mobName": "Ốc mượn hồn",
+      "level": 7,
+      "hp": 3000,
+      "x": 924,
+      "y": 360
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 13,
+      "mobName": "Ốc mượn hồn",
+      "level": 7,
+      "hp": 3000,
+      "x": 1116,
+      "y": 360
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 13,
+      "mobName": "Ốc mượn hồn",
+      "level": 7,
+      "hp": 3000,
+      "x": 1284,
+      "y": 360
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 924,
+      "y": 168
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 636,
+      "y": 144
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 372,
+      "y": 288
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 564,
+      "y": 288
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 780,
+      "y": 312
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 972,
+      "y": 312
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 444,
+      "y": 120
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 756,
+      "y": 144
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 324,
+      "y": 288
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 780,
+      "y": 336
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 924,
+      "y": 360
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 564,
+      "y": 312
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 492,
+      "y": 144
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 276,
+      "y": 408
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 492,
+      "y": 384
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 684,
+      "y": 360
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 876,
+      "y": 336
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 17,
+      "mobName": "Heo da xanh",
+      "level": 6,
+      "hp": 1500,
+      "x": 1020,
+      "y": 312
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 324,
+      "y": 240
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 516,
+      "y": 168
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 732,
+      "y": 144
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "mobTemplateId": 11,
+      "mobName": "Phi long mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 948,
+      "y": 144
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 852,
+      "y": 288
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1020,
+      "y": 288
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 396,
+      "y": 264
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1236,
+      "y": 360
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 14,
+      "mobName": "Ốc sên",
+      "level": 7,
+      "hp": 3000,
+      "x": 1404,
+      "y": 360
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 32,
+      "mobName": "Quỷ đầu to",
+      "level": 7,
+      "hp": 3000,
+      "x": 924,
+      "y": 144
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "mobTemplateId": 32,
+      "mobName": "Quỷ đầu to",
+      "level": 7,
+      "hp": 3000,
+      "x": 1212,
+      "y": 168
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 23,
+      "mobName": "Ukulele",
+      "level": 8,
+      "hp": 6000,
+      "x": 348,
+      "y": 312
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 23,
+      "mobName": "Ukulele",
+      "level": 8,
+      "hp": 6000,
+      "x": 540,
+      "y": 312
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 23,
+      "mobName": "Ukulele",
+      "level": 8,
+      "hp": 6000,
+      "x": 756,
+      "y": 312
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 23,
+      "mobName": "Ukulele",
+      "level": 8,
+      "hp": 6000,
+      "x": 972,
+      "y": 312
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 32,
+      "mobName": "Quỷ đầu to",
+      "level": 7,
+      "hp": 3000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "mobTemplateId": 32,
+      "mobName": "Quỷ đầu to",
+      "level": 7,
+      "hp": 3000,
+      "x": 396,
+      "y": 144
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 828,
+      "y": 336
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 1020,
+      "y": 336
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 540,
+      "y": 144
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 924,
+      "y": 144
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 300,
+      "y": 456
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 420,
+      "y": 360
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 660,
+      "y": 288
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 540,
+      "y": 360
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 18,
+      "mobName": "Heo Xayda",
+      "level": 6,
+      "hp": 1500,
+      "x": 900,
+      "y": 288
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 300,
+      "y": 264
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 636,
+      "y": 120
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 876,
+      "y": 120
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 12,
+      "mobName": "Quỷ bay mẹ",
+      "level": 5,
+      "hp": 1000,
+      "x": 468,
+      "y": 168
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 876,
+      "y": 360
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 420,
+      "y": 312
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 540,
+      "y": 360
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 1020,
+      "y": 312
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 7,
+      "hp": 3000,
+      "x": 564,
+      "y": 192
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 15,
+      "mobName": "Heo Xayda mẹ",
+      "level": 7,
+      "hp": 3000,
+      "x": 1236,
+      "y": 216
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 7,
+      "hp": 3000,
+      "x": 900,
+      "y": 168
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 6000,
+      "x": 372,
+      "y": 288
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 6000,
+      "x": 1020,
+      "y": 288
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 6000,
+      "x": 612,
+      "y": 456
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 6000,
+      "x": 780,
+      "y": 456
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 7,
+      "hp": 3000,
+      "x": 564,
+      "y": 144
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 7,
+      "hp": 3000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 156,
+      "y": 336
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 324,
+      "y": 384
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 492,
+      "y": 432
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 660,
+      "y": 384
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 828,
+      "y": 432
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 996,
+      "y": 384
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 1164,
+      "y": 432
+    },
+    {
+      "mapId": 53,
+      "mapName": "Tường thành 1",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 6640,
+      "x": 1332,
+      "y": 384
+    },
+    {
+      "mapId": 55,
+      "mapName": "Tầng 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 348,
+      "y": 288
+    },
+    {
+      "mapId": 55,
+      "mapName": "Tầng 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 468,
+      "y": 288
+    },
+    {
+      "mapId": 55,
+      "mapName": "Tầng 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1020,
+      "y": 240
+    },
+    {
+      "mapId": 55,
+      "mapName": "Tầng 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1164,
+      "y": 288
+    },
+    {
+      "mapId": 56,
+      "mapName": "Tầng 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 420,
+      "y": 312
+    },
+    {
+      "mapId": 56,
+      "mapName": "Tầng 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1188,
+      "y": 312
+    },
+    {
+      "mapId": 56,
+      "mapName": "Tầng 2",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 660,
+      "y": 312
+    },
+    {
+      "mapId": 56,
+      "mapName": "Tầng 2",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 948,
+      "y": 312
+    },
+    {
+      "mapId": 56,
+      "mapName": "Tầng 2",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 804,
+      "y": 312
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 1236,
+      "y": 312
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 708,
+      "y": 312
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 1068,
+      "y": 312
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 900,
+      "y": 312
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 30000,
+      "x": 516,
+      "y": 312
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 492,
+      "y": 360
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 828,
+      "y": 360
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 660,
+      "y": 336
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 996,
+      "y": 384
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1164,
+      "y": 408
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1356,
+      "y": 432
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 348,
+      "y": 384
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 396,
+      "y": 192
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 588,
+      "y": 168
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 780,
+      "y": 168
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 972,
+      "y": 216
+    },
+    {
+      "mapId": 58,
+      "mapName": "Tường thành 2",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 1164,
+      "y": 264
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 660,
+      "y": 240
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1164,
+      "y": 240
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 300,
+      "y": 384
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 516,
+      "y": 384
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 420,
+      "y": 384
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1356,
+      "y": 408
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 492,
+      "y": 240
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 636,
+      "y": 120
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 972,
+      "y": 168
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 1164,
+      "y": 120
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 1356,
+      "y": 264
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 31,
+      "mobName": "Không tặc",
+      "level": 7,
+      "hp": 3000,
+      "x": 348,
+      "y": 240
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 804,
+      "y": 384
+    },
+    {
+      "mapId": 59,
+      "mapName": "Tường thành 3",
+      "mobTemplateId": 22,
+      "mobName": "Bulon",
+      "level": 8,
+      "hp": 6000,
+      "x": 924,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 468,
+      "y": 288
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1308,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 876,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1212,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1116,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 996,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 756,
+      "y": 384
+    },
+    {
+      "mapId": 60,
+      "mapName": "Trại độc nhãn 1",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 636,
+      "y": 384
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1020,
+      "y": 384
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 924,
+      "y": 384
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 732,
+      "y": 264
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 828,
+      "y": 264
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 564,
+      "y": 288
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1116,
+      "y": 216
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1236,
+      "y": 216
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1308,
+      "y": 384
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 348,
+      "y": 336
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 396,
+      "y": 216
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 972,
+      "y": 264
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 1164,
+      "y": 120
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 588,
+      "y": 168
+    },
+    {
+      "mapId": 61,
+      "mapName": "Trại độc nhãn 2",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 228,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 348,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 468,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 588,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 708,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 828,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 948,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1068,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 276,
+      "y": 240
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 420,
+      "y": 264
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 708,
+      "y": 264
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 948,
+      "y": 264
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 1068,
+      "y": 240
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 420,
+      "y": 144
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 684,
+      "y": 144
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 948,
+      "y": 144
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 1236,
+      "y": 216
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 1380,
+      "y": 144
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 1548,
+      "y": 216
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1572,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 30000,
+      "x": 1188,
+      "y": 384
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 564,
+      "y": 192
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 30000,
+      "x": 828,
+      "y": 192
+    },
+    {
+      "mapId": 62,
+      "mapName": "Trại độc nhãn 3",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 30000,
+      "x": 1284,
+      "y": 384
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 972,
+      "y": 648
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 1092,
+      "y": 408
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 996,
+      "y": 144
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 804,
+      "y": 144
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 612,
+      "y": 144
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 660,
+      "y": 288
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 492,
+      "y": 288
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 780,
+      "y": 432
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 612,
+      "y": 432
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 492,
+      "y": 600
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 660,
+      "y": 600
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 756,
+      "y": 792
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 588,
+      "y": 792
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 228,
+      "y": 792
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 396,
+      "y": 792
+    },
+    {
+      "mapId": 63,
+      "mapName": "Trại lính Fide",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 228,
+      "y": 552
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 300,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 492,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 708,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 1140,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 924,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 1332,
+      "y": 312
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 372,
+      "y": 168
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 588,
+      "y": 192
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 804,
+      "y": 168
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 1020,
+      "y": 192
+    },
+    {
+      "mapId": 64,
+      "mapName": "Núi dây leo",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 1212,
+      "y": 168
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 1332,
+      "y": 240
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 1140,
+      "y": 240
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 972,
+      "y": 312
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 756,
+      "y": 264
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 45,
+      "mobName": "Quỷ đầu vàng",
+      "level": 10,
+      "hp": 100000,
+      "x": 588,
+      "y": 312
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 44,
+      "mobName": "Quỷ đầu nhọn",
+      "level": 10,
+      "hp": 90000,
+      "x": 372,
+      "y": 264
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 564,
+      "y": 144
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 972,
+      "y": 144
+    },
+    {
+      "mapId": 65,
+      "mapName": "Núi cây quỷ",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 756,
+      "y": 120
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 1476,
+      "y": 360
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 1284,
+      "y": 360
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 1092,
+      "y": 360
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 924,
+      "y": 360
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 732,
+      "y": 360
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 540,
+      "y": 312
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 420,
+      "y": 312
+    },
+    {
+      "mapId": 66,
+      "mapName": "Trại qủy già",
+      "mobTemplateId": 46,
+      "mobName": "Quỷ da tím",
+      "level": 10,
+      "hp": 110000,
+      "x": 300,
+      "y": 360
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 804,
+      "y": 720
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 612,
+      "y": 720
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 420,
+      "y": 720
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 47,
+      "mobName": "Quỷ già",
+      "level": 11,
+      "hp": 120000,
+      "x": 204,
+      "y": 720
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 876,
+      "y": 96
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 492,
+      "y": 96
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 228,
+      "y": 96
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 804,
+      "y": 360
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 972,
+      "y": 360
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 612,
+      "y": 384
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 396,
+      "y": 360
+    },
+    {
+      "mapId": 67,
+      "mapName": "Vực chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 228,
+      "y": 480
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 372,
+      "y": 312
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 564,
+      "y": 312
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 972,
+      "y": 312
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 1164,
+      "y": 312
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 684,
+      "y": 408
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 828,
+      "y": 408
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 1284,
+      "y": 408
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 20000,
+      "x": 756,
+      "y": 168
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 20000,
+      "x": 1332,
+      "y": 192
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 276,
+      "y": 288
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 396,
+      "y": 384
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 1380,
+      "y": 264
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 948,
+      "y": 384
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 660,
+      "y": 384
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 20000,
+      "x": 900,
+      "y": 192
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 20000,
+      "x": 516,
+      "y": 192
+    },
+    {
+      "mapId": 69,
+      "mapName": "Vực cấm",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 1140,
+      "y": 264
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 252,
+      "y": 696
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 828,
+      "y": 528
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 396,
+      "y": 360
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 156,
+      "y": 528
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 756,
+      "y": 360
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 1116,
+      "y": 360
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 924,
+      "y": 192
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 588,
+      "y": 192
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 564,
+      "y": 696
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 39,
+      "mobName": "Nappa",
+      "level": 9,
+      "hp": 40000,
+      "x": 972,
+      "y": 696
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 516,
+      "y": 528
+    },
+    {
+      "mapId": 70,
+      "mapName": "Núi Appule",
+      "mobTemplateId": 40,
+      "mobName": "Soldier",
+      "level": 9,
+      "hp": 50000,
+      "x": 300,
+      "y": 192
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 468,
+      "y": 624
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 300,
+      "y": 528
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 444,
+      "y": 312
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 42,
+      "mobName": "Raspberry",
+      "level": 9,
+      "hp": 70000,
+      "x": 612,
+      "y": 456
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 828,
+      "y": 168
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 972,
+      "y": 552
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 42,
+      "mobName": "Raspberry",
+      "level": 9,
+      "hp": 70000,
+      "x": 852,
+      "y": 720
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 972,
+      "y": 888
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 108,
+      "y": 360
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 588,
+      "y": 840
+    },
+    {
+      "mapId": 71,
+      "mapName": "Căn cứ Raspberry",
+      "mobTemplateId": 42,
+      "mobName": "Raspberry",
+      "level": 9,
+      "hp": 70000,
+      "x": 252,
+      "y": 168
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 900,
+      "y": 312
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 252,
+      "y": 408
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 42,
+      "mobName": "Raspberry",
+      "level": 9,
+      "hp": 70000,
+      "x": 612,
+      "y": 408
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 732,
+      "y": 192
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 1068,
+      "y": 192
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 276,
+      "y": 312
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 564,
+      "y": 312
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 1404,
+      "y": 312
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 41,
+      "mobName": "Appule",
+      "level": 9,
+      "hp": 60000,
+      "x": 1188,
+      "y": 312
+    },
+    {
+      "mapId": 72,
+      "mapName": "Thung lũng Raspberry",
+      "mobTemplateId": 43,
+      "mobName": "Thằn lằn xanh",
+      "level": 10,
+      "hp": 80000,
+      "x": 420,
+      "y": 192
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 612,
+      "y": 504
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 828,
+      "y": 504
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 372,
+      "y": 504
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 132,
+      "y": 504
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 84,
+      "y": 288
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 828,
+      "y": 168
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 636,
+      "y": 168
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 228,
+      "y": 168
+    },
+    {
+      "mapId": 73,
+      "mapName": "Thung lũng chết",
+      "mobTemplateId": 48,
+      "mobName": "Cá sấu",
+      "level": 11,
+      "hp": 130000,
+      "x": 420,
+      "y": 168
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 228,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 900,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 1140,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 1380,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 660,
+      "y": 336
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 564,
+      "y": 144
+    },
+    {
+      "mapId": 74,
+      "mapName": "Đồi cây Fide",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 140000,
+      "x": 1044,
+      "y": 144
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 276,
+      "y": 336
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 516,
+      "y": 336
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 780,
+      "y": 336
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 1068,
+      "y": 336
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 1356,
+      "y": 336
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 396,
+      "y": 216
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 660,
+      "y": 216
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 51,
+      "mobName": "Lính đầu trọc",
+      "level": 11,
+      "hp": 150000,
+      "x": 1020,
+      "y": 216
+    },
+    {
+      "mapId": 75,
+      "mapName": "Khe núi tử thần",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 1236,
+      "y": 216
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 324,
+      "y": 264
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 540,
+      "y": 336
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 732,
+      "y": 240
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 948,
+      "y": 240
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 52,
+      "mobName": "Lính tai dài",
+      "level": 12,
+      "hp": 160000,
+      "x": 1116,
+      "y": 336
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 1332,
+      "y": 336
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1212,
+      "y": 144
+    },
+    {
+      "mapId": 76,
+      "mapName": "Núi đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 516,
+      "y": 144
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 348,
+      "y": 360
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 588,
+      "y": 360
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 828,
+      "y": 216
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 1092,
+      "y": 360
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 1332,
+      "y": 360
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 1452,
+      "y": 288
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 468,
+      "y": 192
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 828,
+      "y": 120
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1116,
+      "y": 216
+    },
+    {
+      "mapId": 77,
+      "mapName": "Rừng đá",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1332,
+      "y": 192
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 780,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 900,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 1020,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "mobTemplateId": 0,
+      "mobName": "Mộc nhân",
+      "level": 1,
+      "hp": 100,
+      "x": 660,
+      "y": 432
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 396,
+      "y": 168
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 1164,
+      "y": 192
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 1356,
+      "y": 360
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 324,
+      "y": 360
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 564,
+      "y": 360
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 828,
+      "y": 360
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 1092,
+      "y": 360
+    },
+    {
+      "mapId": 79,
+      "mapName": "Núi khỉ đỏ",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 780,
+      "y": 144
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 324,
+      "y": 240
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 444,
+      "y": 288
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 588,
+      "y": 336
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1092,
+      "y": 336
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1212,
+      "y": 288
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1332,
+      "y": 240
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1452,
+      "y": 192
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 948,
+      "y": 216
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 324,
+      "y": 216
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 780,
+      "y": 168
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 540,
+      "y": 168
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 324,
+      "y": 336
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 948,
+      "y": 336
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 516,
+      "y": 336
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 53,
+      "mobName": "Lính vũ trụ",
+      "level": 12,
+      "hp": 170000,
+      "x": 1116,
+      "y": 336
+    },
+    {
+      "mapId": 81,
+      "mapName": "Hang quỷ chim",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 708,
+      "y": 336
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 324,
+      "y": 384
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 564,
+      "y": 384
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 804,
+      "y": 384
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 1068,
+      "y": 384
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 1284,
+      "y": 384
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 132,
+      "y": 240
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 396,
+      "y": 240
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 756,
+      "y": 192
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 1188,
+      "y": 240
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 54,
+      "mobName": "Khỉ lông đen",
+      "level": 13,
+      "hp": 300000,
+      "x": 1476,
+      "y": 240
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 252,
+      "y": 144
+    },
+    {
+      "mapId": 82,
+      "mapName": "Núi khỉ đen",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1308,
+      "y": 144
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 348,
+      "y": 240
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 468,
+      "y": 192
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 612,
+      "y": 144
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 900,
+      "y": 144
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 1020,
+      "y": 192
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 1140,
+      "y": 240
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 1260,
+      "y": 288
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 564,
+      "y": 336
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 55,
+      "mobName": "Khỉ giáp sắt",
+      "level": 14,
+      "hp": 350000,
+      "x": 924,
+      "y": 336
+    },
+    {
+      "mapId": 83,
+      "mapName": "Hang khỉ đen",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 756,
+      "y": 336
+    },
+    {
+      "mapId": 85,
+      "mapName": "Hành tinh M-2",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 108,
+      "y": 360
+    },
+    {
+      "mapId": 85,
+      "mapName": "Hành tinh M-2",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1572,
+      "y": 360
+    },
+    {
+      "mapId": 85,
+      "mapName": "Hành tinh M-2",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1404,
+      "y": 360
+    },
+    {
+      "mapId": 85,
+      "mapName": "Hành tinh M-2",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 180,
+      "y": 192
+    },
+    {
+      "mapId": 86,
+      "mapName": "Hành tinh Polaris",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1524,
+      "y": 192
+    },
+    {
+      "mapId": 86,
+      "mapName": "Hành tinh Polaris",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1356,
+      "y": 216
+    },
+    {
+      "mapId": 86,
+      "mapName": "Hành tinh Polaris",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 156,
+      "y": 192
+    },
+    {
+      "mapId": 86,
+      "mapName": "Hành tinh Polaris",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 324,
+      "y": 240
+    },
+    {
+      "mapId": 87,
+      "mapName": "Hành tinh Cretaceous",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 132,
+      "y": 384
+    },
+    {
+      "mapId": 87,
+      "mapName": "Hành tinh Cretaceous",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1548,
+      "y": 384
+    },
+    {
+      "mapId": 87,
+      "mapName": "Hành tinh Cretaceous",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 276,
+      "y": 264
+    },
+    {
+      "mapId": 87,
+      "mapName": "Hành tinh Cretaceous",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1356,
+      "y": 264
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 156,
+      "y": 216
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1476,
+      "y": 216
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 348,
+      "y": 168
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1284,
+      "y": 168
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 276,
+      "y": 336
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 1356,
+      "y": 336
+    },
+    {
+      "mapId": 89,
+      "mapName": "Hành tinh Rudeeze",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 108,
+      "y": 288
+    },
+    {
+      "mapId": 89,
+      "mapName": "Hành tinh Rudeeze",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1524,
+      "y": 360
+    },
+    {
+      "mapId": 90,
+      "mapName": "Hành tinh Gelbo",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 108,
+      "y": 360
+    },
+    {
+      "mapId": 90,
+      "mapName": "Hành tinh Gelbo",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1596,
+      "y": 384
+    },
+    {
+      "mapId": 90,
+      "mapName": "Hành tinh Gelbo",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 252,
+      "y": 192
+    },
+    {
+      "mapId": 90,
+      "mapName": "Hành tinh Gelbo",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1380,
+      "y": 216
+    },
+    {
+      "mapId": 91,
+      "mapName": "Hành tinh Tigere",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 132,
+      "y": 360
+    },
+    {
+      "mapId": 91,
+      "mapName": "Hành tinh Tigere",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 15,
+      "hp": 400000,
+      "x": 1572,
+      "y": 360
+    },
+    {
+      "mapId": 91,
+      "mapName": "Hành tinh Tigere",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 324,
+      "y": 168
+    },
+    {
+      "mapId": 91,
+      "mapName": "Hành tinh Tigere",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 16,
+      "hp": 450000,
+      "x": 1356,
+      "y": 168
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 204,
+      "y": 360
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 396,
+      "y": 360
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 588,
+      "y": 360
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 804,
+      "y": 360
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 996,
+      "y": 360
+    },
+    {
+      "mapId": 92,
+      "mapName": "Thành phố phía đông",
+      "mobTemplateId": 58,
+      "mobName": "Xên con cấp 1",
+      "level": 11,
+      "hp": 200000,
+      "x": 1188,
+      "y": 360
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 348,
+      "y": 288
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 516,
+      "y": 288
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 684,
+      "y": 360
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 876,
+      "y": 360
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 1092,
+      "y": 264
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 1212,
+      "y": 360
+    },
+    {
+      "mapId": 93,
+      "mapName": "Thành phố phía nam",
+      "mobTemplateId": 59,
+      "mobName": "Xên con cấp 2",
+      "level": 12,
+      "hp": 250000,
+      "x": 1380,
+      "y": 360
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 324,
+      "y": 360
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 468,
+      "y": 168
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 588,
+      "y": 384
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 804,
+      "y": 384
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 1068,
+      "y": 384
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 1188,
+      "y": 168
+    },
+    {
+      "mapId": 94,
+      "mapName": "Đảo Balê",
+      "mobTemplateId": 60,
+      "mobName": "Xên con cấp 3",
+      "level": 13,
+      "hp": 300000,
+      "x": 1356,
+      "y": 360
+    },
+    {
+      "mapId": 96,
+      "mapName": "Cao nguyên",
+      "mobTemplateId": 61,
+      "mobName": "Xên con cấp  4",
+      "level": 14,
+      "hp": 350000,
+      "x": 252,
+      "y": 360
+    },
+    {
+      "mapId": 96,
+      "mapName": "Cao nguyên",
+      "mobTemplateId": 61,
+      "mobName": "Xên con cấp  4",
+      "level": 14,
+      "hp": 350000,
+      "x": 420,
+      "y": 336
+    },
+    {
+      "mapId": 96,
+      "mapName": "Cao nguyên",
+      "mobTemplateId": 61,
+      "mobName": "Xên con cấp  4",
+      "level": 14,
+      "hp": 350000,
+      "x": 972,
+      "y": 240
+    },
+    {
+      "mapId": 96,
+      "mapName": "Cao nguyên",
+      "mobTemplateId": 61,
+      "mobName": "Xên con cấp  4",
+      "level": 14,
+      "hp": 350000,
+      "x": 1140,
+      "y": 216
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 228,
+      "y": 384
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 444,
+      "y": 384
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 660,
+      "y": 384
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 876,
+      "y": 384
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 1140,
+      "y": 384
+    },
+    {
+      "mapId": 97,
+      "mapName": "Thành phố phía bắc",
+      "mobTemplateId": 62,
+      "mobName": "Xên con cấp  5",
+      "level": 15,
+      "hp": 400000,
+      "x": 1380,
+      "y": 384
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 372,
+      "y": 312
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 612,
+      "y": 384
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 828,
+      "y": 168
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 996,
+      "y": 384
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 1164,
+      "y": 384
+    },
+    {
+      "mapId": 98,
+      "mapName": "Ngọn núi phía bắc",
+      "mobTemplateId": 63,
+      "mobName": "Xên con cấp  6",
+      "level": 16,
+      "hp": 450000,
+      "x": 1332,
+      "y": 312
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 804,
+      "y": 384
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 1380,
+      "y": 192
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 372,
+      "y": 240
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 516,
+      "y": 288
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 660,
+      "y": 336
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 972,
+      "y": 336
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 1092,
+      "y": 288
+    },
+    {
+      "mapId": 99,
+      "mapName": "Thung lũng phía bắc",
+      "mobTemplateId": 64,
+      "mobName": "Xên con cấp  7",
+      "level": 17,
+      "hp": 500000,
+      "x": 1236,
+      "y": 240
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 228,
+      "y": 384
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 372,
+      "y": 336
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 516,
+      "y": 384
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 660,
+      "y": 168
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 804,
+      "y": 384
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 948,
+      "y": 336
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 1092,
+      "y": 384
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 1236,
+      "y": 168
+    },
+    {
+      "mapId": 100,
+      "mapName": "Thị trấn Ginder",
+      "mobTemplateId": 65,
+      "mobName": "Xên con cấp  8",
+      "level": 18,
+      "hp": 550000,
+      "x": 1404,
+      "y": 384
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 276,
+      "y": 408
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 684,
+      "y": 408
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 996,
+      "y": 408
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 1308,
+      "y": 408
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 540,
+      "y": 192
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 804,
+      "y": 192
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 1068,
+      "y": 192
+    },
+    {
+      "mapId": 105,
+      "mapName": "Cánh đồng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 1350000,
+      "x": 1356,
+      "y": 192
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 350000,
+      "x": 324,
+      "y": 288
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 660,
+      "y": 264
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 1116,
+      "y": 216
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 350000,
+      "x": 492,
+      "y": 408
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 350000,
+      "x": 804,
+      "y": 408
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 350000,
+      "x": 948,
+      "y": 408
+    },
+    {
+      "mapId": 106,
+      "mapName": "Rừng tuyết",
+      "mobTemplateId": 66,
+      "mobName": "Tai tím",
+      "level": 19,
+      "hp": 350000,
+      "x": 1284,
+      "y": 408
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 636,
+      "y": 144
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 468,
+      "y": 144
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 300,
+      "y": 144
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 252,
+      "y": 456
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 420,
+      "y": 456
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 588,
+      "y": 456
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 132,
+      "y": 696
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 324,
+      "y": 696
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 660,
+      "y": 696
+    },
+    {
+      "mapId": 107,
+      "mapName": "Núi tuyết",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 492,
+      "y": 696
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 204,
+      "y": 144
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 444,
+      "y": 144
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 444,
+      "y": 360
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 108,
+      "y": 360
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 204,
+      "y": 552
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 444,
+      "y": 552
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 180,
+      "y": 696
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 492,
+      "y": 696
+    },
+    {
+      "mapId": 108,
+      "mapName": "Dòng sông băng",
+      "mobTemplateId": 67,
+      "mobName": "Abo",
+      "level": 20,
+      "hp": 1400000,
+      "x": 324,
+      "y": 696
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 204,
+      "y": 168
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 228,
+      "y": 432
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 444,
+      "y": 432
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 636,
+      "y": 432
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 876,
+      "y": 144
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 1356,
+      "y": 216
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 1116,
+      "y": 240
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 1044,
+      "y": 384
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 1188,
+      "y": 384
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 372,
+      "y": 168
+    },
+    {
+      "mapId": 109,
+      "mapName": "Rừng băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 564,
+      "y": 168
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 348,
+      "y": 432
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 1236,
+      "y": 432
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 1380,
+      "y": 168
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 132,
+      "y": 336
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 540,
+      "y": 336
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 492,
+      "y": 96
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 204,
+      "y": 72
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 68,
+      "mobName": "Kado",
+      "level": 21,
+      "hp": 1450000,
+      "x": 948,
+      "y": 432
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 852,
+      "y": 240
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 1068,
+      "y": 240
+    },
+    {
+      "mapId": 110,
+      "mapName": "Hang băng",
+      "mobTemplateId": 69,
+      "mobName": "Da xanh",
+      "level": 22,
+      "hp": 1500000,
+      "x": 1236,
+      "y": 216
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 20,
+      "hp": 500000,
+      "x": 564,
+      "y": 216
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 20,
+      "hp": 500000,
+      "x": 348,
+      "y": 144
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 500000,
+      "x": 588,
+      "y": 408
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 20,
+      "hp": 500000,
+      "x": 852,
+      "y": 192
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 500000,
+      "x": 324,
+      "y": 432
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 500000,
+      "x": 780,
+      "y": 432
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 20,
+      "hp": 400000,
+      "x": 324,
+      "y": 384
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 20,
+      "hp": 400000,
+      "x": 588,
+      "y": 408
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 20,
+      "hp": 400000,
+      "x": 780,
+      "y": 408
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 56,
+      "mobName": "Khỉ lông đỏ",
+      "level": 20,
+      "hp": 400000,
+      "x": 1140,
+      "y": 360
+    },
+    {
+      "mapId": 124,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 450000,
+      "x": 300,
+      "y": 408
+    },
+    {
+      "mapId": 124,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 450000,
+      "x": 492,
+      "y": 384
+    },
+    {
+      "mapId": 124,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 450000,
+      "x": 636,
+      "y": 384
+    },
+    {
+      "mapId": 124,
+      "mapName": "Ngũ Hành Sơn",
+      "mobTemplateId": 57,
+      "mobName": "Khỉ lông vàng",
+      "level": 20,
+      "hp": 450000,
+      "x": 828,
+      "y": 336
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 70,
+      "mobName": "Hirudegarn",
+      "level": 0,
+      "hp": 40000000,
+      "x": 400,
+      "y": 360
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 228,
+      "y": 240
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 540,
+      "y": 240
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 708,
+      "y": 240
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 1020,
+      "y": 240
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 372,
+      "y": 168
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 180000,
+      "x": 876,
+      "y": 168
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 204,
+      "y": 336
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 420,
+      "y": 336
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 34,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 876,
+      "y": 336
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 276,
+      "y": 600
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 410400,
+      "x": 468,
+      "y": 600
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 684,
+      "y": 600
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 924,
+      "y": 600
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 156,
+      "y": 1032
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 35,
+      "mobName": "Lính độc nhãn",
+      "level": 8,
+      "hp": 34200,
+      "x": 348,
+      "y": 1032
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 410400,
+      "x": 612,
+      "y": 1032
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 34200,
+      "x": 828,
+      "y": 1032
+    },
+    {
+      "mapId": 135,
+      "mapName": "Động hải tặc",
+      "mobTemplateId": 36,
+      "mobName": "Sói xám",
+      "level": 8,
+      "hp": 34200,
+      "x": 468,
+      "y": 1032
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 38427,
+      "x": 1068,
+      "y": 264
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 252,
+      "y": 168
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 444,
+      "y": 168
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 636,
+      "y": 168
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 852,
+      "y": 168
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 461124,
+      "x": 924,
+      "y": 456
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 684,
+      "y": 456
+    },
+    {
+      "mapId": 137,
+      "mapName": "Động kho báu",
+      "mobTemplateId": 38,
+      "mobName": "Robot thép",
+      "level": 8,
+      "hp": 38427,
+      "x": 468,
+      "y": 456
+    },
+    {
+      "mapId": 138,
+      "mapName": "Cảng hải tặc",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 40732,
+      "x": 156,
+      "y": 240
+    },
+    {
+      "mapId": 138,
+      "mapName": "Cảng hải tặc",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 40732,
+      "x": 276,
+      "y": 168
+    },
+    {
+      "mapId": 138,
+      "mapName": "Cảng hải tặc",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 40732,
+      "x": 372,
+      "y": 240
+    },
+    {
+      "mapId": 138,
+      "mapName": "Cảng hải tặc",
+      "mobTemplateId": 37,
+      "mobName": "Robot bay",
+      "level": 8,
+      "hp": 40732,
+      "x": 492,
+      "y": 168
+    },
+    {
+      "mapId": 138,
+      "mapName": "Cảng hải tặc",
+      "mobTemplateId": 72,
+      "mobName": "Rôbốt bảo vệ",
+      "level": 0,
+      "hp": 40732000,
+      "x": 492,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 1300,
+      "x": 204,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 1300,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 1300,
+      "x": 684,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 24,
+      "mobName": "Quỷ mập",
+      "level": 8,
+      "hp": 1300,
+      "x": 996,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 8,
+      "hp": 1300,
+      "x": 324,
+      "y": 216
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 8,
+      "hp": 1300,
+      "x": 876,
+      "y": 216
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 33,
+      "mobName": "Quỷ địa ngục",
+      "level": 8,
+      "hp": 1300,
+      "x": 588,
+      "y": 216
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 1150,
+      "x": 204,
+      "y": 336
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 1150,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 1150,
+      "x": 684,
+      "y": 336
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 1150,
+      "x": 924,
+      "y": 336
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 1150,
+      "x": 324,
+      "y": 192
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 10350,
+      "x": 588,
+      "y": 216
+    },
+    {
+      "mapId": 142,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 1150,
+      "x": 828,
+      "y": 192
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 1000,
+      "x": 204,
+      "y": 336
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 1000,
+      "x": 444,
+      "y": 336
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 1000,
+      "x": 660,
+      "y": 336
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 49,
+      "mobName": "Dơi da xanh",
+      "level": 11,
+      "hp": 1000,
+      "x": 924,
+      "y": 336
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 1000,
+      "x": 300,
+      "y": 216
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 9000,
+      "x": 540,
+      "y": 168
+    },
+    {
+      "mapId": 143,
+      "mapName": "Con đường rắn độc",
+      "mobTemplateId": 50,
+      "mobName": "Quỷ chim",
+      "level": 12,
+      "hp": 1000,
+      "x": 804,
+      "y": 216
+    },
+    {
+      "mapId": 146,
+      "mapName": "Tây Karin",
+      "mobTemplateId": 6,
+      "mobName": "Quỷ đất mẹ",
+      "level": 3,
+      "hp": 600730,
+      "x": 300,
+      "y": 336
+    },
+    {
+      "mapId": 146,
+      "mapName": "Tây Karin",
+      "mobTemplateId": 25,
+      "mobName": "Tambourine",
+      "level": 8,
+      "hp": 1501827,
+      "x": 650,
+      "y": 200
+    },
+    {
+      "mapId": 146,
+      "mapName": "Tây Karin",
+      "mobTemplateId": 26,
+      "mobName": "Drum",
+      "level": 8,
+      "hp": 901096,
+      "x": 1000,
+      "y": 336
+    }
+  ]
+}
