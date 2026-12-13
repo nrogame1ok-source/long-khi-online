@@ -453,75 +453,10 @@ function drawMonster(m){
  }
 }
 function drawPlayer(){
- const sx=Math.round(player.x-camera),sy=Math.round(player.y);
- const running=Math.abs(player.vx||0)>.4&&player.onGround;
- const airborne=!player.onGround;
- const phase=tick*.24;
- const stride=running?Math.sin(phase)*5:0;
- const bodyBob=running?Math.abs(Math.sin(phase))*1.5:(!airborne?Math.sin(tick*.055)*1.1:0);
- const jumpPose=airborne;
- const attack=player.atk>0;
- const kiAttack=attack&&player.action==='ki';
- const idleBlink=!running&&!airborne&&!attack&&Math.floor(tick/90)%5===0;
- ctx.save();
- ctx.translate(sx+24,sy+62-bodyBob);
- if(player.face<0)ctx.scale(-1,1);
- const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
- const planet=player.planetId||'earth';
- const palette=planet==='namek'
-  ?{skin:'#72b86a',skinShade:'#43834a',hair:'#39734a',hairHi:'#80c875',cloth:'#315b91',clothHi:'#79b9d9',clothShade:'#203b68',blue:'#574b83',blueHi:'#9b8ac6',boot:'#332d50',outline:'#243b32'}
-  :planet==='xayda'
-  ?{skin:'#d6a47c',skinShade:'#98644f',hair:'#241d2d',hairHi:'#655071',cloth:'#8d3548',clothHi:'#e36c61',clothShade:'#54243d',blue:'#38456e',blueHi:'#7486bd',boot:'#30283c',outline:'#29202d'}
-  :{skin:'#f0bd91',skinShade:'#c98768',hair:'#29232b',hairHi:'#55404a',cloth:'#e7a33c',clothHi:'#ffd16c',clothShade:'#a94e2b',blue:'#315f9a',blueHi:'#6d9bd0',boot:'#453b36',outline:'#35251f'};
- const {outline,skin,skinShade,hair,hairHi,cloth,clothHi,clothShade,blue,blueHi,boot}=palette;
- // Bóng chân bám mặt đất, co lại khi nhảy.
- ctx.fillStyle='#18212a88';ctx.beginPath();ctx.ellipse(0,jumpPose?8:1,jumpPose?11:17,3,0,0,Math.PI*2);ctx.fill();
- // Chân: 4 nhịp chạy, tư thế gập khi nhảy.
- if(jumpPose){
-  px(-12,-25,10,12,outline);px(-11,-24,7,10,blue);px(-16,-16,10,5,boot);
-  px(3,-24,10,12,outline);px(4,-23,7,10,blue);px(8,-14,10,5,boot);
- }else{
-  px(-11,-22+stride,9,17,outline);px(-10,-21+stride,7,14,blue);px(-13,-7+stride,11,5,boot);
-  px(2,-22-stride,9,17,outline);px(3,-21-stride,7,14,blue);px(1,-7-stride,12,5,boot);
- }
- // Thân áo và đai.
- const lean=attack?2:0;
- px(-13+lean,-49,27,29,outline);px(-11+lean,-48,23,25,cloth);
- px(-9+lean,-46,9,21,clothHi);px(1+lean,-45,9,20,clothShade);
- px(-3+lean,-43,5,21,'#f4d18a');
- px(-12+lean,-27,25,4,outline);px(-10+lean,-26,21,2,'#f3d88d');px(-2+lean,-25,5,3,'#7b3e2b');
- // Cổ, mặt và tóc.
- px(-6+lean,-55,12,8,skinShade);px(-5+lean,-55,10,6,skin);
- px(-12+lean,-76,25,23,outline);px(-10+lean,-74,21,19,skin);px(-10+lean,-74,5,16,skinShade);
- if(planet==='namek'){px(-4+lean,-80,8,5,skinShade);px(-3+lean,-88,3,10,skin);px(-4+lean,-91,5,4,skinShade);px(8+lean,-79,3,5,skinShade)}
- else if(planet==='xayda'){px(-12+lean,-80,24,8,hair);px(-10+lean,-87,7,10,hair);px(-2+lean,-91,7,13,hair);px(6+lean,-86,8,11,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-82,6,4,hairHi);px(-16+lean,-48,6,9,clothHi);px(11+lean,-48,6,9,clothHi)}
- else{px(-12+lean,-79,24,8,hair);px(-8+lean,-85,8,9,hair);px(lean,-88,8,11,hair);px(7+lean,-82,8,8,hair);px(-13+lean,-78,7,10,hairHi);px(-4+lean,-81,6,4,hairHi)}
- px(4+lean,-68,7,3,outline);
- if(!idleBlink){px(8+lean,-67,3,3,'#fff4d6');px(9+lean,-67,2,2,'#24202a')}
- else px(8+lean,-66,4,2,outline);
- // Tay thay đổi theo trạng thái chiến đấu, chạy và nhảy.
- if(kiAttack){
-  px(7,-53,10,10,outline);px(10,-51,9,7,cloth);px(14,-48,10,8,skin);
-  px(-18,-49,9,15,outline);px(-16,-47,6,11,clothShade);px(-16,-37,8,6,skin);
-  ctx.save();ctx.globalAlpha=.6+Math.sin(tick*.8)*.2;ctx.strokeStyle='#72eaff';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(18,-38,20,-.9,.9);ctx.stroke();ctx.restore();
- }else if(attack){
-  px(8,-48,13,8,outline);px(12,-47,13,5,skin);px(24,-48,5,7,skinShade);
-  ctx.strokeStyle='#fff0a1';ctx.lineWidth=4;ctx.beginPath();ctx.arc(14,-39,27,-1.05,.45);ctx.stroke();
- }else if(jumpPose){
-  px(-18,-54,9,15,outline);px(-16,-53,6,11,clothShade);px(-21,-62,8,10,skin);
-  px(9,-55,9,14,outline);px(11,-54,6,10,cloth);px(17,-62,8,10,skin);
- }else{
-  const armSwing=running?Math.sin(phase+Math.PI)*3:0;
-  px(-18,-47+armSwing,9,18,outline);px(-16,-45+armSwing,6,13,clothShade);px(-17,-33+armSwing,8,6,skin);
-  px(9,-47-armSwing,9,17,outline);px(11,-45-armSwing,6,12,cloth);px(13,-34-armSwing,8,6,skin);
- }
- if(kiAttack){
-  ctx.save();ctx.globalAlpha=.32+Math.sin(tick*.7)*.1;ctx.fillStyle='#45cfff';ctx.beginPath();ctx.ellipse(0,-42,29,48,0,0,Math.PI*2);ctx.fill();ctx.restore();
- }
- if(player.ki<player.maxKi*.2){ctx.globalAlpha=.35;px(-18,-83,38,4,'#8cecff');ctx.globalAlpha=1}
- ctx.restore();
-}function draw(){
+ // Sprite nhân vật gốc chưa có trong tài nguyên được xác minh.
+ // Cố ý không vẽ avatar canvas thay thế; gameplay và tọa độ nhân vật vẫn hoạt động.
+}
+function draw(){
  tick++;
  const m=maps[mapIndex]||{name:'',sky:'#78cbed'};
  ctx.clearRect(0,0,W,H);
@@ -613,19 +548,19 @@ function selectPlanet(id){
  const cls=getPlanetClass(id);
  if(cls){player.classId=Number(cls.classId);player.meleeSkillId=null;player.kiSkillId=null;}
  saveGame();openPanel('Hành tinh');
- toast(cls?'Đã chọn '+planetLabel(id)+' · hệ phái '+cls.name:'Đã chọn ngoại hình '+planetLabel(id)+' · NClasses chưa có hệ phái khớp tên');
+ toast(cls?'Đã chọn hệ phái '+planetLabel(id)+' · '+cls.name+'; sprite gốc chưa có':'Đã chọn metadata '+planetLabel(id)+'; sprite gốc chưa có trong nguồn đã xác minh');
 }
 function renderPlanetPanel(){
  const current=player.planetId||'earth';
  const cards=[
-  {id:'earth',title:'Trái đất',desc:'Chiến binh người Trái đất · sprite pixel-art thay thế'},
-  {id:'namek',title:'Namek',desc:'Da xanh, ăng-ten và trang phục Namek · sprite thay thế'},
-  {id:'xayda',title:'Xayda',desc:'Giáp chiến binh và tóc dựng · sprite thay thế'}
+  {id:'earth',title:'Trái đất'},
+  {id:'namek',title:'Namek'},
+  {id:'xayda',title:'Xayda'}
  ];
- return '<p>Chọn hành tinh cho nhân vật. Lựa chọn được lưu trên thiết bị và dùng được offline.</p><div class="slotgrid">'+cards.map(card=>{
+ return '<p>Chọn hành tinh/hệ phái để lưu metadata nhân vật. <b>Sprite nhân vật gốc hiện chưa có trong nguồn đã xác minh.</b> Không vẽ canvas giả; nhân vật sẽ không hiển thị hình cho đến khi có đủ tài nguyên gốc hợp lệ.</p><div class="slotgrid">'+cards.map(card=>{
   const cls=getPlanetClass(card.id),selected=current===card.id;
-  return '<div class="slot" style="text-align:left"><b>'+card.title+(selected?' · Đang chọn':'')+'</b><small>'+card.desc+'</small><small>'+(cls?'NClasses: '+escapeHtml(cls.name)+' · classId '+escapeHtml(cls.classId):'Chưa có class khớp tên trong NClasses.json')+'</small><button class="uiBtn" onclick="selectPlanet(\''+card.id+'\')">'+(selected?'Đang sử dụng':'Chọn hành tinh')+'</button></div>';
- }).join('')+'</div><p><b>Nguồn sprite:</b> Parts.json hiện chỉ có mapping type/id/dx/dy, không có sheet/đường dẫn ảnh đầu–thân–chân của người chơi. Vì vậy ba hình là sprite pixel-art gốc được vẽ trực tiếp bằng canvas; không giả nhận là ảnh NRO.</p><p><b>Hệ phái:</b> khi NClasses.json có tên Trái đất/Namek/Xayda khớp, lựa chọn sẽ đồng bộ classId. Nếu không khớp, ngoại hình vẫn đổi nhưng giữ nguyên class hiện tại để tránh gán nhầm kỹ năng.</p>';
+  return '<div class="slot" style="text-align:left"><b>'+card.title+(selected?' · Đang chọn':'')+'</b><small>Ảnh nhân vật gốc: chưa có file hợp lệ trong nguồn hiện tại.</small><small>'+(cls?'NClasses: '+escapeHtml(cls.name)+' · classId '+escapeHtml(cls.classId):'Chưa có class khớp tên trong NClasses.json')+'</small><button class="uiBtn" onclick="selectPlanet(&quot;'+card.id+'&quot;)">'+(selected?'Đang chọn':'Chọn metadata')+'</button></div>';
+ }).join('')+'</div><p><b>Parts.json:</b> chỉ có mapping type/id/dx/dy; không công bố đường dẫn ảnh part hoặc sprite sheet nhân vật người chơi. Không tự đoán ID hay ghép ảnh NPC/quái.</p>';
 }
 function getSkillManaCost(template,entry){const amount=Math.max(0,Number(entry?.manaUse)||0),type=Number(template?.manaUseType)||0;return type===2?player.maxKi:type===1?player.maxKi*amount/100:amount;}
 function getSkillAction(wantsKi){
@@ -848,7 +783,7 @@ function renderDataAudit(){
  const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
  const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
  const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
- target.innerHTML='<p>Kiểm tra 7 tệp DataNRO cùng hai nguồn bố trí map cộng đồng. Vị trí chỉ được kích hoạt khi ID+tên map và ID+tên template khớp, có sprite hợp lệ và tọa độ nằm trong ảnh map.</p><div class="slotgrid">'+rows+'</div><div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Đã nạp '+npcPositionSourceStatus.total+' bản ghi · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · mẫu không có sprite '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp được nguồn vị trí NPC: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Map không có bản ghi khớp hoặc ảnh map không tải được sẽ không kích hoạt NPC.</small></div><div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Đã nạp '+mobPositionSourceStatus.total+' điểm quái · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp được nguồn bố trí quái: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Quái chỉ xuất hiện khi ảnh map đã tải và tọa độ nằm trong biên ảnh.</small></div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> có 3 sprite pixel-art gốc theo hành tinh (Trái đất/Namek/Xayda), vẽ trực tiếp bằng canvas nên không phụ thuộc CDN và tự hoạt động offline. NClasses được dùng để đồng bộ classId theo tên hành tinh; Parts.json không có đường dẫn/sprite sheet người chơi nên không bị dùng sai ID part.</p><p><b>Vị trí NPC:</b> '+(npcPositionSourceStatus.loaded?'Nguồn cộng đồng có '+npcPositionSourceStatus.total+' tọa độ ứng viên trên '+new Set(npcPositionRecords.map(r=>Number(r.mapId))).size+' map; chỉ '+npcPositionSourceStatus.accepted+' bản ghi khớp ID/tên map và NPC mới đủ điều kiện.':'Chưa có nguồn vị trí hợp lệ.')+' Tọa độ gốc được đổi tỉ lệ theo kích thước ảnh map; bản ghi ngoài biên hoặc ảnh map thiếu sẽ không kích hoạt.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+ target.innerHTML='<p>Kiểm tra 7 tệp DataNRO cùng hai nguồn bố trí map cộng đồng. Vị trí chỉ được kích hoạt khi ID+tên map và ID+tên template khớp, có sprite hợp lệ và tọa độ nằm trong ảnh map.</p><div class="slotgrid">'+rows+'</div><div class="slot" style="text-align:left"><b>NpcMapPositions.json</b><small>'+(npcPositionSourceStatus.loaded?'Đã nạp '+npcPositionSourceStatus.total+' bản ghi · khớp '+npcPositionSourceStatus.accepted+' · sai ID/tên '+npcPositionSourceStatus.rejected+' · mẫu không có sprite '+npcPositionSourceStatus.noSprite+' · tọa độ lỗi '+npcPositionSourceStatus.invalid+' · trùng '+npcPositionSourceStatus.duplicates:'Chưa nạp được nguồn vị trí NPC: '+escapeHtml(npcPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(npcPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Map không có bản ghi khớp hoặc ảnh map không tải được sẽ không kích hoạt NPC.</small></div><div class="slot" style="text-align:left"><b>MapMobPlacements.json</b><small>'+(mobPositionSourceStatus.loaded?'Đã nạp '+mobPositionSourceStatus.total+' điểm quái · khớp '+mobPositionSourceStatus.accepted+' · sai ID/tên '+mobPositionSourceStatus.rejected+' · tọa độ/HP/cấp lỗi '+mobPositionSourceStatus.invalid+' · trùng '+mobPositionSourceStatus.duplicates:'Chưa nạp được nguồn bố trí quái: '+escapeHtml(mobPositionSourceStatus.error||'không rõ lỗi'))+'</small><small>Nguồn cộng đồng: '+escapeHtml(mobPositionSourceMeta?.repository||'không có')+' · không phải bản xuất chính thức TeaMobi. Quái chỉ xuất hiện khi ảnh map đã tải và tọa độ nằm trong biên ảnh.</small></div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu dùng offline '+escapeHtml(offlineAssetStatus)+' ảnh · không lưu dùng offline được: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. Ảnh opaque khác origin cũng được tính khi đã lưu thành công; trình duyệt hiển thị chúng qua thẻ ảnh và Service Worker.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> không có sprite nhân vật gốc trong kho Long Khí Online hoặc bộ ảnh công khai DataNRO đã kiểm tra. Hàm vẽ avatar canvas đã được vô hiệu hóa; không dùng ảnh NPC/quái hoặc ảnh tự chế làm nhân vật. NClasses vẫn dùng để đồng bộ classId; Parts.json chỉ cung cấp mapping type/id/dx/dy, không có URL ảnh part.</p><p><b>Vị trí NPC:</b> '+(npcPositionSourceStatus.loaded?'Nguồn cộng đồng có '+npcPositionSourceStatus.total+' tọa độ ứng viên trên '+new Set(npcPositionRecords.map(r=>Number(r.mapId))).size+' map; chỉ '+npcPositionSourceStatus.accepted+' bản ghi khớp ID/tên map và NPC mới đủ điều kiện.':'Chưa có nguồn vị trí hợp lệ.')+' Tọa độ gốc được đổi tỉ lệ theo kích thước ảnh map; bản ghi ngoài biên hoặc ảnh map thiếu sẽ không kích hoạt.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
 }
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Hành tinh'){html=renderPlanetPanel();}else if(name==='Sổ quái'){html='<p>Danh sách mẫu quái lấy từ MobTemplates.json. Maps.json không chứa quan hệ map–quái; gọi quái ở đây chỉ tạo mục tiêu luyện tập thủ công.</p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm tên, ID, HP, tốc độ..." oninput="renderMobCatalog(this.value)"><div id="mobCatalog"></div>';}else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
