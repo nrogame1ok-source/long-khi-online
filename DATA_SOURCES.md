@@ -46,7 +46,11 @@ README của nguồn mô tả API miễn phí và yêu cầu không dùng để 
 
 - Snapshot TeaMobi Server1: 187 map, 97 mẫu quái, 88 mẫu NPC, 2.130 vật phẩm, 269 loại option vật phẩm, 7 lớp nhân vật, 2.097 nhóm part, 63 option kỹ năng.
 - Có 93 bộ MobFrames và 93 sprite sheet quái; 4 mẫu quái chưa có bộ frame/sheet.
-- Có 85 ảnh NPC ghép sẵn; 3 NPC template chưa có ảnh ghép.
+- Có 85 ảnh NPC ghép sẵn; thiếu NPC ID 4 (Đậu thần), 50 (Quả trứng), 51 (Dưa hấu). Những vị trí NPC này vẫn có tương tác, chỉ không có ảnh ghép tĩnh.
+- Có 93 bộ MobFrames/sprite sheet; thiếu mob ID 28, 29, 30 và 85.
+- Trong 1.705 ID icon vật phẩm, 1.693 có ảnh; thiếu 12 ID: 8586, 17845, 17853, 17851, 17799, 17800, 17801, 17802, 17803, 17850, 17852, 17854.
+- Parts có 14.213 ID ảnh riêng; 13.730 có ảnh icon, 483 ID chưa có ảnh trong kho.
+- 22/22 ID icon kỹ năng có ảnh.
 - Có 186 bố cục MapTiles cho 187 map; map ID 78 thiếu bố cục tile.
 - Nguồn DataNro không có ảnh nền map hoặc bộ ảnh tile để dựng nền từ MapTiles. Ứng dụng tiếp tục thử ảnh nền từ API DataNRO cũ; nếu thiếu thì dùng nền dự phòng.
 - Parts.json có mapping ID ảnh và offset; Icons có nhiều ảnh part, nhưng dữ liệu không xác định bộ đầu/thân/chân mặc định của nhân vật người chơi theo từng hành tinh và không kèm đầy đủ bảng tư thế/hoạt ảnh người chơi. Vì vậy không tự ghép hoặc vẽ canvas thay thế nhân vật Trái đất/Namek/Xayda.
