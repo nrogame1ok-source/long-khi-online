@@ -136,7 +136,7 @@ function rebuildMobPositionIndex(){
    rejected++;return;
   }
   const x=Number(record.x),y=Number(record.y),level=Number(record.level),hp=Number(record.hp);
-  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||!Number.isFinite(level)||level<1||!Number.isFinite(hp)||hp<1){invalid++;return;}
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||!Number.isInteger(level)||level<0||!Number.isFinite(hp)||hp<1){invalid++;return;}
   const key=mapId+':'+mobId+':'+x+':'+y+':'+level+':'+hp;
   if(seen.has(key)){duplicates++;return;}
   seen.add(key);
