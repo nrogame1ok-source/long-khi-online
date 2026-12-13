@@ -290,8 +290,12 @@ function getCurrentMapMobPlacements(){
  const records=mobPositionByMap.get(Number(map.id))||[];
  if(!records.length)return [];
  const mapImage=getSprite('Maps/'+Number(map.id)+'.png');
- if(!mapImage||!mapImage.complete||!mapImage.naturalWidth||!mapImage.naturalHeight)return [];
- const sourceWidth=mapImage.naturalWidth,sourceHeight=mapImage.naturalHeight,scale=H/sourceHeight;
+ const imageReady=!!(mapImage&&mapImage.complete&&mapImage.naturalWidth&&mapImage.naturalHeight);
+ // Map image is a rendering aid, not a prerequisite for spawning. If it is unavailable,
+ // community map coordinates are already game-world pixels and remain usable at scale 1.
+ const sourceWidth=imageReady?mapImage.naturalWidth:Infinity;
+ const sourceHeight=imageReady?mapImage.naturalHeight:Infinity;
+ const scale=imageReady?H/sourceHeight:1;
  return records.filter(record=>
   Number.isInteger(record.x)&&Number.isInteger(record.y)&&
   record.x>=0&&record.x<sourceWidth&&record.y>=0&&record.y<=sourceHeight
@@ -309,17 +313,22 @@ function getCurrentMapMobPlacements(){
 function spawn(){
  monsters=[];
  const map=maps[mapIndex];
- if(!map||map.id==null)return;
+ if(!map||map.id==null||!mobPositionSourceStatus.loaded)return;
  const mapImage=getSprite('Maps/'+Number(map.id)+'.png');
- if(!mapImage||!mapImage.complete||!mapImage.naturalWidth||!mapImage.naturalHeight){
-  if(mapImage&&!mapImage.complete)mapImage.addEventListener('load',()=>{if(Number(maps[mapIndex]?.id)===Number(map.id))spawn();},{once:true});
-  return;
+ const buildSpawn=()=>{
+  if(Number(maps[mapIndex]?.id)!==Number(map.id))return;
+  const placements=getCurrentMapMobPlacements();
+  placements.forEach((placement,i)=>{
+   const hp=Math.max(1,Number(placement.hp)||Number(placement.template?.hp)||1);
+   monsters.push({x:placement.x,y:placement.y-42,hp,max:hp,alive:true,phase:i%3,hit:0,template:placement.template,level:placement.level,spawnX:placement.x});
+  });
+ };
+ // Spawn immediately with source coordinates; if the map image later loads, rescale
+ // to its exact dimensions and rebuild the positions.
+ buildSpawn();
+ if(mapImage&&!mapImage.complete){
+  mapImage.addEventListener('load',buildSpawn,{once:true});
  }
- const placements=getCurrentMapMobPlacements();
- placements.forEach((placement,i)=>{
-  const hp=Math.max(1,Number(placement.hp)||Number(placement.template?.hp)||1);
-  monsters.push({x:placement.x,y:placement.y-42,hp,max:hp,alive:true,phase:i%3,hit:0,template:placement.template,level:placement.level,spawnX:placement.x});
- });
 }
 loadGame();spawn();loadNroData();
 
@@ -422,6 +431,16 @@ function drawMonster(m){
   const scale=Math.min(1.15,64/im.naturalWidth,64/im.naturalHeight);
   const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
   ctx.drawImage(im,Math.round(x-w/2),Math.round(y+42-h+bob),w,h);
+ }else{
+  // Keep monsters visible even if the external sprite CDN is unavailable/offline.
+  const foot=Math.round(y+42+bob),tone=(Number(id)||0)%3;
+  const body=['#8a9a52','#b66c42','#668db0'][tone],shade=['#596a32','#87472f','#405d82'][tone];
+  ctx.fillStyle=shade;ctx.fillRect(Math.round(x-17),foot-27,34,24);
+  ctx.fillStyle=body;ctx.fillRect(Math.round(x-15),foot-32,30,25);
+  ctx.fillRect(Math.round(x-12),foot-43,24,15);
+  ctx.fillStyle='#f4e4b0';ctx.fillRect(Math.round(x-8),foot-37,5,5);ctx.fillRect(Math.round(x+3),foot-37,5,5);
+  ctx.fillStyle='#24202a';ctx.fillRect(Math.round(x-7),foot-36,2,3);ctx.fillRect(Math.round(x+4),foot-36,2,3);
+  ctx.fillStyle=shade;ctx.fillRect(Math.round(x-12),foot-7,7,8);ctx.fillRect(Math.round(x+5),foot-7,7,8);
  }
  if(m.template){
   const barW=64;
