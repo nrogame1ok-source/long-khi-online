@@ -13,7 +13,10 @@ const DATA_FILES=[
  'Mobs/MobFrames.json',
  'Maps/MapTiles.json',
  'Effects/EffectFrames.json',
- 'Icons/Sizes.json'
+ 'Icons/Sizes.json',
+ 'EffectHinh/Anim.json',
+ 'Effects/KhongCo.json',
+ 'Icons/KhongCo.json'
 ].map(path=>DATA_BASE+path);
 const APP_FILES=['./','./index.html','./manifest.webmanifest','./NpcMapPositions.json','./MapMobPlacements.json','./DATA_SOURCES.md'];
 self.addEventListener('install',event=>{
