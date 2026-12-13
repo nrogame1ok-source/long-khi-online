@@ -234,7 +234,7 @@ async function loadNroData(){
   if(!nroData.classes.some(c=>Number(c.classId)===Number(player.classId)))player.classId=Number(nroData.classes[0]?.classId??0);
   if(!hasSavedPlanetChoice)syncPlanetFromClass();
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
-  if(ordered.length){maps=ordered.map(m=>{const tile=mapTilesById.get(Number(m.id)),tileWidth=Number(tile?.w||0)*24;return {...m,id:Number(m.id),name:String(m.name||('Map '+m.id)),length:Math.max(W,tileWidth||Number(m.mapTemplate?.width||m.width||0)*24||2200),sky:'#78cbed',ground:'#c49a62'};});const savedIndex=savedMapId==null?-1:maps.findIndex(m=>String(m.id)===String(savedMapId));mapIndex=savedIndex>=0?savedIndex:Math.max(0,Math.min(savedMapIndex,maps.length-1));}
+  if(ordered.length){maps=ordered.map(m=>{const tile=mapTilesById.get(Number(m.id)),tileWidth=Number(tile?.w||0)*24;return {...m,id:Number(m.id),name:String(m.name||('Map '+m.id)),length:Math.max(W,tileWidth||Number(m.mapTemplate?.width||m.width||0)*24||2200),sky:'#78cbed',ground:'#c49a62'};});const gohanIndex=maps.findIndex(m=>Number(m.id)===21);const savedIndex=savedMapId==null?-1:maps.findIndex(m=>String(m.id)===String(savedMapId));mapIndex=gohanIndex>=0?gohanIndex:(savedIndex>=0?savedIndex:Math.max(0,Math.min(savedMapIndex,maps.length-1)));if(gohanIndex>=0){player.x=120;player.y=ground-59;camera=0;}}
   spawn();const missing=files.filter((file,i)=>results[i].status!=='fulfilled');offlineDataReady=await verifyOfflineDataCache(files);updateConnectionStatus();
   if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;offlineAssetFailureCount=stats.failed;updateConnectionStatus();if(document.getElementById('dataAudit'))renderDataAudit()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
@@ -252,22 +252,42 @@ async function precacheNroAssets(){
  [...iconIds].forEach(id=>paths.push('Icons/'+id+'.png'));const missingEffectIds=new Set(nroData.effectMissing.map(Number));
  nroData.effectFrames.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id)&&!missingEffectIds.has(id))paths.push('Effects/'+id+'.png')});
  nroData.effectAnim.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id))paths.push('EffectHinh/'+id+'.png')});
+ paths.push('Maps/21.png');
  const cache=await caches.open(DATA_CACHE_NAME),unique=[...new Set(paths.map(getAssetUrl))];let cursor=0,saved=0,failed=0;
  async function worker(){while(cursor<unique.length){const url=unique[cursor++];try{const existing=await cache.match(url);if(existing){saved++;continue}const response=await fetch(url,{mode:'no-cors'});if(response&&(response.ok||response.type==='opaque')){await cache.put(url,response.clone());saved++;}else failed++;}catch(e){failed++;}}}
  await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));offlineAssetFailureCount=failed;console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);return {total:unique.length,saved,failed};
 }
 function getCurrentMapRenderScale(){return 1;}
+function getCurrentMapImage(){
+ const map=maps[mapIndex];
+ if(!map||map.id==null)return null;
+ const image=getSprite('Maps/'+Number(map.id)+'.png');
+ return image&&image.complete&&image.naturalWidth>0?image:null;
+}
 function getCurrentMapBounds(){
  const map=maps[mapIndex];
  if(!map||map.id==null)return {width:Infinity,height:Infinity,scale:1,imageReady:false};
  const tile=mapTilesById.get(Number(map.id));
- // MapTiles ghi w/h theo số ô; mỗi ô 24px. Tọa độ cộng đồng cũng là pixel map gốc.
+ const image=getCurrentMapImage();
+ // Tọa độ NPC/quái là pixel map gốc; MapTiles quy đổi số ô sang pixel (24px/ô).
+ // Ảnh map được co về đúng kích thước nguồn để mọi tọa độ giữ nguyên.
  return {
-  width:Number(tile?.w)>0?Number(tile.w)*24:Infinity,
-  height:Number(tile?.h)>0?Number(tile.h)*24:Infinity,
+  width:Number(tile?.w)>0?Number(tile.w)*24:(image?image.naturalWidth:Infinity),
+  height:Number(tile?.h)>0?Number(tile.h)*24:(image?image.naturalHeight:Infinity),
   scale:1,
-  imageReady:false
+  imageReady:!!image
  };
+}
+function drawMapBackground(map){
+ if(!map||map.id==null)return false;
+ const image=getSprite('Maps/'+Number(map.id)+'.png');
+ if(!image||!image.complete||!image.naturalWidth)return false;
+ const bounds=getCurrentMapBounds();
+ const width=Number.isFinite(bounds.width)?bounds.width:image.naturalWidth;
+ const height=Number.isFinite(bounds.height)?bounds.height:image.naturalHeight;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(image,Math.round(-camera),0,width,height);
+ return true;
 }
 function getCurrentMapMobPlacements(){
  const map=maps[mapIndex];
@@ -393,17 +413,19 @@ function draw(){
  tick++;
  const m=maps[mapIndex]||{name:'',sky:'#78cbed'};
  ctx.clearRect(0,0,W,H);
- // DataNro cung cấp MapTiles (lưới chỉ số), không có ảnh nền/atlas tile.
- // Không dùng endpoint Maps cũ vì ảnh trả về không được xác thực có thể che toàn bộ cảnh.
- const grad=ctx.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
- ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- for(let i=0;i<6;i++){
-  const x=((i*230-tick*.22)%1250+1250)%1250-100;
-  const y=64+(i%3)*38;
-  rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
+ // Ưu tiên ảnh map gốc từ DataNRO; chỉ dùng nền dự phòng khi ảnh chưa tải hoặc nguồn thiếu.
+ const mapImageReady=drawMapBackground(m);
+ if(!mapImageReady){
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){
+   const x=((i*230-tick*.22)%1250+1250)%1250-100;
+   const y=64+(i%3)*38;
+   rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
+  }
+  drawEnvironment(m);
  }
- drawEnvironment(m);
  getCurrentMapNpcPlacements().forEach(drawNpc);
  monsters.forEach(drawMonster);
  projectiles.forEach(b=>{
