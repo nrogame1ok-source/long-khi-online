@@ -49,6 +49,13 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(DATA_CACHE);
    const saved=await cache.match(req);
+   if(url.pathname.toLowerCase().endsWith('.json')){
+    try{
+     const response=await fetch(req);
+     if(response&&response.ok){await cache.put(req,response.clone());return response;}
+    }catch(e){}
+    return saved||Response.error();
+   }
    if(saved){
     event.waitUntil(fetch(req).then(response=>{
      if(response&&(response.ok||response.type==='opaque'))return cache.put(req,response.clone());
