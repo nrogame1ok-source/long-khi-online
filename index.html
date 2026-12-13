@@ -12,6 +12,7 @@ h1{font-size:17px;margin:0;color:#ffdf8b}.muted{color:#b7c5d6;font-size:12px}
 #viewport{position:relative;flex:1;min-height:0;background:#182638;border:2px solid #74869c;border-radius:8px;overflow:hidden;display:grid;place-items:center}
 canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:pixelated}
 #notice{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#101a28dd;color:#ffe3a0}
+#coords{position:absolute;left:8px;top:8px;z-index:2;padding:7px 9px;border:1px solid #9eb3c8;border-radius:6px;background:#07111ddd;color:#d8f1ff;font:12px/1.5 monospace;white-space:pre-line;pointer-events:none}
 #panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90%);padding:14px;background:#17283df2;border:2px solid #d4b76d;border-radius:8px;display:none;z-index:4}
 button{background:#304b6a;color:#fff2cf;border:1px solid #8fa1b8;border-radius:7px;padding:10px 13px;font-weight:bold}
 #controls{display:flex;justify-content:space-between;gap:12px;align-items:center}#controls .group{display:flex;gap:6px}
@@ -21,7 +22,7 @@ button{background:#304b6a;color:#fff2cf;border:1px solid #8fa1b8;border-radius:7
 </head>
 <body><main id="app">
 <header><div><h1>LONG KHÍ ONLINE</h1><div class="muted">Bản dựng mới · Map ID 21</div></div><div id="status">Đang nạp dữ liệu Nhà Gôhan…</div></header>
-<section id="viewport"><canvas id="game" width="768" height="480"></canvas><div id="notice">Đang tải ảnh bản đồ gốc…</div><div id="panel"><button style="float:right" onclick="closeNpc()">Đóng ✕</button><h3 id="npcName">NPC</h3><div id="npcInfo"></div></div></section>
+<section id="viewport"><canvas id="game" width="768" height="480"></canvas><div id="coords">MAP 21 · Đang lấy tọa độ…</div><div id="notice">Đang tải ảnh bản đồ gốc…</div><div id="panel"><button style="float:right" onclick="closeNpc()">Đóng ✕</button><h3 id="npcName">NPC</h3><div id="npcInfo"></div></div></section>
 <footer><div class="muted">Di chuyển: A/D hoặc ◀ ▶ · Nhảy: Space / ▲ · Nhân vật tiếp đất tại mốc nền map</div></footer>
 <div id="controls"><div class="group"><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="jump">▲</button></div><div class="group"><button id="talk">NPC</button></div></div>
 </main>
@@ -33,7 +34,7 @@ const MAPS_URL='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaM
 const NPC_URL='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/Server1/NpcTemplates.json';
 const MAP_IMAGE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Maps/21.png';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const notice=document.getElementById('notice'),status=document.getElementById('status');
+const notice=document.getElementById('notice'),status=document.getElementById('status'),coords=document.getElementById('coords');
 const keys={left:false,right:false};let mapImage=new Image(),mapReady=false,npcs=[],nearest=null;
 const player={x:430,y:FLOOR_Y,vx:0,vy:0,face:1,ground:true};
 const localNpcPositions=[
@@ -73,6 +74,7 @@ function draw(){
  let best=null,dist=Infinity;
  for(const n of npcs){const d=Math.hypot(n.x-player.x,n.y-player.y);if(d<dist){dist=d;best=n}}
  nearest=dist<72?best:null;
+ coords.textContent='MAP: '+MAP_ID+' · CANVAS: '+W+'×'+H+'\nNHÂN VẬT: X '+Math.round(player.x)+' | Y '+Math.round(player.y)+' (tọa độ chân)\nTRẠNG THÁI: '+(player.ground?'đang chạm nền':'đang trên không')+'\n'+(nearest?'NPC gần nhất: '+nearest.name+' · X '+nearest.x+' Y '+nearest.y+' · cách '+Math.round(dist):'NPC gần nhất: không trong tầm');
  if(nearest){ctx.fillStyle='#fff0b8';ctx.font='12px Tahoma';ctx.textAlign='center';ctx.fillText('E / NPC',player.x,player.y-39)}
  requestAnimationFrame(draw);
 }
