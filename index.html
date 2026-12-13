@@ -65,7 +65,8 @@ const NRO_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
 const DATA_CACHE_NAME='longkhi-nro-data-v1';
 const nroData={maps:[],mobs:[],npcs:[],items:[],classes:[]},spriteCache={};
 function getSprite(path){
- const url=NRO_ASSET_BASE+String(path).replace(/^\\/+/, '');
+ const clean=String(path).split('/').filter(Boolean).join('/');
+ const url=NRO_ASSET_BASE+clean;
  if(!spriteCache[url]){const im=new Image();im.decoding='async';im.src=url;spriteCache[url]=im}
  return spriteCache[url];
 }
@@ -167,13 +168,17 @@ function drawEnvironment(m){
  // Bụi cỏ sát mặt đất.
  for(let i=0;i<35;i++){const x=((i*83-camera*.94)%W+W)%W;const y=ground-2-(i%3)*2;ctx.fillStyle=i%2?'#397b43':'#4e984b';ctx.fillRect(x,y-7,3,7);ctx.fillRect(x+3,y-4,3,4)}
 }
+function getCurrentNpcTemplate(){
+ const map=maps[mapIndex]||{};
+ const id=map.npcTemplateId??map.mapTemplate?.npcTemplateId;
+ return (id!=null?nroData.npcs.find(n=>Number(n.npcTemplateId)===Number(id)):null)||nroData.npcs[0]||null;
+}
 function drawNpc(x){
- const t=nroData.npcs.length?nroData.npcs[mapIndex%nroData.npcs.length]:null;
+ const t=getCurrentNpcTemplate();
  const im=t?getSprite('NPCs/'+t.npcTemplateId+'.png'):null;
  if(im&&im.complete&&im.naturalWidth){
   ctx.drawImage(im,x-8,342,62,82);
- }else{
-  // NPC pixel-art: tóc, mặt, áo và chân có viền tối rõ nét.
+ }else if(t){
   const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(b),w,h,c);
   p(12,371,25,48,'#302a32');p(15,373,19,43,'#416b9b');
   p(10,350,29,25,'#34272a');p(13,354,23,21,'#efc49a');
@@ -183,17 +188,25 @@ function drawNpc(x){
   p(13,414,10,9,'#493b35');p(29,414,10,9,'#493b35');
   p(6,373,7,24,'#d8b18c');p(36,373,7,24,'#d8b18c');
  }
- text(t?.name||maps[mapIndex].npc,x-25,338,12,'#fff2b6');
+ if(t)text(t.name,x-25,338,12,'#fff2b6');
+}
+function formatGameNumber(value){
+ const n=Number(value)||0;
+ if(n>=1e9)return (n/1e9).toFixed(n>=1e10?0:1)+'B';
+ if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:1)+'M';
+ if(n>=1e3)return (n/1e3).toFixed(n>=1e4?0:1)+'K';
+ return String(Math.floor(n));
 }
 function drawMonster(m){
  let x=m.x-camera,y=m.y;
- if(!m.alive||x<-80||x>W+80)return;
+ if(!m.alive||x<-100||x>W+100)return;
  const bob=Math.round(Math.sin(tick*.08+m.phase)*2);
- const im=m.template?getSprite('Monsters/'+m.template.mobTemplateId+'.png'):null;
+ const id=m.template?.mobTemplateId;
+ const im=id!=null?getSprite('Monsters/'+id+'.png'):null;
  if(im&&im.complete&&im.naturalWidth){
-  ctx.drawImage(im,x-4,Math.round(y-18+bob),62,58);
- }else{
-  // Quái pixel-art nguyên bản, có giáp, sừng, mắt và chân.
+  const scale=Math.min(1.35,Math.max(.7,58/Math.max(im.naturalHeight,1)));
+  ctx.drawImage(im,Math.round(x-4),Math.round(y-18+bob),im.naturalWidth*scale,im.naturalHeight*scale);
+ }else if(m.template){
   const p=(a,b,w,h,c)=>rect(Math.round(x+a),Math.round(y+b+bob),w,h,c);
   p(8,8,38,29,'#30253b');p(12,4,30,31,'#8957a1');
   p(13,0,8,10,'#d7c1e7');p(31,0,8,10,'#d7c1e7');
@@ -202,10 +215,14 @@ function drawMonster(m){
   p(20,25,13,4,'#56324f');p(5,17,8,12,'#68427f');p(41,17,8,12,'#68427f');
   p(12,34,11,9,'#45304e');p(32,34,11,9,'#45304e');
   p(9,41,15,5,'#30253b');p(31,41,15,5,'#30253b');
-  p(19,30,15,3,'#bd82c9');
  }
- rect(x,y-15,52,5,'#202a37');rect(x,y-15,52*Math.max(0,m.hp/m.max),5,'#ed5960');
- text(m.template?.name||maps[mapIndex].enemy,x-5,y-22,10);
+ if(m.template){
+  const barW=64;
+  rect(x-4,y-15,barW,5,'#202a37');
+  rect(x-4,y-15,barW*Math.max(0,m.hp/m.max),5,'#ed5960');
+  text(m.template.name||('Mob '+id),x-5,y-22,10);
+  text(formatGameNumber(m.hp)+' / '+formatGameNumber(m.max),x-4,y+55,9,'#fff2b6');
+ }
 }
 function drawPlayer(){
  const sx=Math.round(player.x-camera),sy=Math.round(player.y);
@@ -259,20 +276,26 @@ function drawPlayer(){
  ctx.restore();
 }function draw(){
  tick++;
- const m=maps[mapIndex];
+ const m=maps[mapIndex]||{name:'',sky:'#78cbed'};
  ctx.clearRect(0,0,W,H);
- const grad=ctx.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,m.sky);grad.addColorStop(1,'#d8e4c4');
- ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- // Mây pixel theo lớp, cuộn chậm phía sau địa hình.
- for(let i=0;i<6;i++){
-  const x=((i*230-tick*.22)%1250+1250)%1250-100;
-  const y=64+(i%3)*38;
-  rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');
-  rect(x+4,y+7,66,5,'#c8e0dc');
+ const mapImage=m.id!=null?getSprite('Maps/'+m.id+'.png'):null;
+ if(mapImage&&mapImage.complete&&mapImage.naturalWidth){
+  if(mapImage.naturalWidth>W&&m.length!==mapImage.naturalWidth)m.length=mapImage.naturalWidth;
+  ctx.fillStyle='#86c9e8';ctx.fillRect(0,0,W,H);
+  const imageHeight=Math.min(H,mapImage.naturalHeight);
+  ctx.drawImage(mapImage,Math.round(-camera),H-imageHeight);
+ }else{
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){
+   const x=((i*230-tick*.22)%1250+1250)%1250-100;
+   const y=64+(i%3)*38;
+   rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
+  }
+  drawEnvironment(m);
  }
- drawEnvironment(m);
- drawNpc(npcX-camera);
+ if(nroData.npcs.length)drawNpc(npcX-camera);
  monsters.forEach(drawMonster);
  drops.forEach(d=>{
   const x=d.x-camera;
