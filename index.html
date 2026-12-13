@@ -244,7 +244,7 @@ async function loadNroData(){
 
 async function precacheNroAssets(){
  if(!('caches' in window))return {total:0,saved:0,failed:0};
- const paths=[];maps.forEach(m=>{const id=Number(m.id);if(m.id!=null&&Number.isFinite(id))paths.push('Maps/'+id+'.png')});
+ const paths=[];
  nroData.mobs.forEach(m=>{const id=Number(m.mobTemplateId);if(Number.isInteger(id)){paths.push('Mobs/'+id+'.png');paths.push('MobHinh/'+id+'.png')}});
  nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(Number.isInteger(id))paths.push('NpcHinh/'+id+'.png')});
  const iconIds=new Set();nroData.items.forEach(item=>{const id=Number(item.iconID);if(Number.isInteger(id)&&Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id)))iconIds.add(id)});
@@ -256,50 +256,37 @@ async function precacheNroAssets(){
  async function worker(){while(cursor<unique.length){const url=unique[cursor++];try{const existing=await cache.match(url);if(existing){saved++;continue}const response=await fetch(url,{mode:'no-cors'});if(response&&(response.ok||response.type==='opaque')){await cache.put(url,response.clone());saved++;}else failed++;}catch(e){failed++;}}}
  await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));offlineAssetFailureCount=failed;console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);return {total:unique.length,saved,failed};
 }
-function getCurrentMapRenderScale(){const map=maps[mapIndex];if(!map||map.id==null)return 1;const image=getSprite('Maps/'+Number(map.id)+'.png');return image&&image.complete&&image.naturalWidth&&image.naturalHeight?H/image.naturalHeight:1;}
+function getCurrentMapRenderScale(){return 1;}
 function getCurrentMapBounds(){
- const map=maps[mapIndex];if(!map||map.id==null)return {width:Infinity,height:Infinity,scale:1,imageReady:false};
- const image=getSprite('Maps/'+Number(map.id)+'.png'),imageReady=!!(image&&image.complete&&image.naturalWidth&&image.naturalHeight),tile=mapTilesById.get(Number(map.id));
- return {width:imageReady?image.naturalWidth:(Number(tile?.w)>0?Number(tile.w)*24:Infinity),height:imageReady?image.naturalHeight:(Number(tile?.h)>0?Number(tile.h)*24:Infinity),scale:imageReady?H/image.naturalHeight:1,imageReady};
+ const map=maps[mapIndex];
+ if(!map||map.id==null)return {width:Infinity,height:Infinity,scale:1,imageReady:false};
+ const tile=mapTilesById.get(Number(map.id));
+ // MapTiles ghi w/h theo số ô; mỗi ô 24px. Tọa độ cộng đồng cũng là pixel map gốc.
+ return {
+  width:Number(tile?.w)>0?Number(tile.w)*24:Infinity,
+  height:Number(tile?.h)>0?Number(tile.h)*24:Infinity,
+  scale:1,
+  imageReady:false
+ };
 }
-function getCurrentMapMobPlacements(){
- const map=maps[mapIndex];if(!map||map.id==null||!mobPositionSourceStatus.loaded)return [];
- const records=mobPositionByMap.get(Number(map.id))||[];if(!records.length)return [];const bounds=getCurrentMapBounds();
- return records.filter(r=>Number.isInteger(r.x)&&Number.isInteger(r.y)&&r.x>=0&&r.y>=0&&r.x<bounds.width&&r.y<=bounds.height)
-  .map(r=>({template:r.template,x:r.x*bounds.scale,y:r.y*bounds.scale,level:r.level,hp:r.hp,sourceX:r.x,sourceY:r.y,key:r.key}));
-}
-
 function getCurrentMapMobPlacements(){
  const map=maps[mapIndex];
  if(!map||map.id==null||!mobPositionSourceStatus.loaded)return [];
  const records=mobPositionByMap.get(Number(map.id))||[];
  if(!records.length)return [];
- const mapImage=getSprite('Maps/'+Number(map.id)+'.png');
- const imageReady=!!(mapImage&&mapImage.complete&&mapImage.naturalWidth&&mapImage.naturalHeight);
- // Map image is a rendering aid, not a prerequisite for spawning. If it is unavailable,
- // community map coordinates are already game-world pixels and remain usable at scale 1.
- const sourceWidth=imageReady?mapImage.naturalWidth:Infinity;
- const sourceHeight=imageReady?mapImage.naturalHeight:Infinity;
- const scale=imageReady?H/sourceHeight:1;
+ const bounds=getCurrentMapBounds();
  return records.filter(record=>
   Number.isInteger(record.x)&&Number.isInteger(record.y)&&
-  record.x>=0&&record.x<sourceWidth&&record.y>=0&&record.y<=sourceHeight
+  record.x>=0&&record.x<bounds.width&&record.y>=0&&record.y<=bounds.height
  ).map(record=>({
-  template:record.template,
-  x:record.x*scale,
-  y:record.y*scale,
-  level:record.level,
-  hp:record.hp,
-  sourceX:record.x,
-  sourceY:record.y,
-  key:record.key
+  template:record.template,x:record.x,y:record.y,
+  level:record.level,hp:record.hp,sourceX:record.x,sourceY:record.y,key:record.key
  }));
 }
 function spawn(){
  monsters=[];
  const map=maps[mapIndex];
  if(!map||map.id==null||!mobPositionSourceStatus.loaded)return;
- const mapImage=getSprite('Maps/'+Number(map.id)+'.png');
  const buildSpawn=()=>{
   if(Number(maps[mapIndex]?.id)!==Number(map.id))return;
   const placements=getCurrentMapMobPlacements();
@@ -308,12 +295,8 @@ function spawn(){
    monsters.push({x:placement.x,y:placement.y-42,hp,max:hp,alive:true,phase:i%3,hit:0,template:placement.template,level:placement.level,spawnX:placement.x});
   });
  };
- // Spawn immediately with source coordinates; if the map image later loads, rescale
- // to its exact dimensions and rebuild the positions.
+ // Bố trí cộng đồng đã ở đơn vị pixel map gốc; MapTiles xác định biên map.
  buildSpawn();
- if(mapImage&&!mapImage.complete){
-  mapImage.addEventListener('load',buildSpawn,{once:true});
- }
 }
 loadGame();spawn();loadNroData();
 
@@ -410,23 +393,17 @@ function draw(){
  tick++;
  const m=maps[mapIndex]||{name:'',sky:'#78cbed'};
  ctx.clearRect(0,0,W,H);
- const mapImage=m.id!=null?getSprite('Maps/'+m.id+'.png'):null;
- if(mapImage&&mapImage.complete&&mapImage.naturalWidth){
-  const scale=H/mapImage.naturalHeight;
-  const imageWidth=Math.max(W,Math.round(mapImage.naturalWidth*scale));
-  if(m._imageWidth!==imageWidth){m._imageWidth=imageWidth;m.length=imageWidth;player.x=Math.max(20,Math.min(imageWidth-50,player.x));}
-  ctx.drawImage(mapImage,Math.round(-camera),0,imageWidth,H);
- }else{
-  const grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<6;i++){
-   const x=((i*230-tick*.22)%1250+1250)%1250-100;
-   const y=64+(i%3)*38;
-   rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
-  }
-  drawEnvironment(m);
+ // DataNro cung cấp MapTiles (lưới chỉ số), không có ảnh nền/atlas tile.
+ // Không dùng endpoint Maps cũ vì ảnh trả về không được xác thực có thể che toàn bộ cảnh.
+ const grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,m.sky||'#78cbed');grad.addColorStop(1,'#d8e4c4');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<6;i++){
+  const x=((i*230-tick*.22)%1250+1250)%1250-100;
+  const y=64+(i%3)*38;
+  rect(x+10,y,54,12,'#f5f5e9');rect(x+20,y-8,29,9,'#fffdf1');rect(x+4,y+7,66,5,'#c8e0dc');
  }
+ drawEnvironment(m);
  getCurrentMapNpcPlacements().forEach(drawNpc);
  monsters.forEach(drawMonster);
  projectiles.forEach(b=>{
@@ -663,10 +640,11 @@ function renderMapCatalog(query=''){
  const q=String(query||'').toLocaleLowerCase('vi');
  const list=maps.map((m,i)=>({m,i})).filter(x=>!q||String(x.m.name||'').toLocaleLowerCase('vi').includes(q)||String(x.m.id).includes(q));
  const cards=list.map(({m,i})=>{
-  const imageUrl=getAssetUrl('Maps/'+Number(m.id)+'.png'),tile=mapTilesById.get(Number(m.id));
-  return '<div class="slot" style="text-align:left"><img loading="lazy" alt="Ảnh map '+escapeHtml(m.name)+'" src="'+imageUrl+'" width="100%" height="92" style="object-fit:contain;vertical-align:middle" onerror="this.remove()"><b>'+escapeHtml(m.name)+'</b><small>ID '+escapeHtml(m.id)+(tile?' · tile '+tile.w+'×'+tile.h:' · chưa có MapTiles')+(i===mapIndex?' · Đang ở đây':'')+'</small><button class="uiBtn" onclick="travel('+i+')">'+(i===mapIndex?'Đang ở bản đồ này':'Di chuyển đến map')+'</button></div>';
+  const tile=mapTilesById.get(Number(m.id));
+  const tileInfo=tile?' · bố cục '+tile.w+'×'+tile.h+' ô':' · chưa có MapTiles';
+  return '<div class="slot" style="text-align:left"><b>'+escapeHtml(m.name)+'</b><small>ID '+escapeHtml(m.id)+tileInfo+(i===mapIndex?' · Đang ở đây':'')+'</small><button class="uiBtn" onclick="travel('+i+')">'+(i===mapIndex?'Đang ở bản đồ này':'Di chuyển đến map')+'</button></div>';
  }).join('');
- el.innerHTML='<p>'+list.length+'/'+maps.length+' bản đồ từ Maps.json. MapTiles cung cấp kích thước/bố cục, chưa có atlas ảnh tile.</p>'+(cards||'<p>Không tìm thấy bản đồ.</p>');
+ el.innerHTML='<p>'+list.length+'/'+maps.length+' bản đồ từ Maps.json. Nguồn hiện có dữ liệu bố cục tile nhưng chưa có ảnh nền/atlas tile; cảnh hiện dùng nền dự phòng.</p>'+(cards||'<p>Không tìm thấy bản đồ.</p>');
 }
 
 function renderMobCatalog(query=''){
