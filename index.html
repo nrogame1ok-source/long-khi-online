@@ -55,9 +55,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
+let offlineDataReady=false;
 function updateConnectionStatus(){
  const el=document.getElementById('connectionStatus');
- if(el)el.textContent=navigator.onLine?'Online · có thể lưu offline':'Offline · dùng dữ liệu đã lưu';
+ if(el)el.textContent=navigator.onLine?(offlineDataReady?'Online · đã lưu offline':'Online · đang đồng bộ'):(offlineDataReady?'Offline · data đã lưu':'Offline · chưa có cache');
 }
 window.addEventListener('online',updateConnectionStatus);
 window.addEventListener('offline',updateConnectionStatus);
@@ -113,7 +114,7 @@ async function loadNroData(){
    mapIndex=Math.max(0,Math.min(mapIndex,maps.length-1));
   }
   spawn();
-  precacheNroAssets().catch(e=>console.warn('Asset cache:',e));
+  if('caches' in window)precacheNroAssets().then(()=>{offlineDataReady=true;updateConnectionStatus()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
   toast('Đã nạp TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm');
