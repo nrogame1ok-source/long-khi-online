@@ -83,7 +83,7 @@ const NRO_FALLBACK_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/
 const NRO_ASSET_BASE='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/';
 const NRO_MAP_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
 const DATA_CACHE_NAME='longkhi-nro-data-v2';
-const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[],skillOptions:[],mobFrames:[],mapTiles:[],effectFrames:[],iconSizes:{}},spriteCache={};
+const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[],skillOptions:[],mobFrames:[],mapTiles:[],effectFrames:[],effectAnim:[],effectMissing:[],iconMissing:[],iconSizes:{}},spriteCache={};
 let mobFramesById=new Map(),mapTilesById=new Map();
 let nroDataFileStatus=[];
 
@@ -164,7 +164,7 @@ function getAssetUrl(path){
  if(clean.startsWith('Maps/'))return NRO_MAP_ASSET_BASE+clean;
  if(clean.startsWith('NPCs/'))return NRO_ASSET_BASE+'NpcHinh/'+clean.slice(5);
  if(clean.startsWith('Monsters/'))return NRO_ASSET_BASE+'Mobs/'+clean.slice(9);
- if(clean.startsWith('NpcHinh/')||clean.startsWith('MobHinh/')||clean.startsWith('Mobs/')||clean.startsWith('Effects/'))return NRO_ASSET_BASE+clean;
+ if(clean.startsWith('NpcHinh/')||clean.startsWith('MobHinh/')||clean.startsWith('Mobs/')||clean.startsWith('Effects/')||clean.startsWith('EffectHinh/'))return NRO_ASSET_BASE+clean;
  return NRO_ASSET_BASE+clean;
 }
 function getIconUrl(id){const value=Number(id);return Number.isInteger(value)&&value>=0?getAssetUrl('Icons/'+value+'.png'):''}
@@ -219,10 +219,10 @@ async function verifyOfflineDataCache(files){
 
 async function loadNroData(){
  try{
-  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json'];
+  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json','EffectHinh/Anim.json','Effects/KhongCo.json','Icons/KhongCo.json'];
   const results=await Promise.allSettled(files.map(readNroJson));
   const values=results.map(r=>r.status==='fulfilled'?r.value:null),arr=i=>Array.isArray(values[i])?values[i]:[];
-  nroData.maps=arr(0);nroData.mobs=arr(1);nroData.npcs=arr(2);nroData.items=arr(3);nroData.itemOptions=arr(4);nroData.classes=arr(5);nroData.parts=arr(6);nroData.skillOptions=arr(7);nroData.mobFrames=arr(8);nroData.mapTiles=arr(9);nroData.effectFrames=arr(10);
+  nroData.maps=arr(0);nroData.mobs=arr(1);nroData.npcs=arr(2);nroData.items=arr(3);nroData.itemOptions=arr(4);nroData.classes=arr(5);nroData.parts=arr(6);nroData.skillOptions=arr(7);nroData.mobFrames=arr(8);nroData.mapTiles=arr(9);nroData.effectFrames=arr(10);nroData.effectAnim=arr(12);nroData.effectMissing=arr(13);nroData.iconMissing=arr(14);
   nroData.iconSizes=values[11]&&typeof values[11]==='object'&&!Array.isArray(values[11])?values[11]:{};
   mobFramesById=new Map(nroData.mobFrames.map(item=>[Number(item.mobTemplateId),item]));mapTilesById=new Map(nroData.mapTiles.map(item=>[Number(item.id),item]));
   nroDataFileStatus=files.map((path,i)=>({file:path.split('/').pop(),path,loaded:results[i].status==='fulfilled',count:Array.isArray(values[i])?values[i].length:(values[i]&&typeof values[i]==='object'?Object.keys(values[i]).length:0),error:results[i].status==='rejected'?String(results[i].reason?.message||results[i].reason):''}));
@@ -238,7 +238,7 @@ async function loadNroData(){
   if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;offlineAssetFailureCount=stats.failed;updateConnectionStatus();if(document.getElementById('dataAudit'))renderDataAudit()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
   toast('Đã nạp '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm · '+nroData.classes.length+' hệ phái · '+nroData.skillOptions.length+' skill options'+(missing.length?' · thiếu '+missing.length+' tệp':''));
- }catch(e){console.warn('DataNro unavailable; giữ cache/dữ liệu dự phòng',e);offlineDataReady=await verifyOfflineDataCache(['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json']);updateConnectionStatus();spawn();toast('Chưa tải đủ dữ liệu NRO. Kiểm tra kết nối hoặc cache offline.');}
+ }catch(e){console.warn('DataNro unavailable; giữ cache/dữ liệu dự phòng',e);offlineDataReady=await verifyOfflineDataCache(['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json','SkillOptionTemplates.json','Mobs/MobFrames.json','Maps/MapTiles.json','Effects/EffectFrames.json','Icons/Sizes.json','EffectHinh/Anim.json','Effects/KhongCo.json','Icons/KhongCo.json']);updateConnectionStatus();spawn();toast('Chưa tải đủ dữ liệu NRO. Kiểm tra kết nối hoặc cache offline.');}
 }
 
 async function precacheNroAssets(){
@@ -248,7 +248,9 @@ async function precacheNroAssets(){
  nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(Number.isInteger(id))paths.push('NpcHinh/'+id+'.png')});
  const iconIds=new Set();nroData.items.forEach(item=>{const id=Number(item.iconID);if(Number.isInteger(id)&&Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id)))iconIds.add(id)});
  nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.iconId);if(Number.isInteger(id)&&Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(id)))iconIds.add(id)}));
- [...iconIds].forEach(id=>paths.push('Icons/'+id+'.png'));nroData.effectFrames.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id))paths.push('Effects/'+id+'.png')});
+ [...iconIds].forEach(id=>paths.push('Icons/'+id+'.png'));const missingEffectIds=new Set(nroData.effectMissing.map(Number));
+ nroData.effectFrames.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id)&&!missingEffectIds.has(id))paths.push('Effects/'+id+'.png')});
+ nroData.effectAnim.forEach(effect=>{const id=Number(effect.id);if(Number.isInteger(id))paths.push('EffectHinh/'+id+'.png')});
  const cache=await caches.open(DATA_CACHE_NAME),unique=[...new Set(paths.map(getAssetUrl))];let cursor=0,saved=0,failed=0;
  async function worker(){while(cursor<unique.length){const url=unique[cursor++];try{const existing=await cache.match(url);if(existing){saved++;continue}const response=await fetch(url,{mode:'no-cors'});if(response&&(response.ok||response.type==='opaque')){await cache.put(url,response.clone());saved++;}else failed++;}catch(e){failed++;}}}
  await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));offlineAssetFailureCount=failed;console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);return {total:unique.length,saved,failed};
