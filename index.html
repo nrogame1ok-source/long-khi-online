@@ -58,22 +58,70 @@ let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level
 let camera=0,keys={},tick=0,projectiles=[],drops=[],bag={beans:0,stones:0},gearLevels=[0,0,0,0],toastTimer,quest=0;
 function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,coin:player.coin,exp:player.exp},bag,gearLevels,mapIndex,quest}))}catch(e){}}
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});mapIndex=Math.max(0,Math.min(maps.length-1,s.mapIndex||0));quest=s.quest||0;bag=Object.assign(bag,s.bag||{});gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
-let maps=[{name:'LÀNG GIÓ',length:2200,sky:'#78cbed',ground:'#c49a62',enemy:'Quái tập sự',npc:'NPC'},{name:'ĐỒI SƯƠNG',length:2400,sky:'#9cb9d0',ground:'#9b876b',enemy:'Quái rừng',npc:'NPC'},{name:'RỪNG CỔ',length:2600,sky:'#80bca0',ground:'#8a7951',enemy:'Quái cổ',npc:'NPC'}];
+let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
 let mapIndex=0,monsters=[];
-const NRO_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
+const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
+const NRO_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
+const DATA_CACHE_NAME='longkhi-nro-data-v1';
 const nroData={maps:[],mobs:[],npcs:[],items:[],classes:[]},spriteCache={};
-function getSprite(path){if(!spriteCache[path]){const im=new Image();im.src=NRO_BASE+path;spriteCache[path]=im}return spriteCache[path]}
-async function loadNroData(){try{const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];const data=await Promise.all(files.map(async file=>{const r=await fetch(NRO_BASE+file);if(!r.ok)throw Error(file);return r.json()}));[nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data;
-if(nroData.maps.length){const realMaps=[...nroData.maps].sort((a,b)=>a.id-b.id).slice(0,3);if(realMaps.length)maps=realMaps.map((m,i)=>({name:m.name||('Map '+m.id),id:m.id,length:2200+i*200,sky:['#78cbed','#9cb9d0','#80bca0'][i],ground:['#c49a62','#9b876b','#8a7951'][i],enemy:nroData.mobs[i]?.name||'Quái',npc:nroData.npcs[i]?.name||'NPC'}));}
-mapIndex=Math.min(mapIndex,maps.length-1);spawn();document.getElementById('zone').textContent=maps[mapIndex].name+' · KHU '+mapIndex;toast('Đã nạp dữ liệu NRO: bản đồ, quái, NPC, vật phẩm, kỹ năng');}catch(e){console.warn('DataNRO unavailable',e);toast('Không tải được máy chủ DataNRO · đang dùng dữ liệu dự phòng')}}
+function getSprite(path){
+ const url=NRO_ASSET_BASE+String(path).replace(/^\\/+/, '');
+ if(!spriteCache[url]){const im=new Image();im.decoding='async';im.src=url;spriteCache[url]=im}
+ return spriteCache[url];
+}
+async function readNroJson(file){
+ const url=NRO_DATA_BASE+file;
+ try{
+  const response=await fetch(url);
+  if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
+  const cache=await caches.open(DATA_CACHE_NAME);
+  cache.put(url,response.clone()).catch(()=>{});
+  return await response.json();
+ }catch(error){
+  try{
+   const cache=await caches.open(DATA_CACHE_NAME);
+   const saved=await cache.match(url);
+   if(saved)return await saved.json();
+  }catch(cacheError){console.warn('Offline cache unavailable',cacheError)}
+  throw error;
+ }
+}
+async function loadNroData(){
+ try{
+  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];
+  const data=await Promise.all(files.map(readNroJson));
+  [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data.map(v=>Array.isArray(v)?v:[]);
+  const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
+  if(ordered.length){
+   maps=ordered.map(m=>({
+    ...m,
+    id:Number(m.id),
+    name:String(m.name||('Map '+m.id)),
+    length:Math.max(W,Number(m.mapTemplate?.width||m.width||0)*24||2200),
+    sky:'#78cbed',
+    ground:'#c49a62'
+   }));
+   mapIndex=Math.max(0,Math.min(mapIndex,maps.length-1));
+  }
+  spawn();
+  const current=maps[mapIndex];
+  document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
+  toast('Đã nạp data TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC');
+ }catch(e){
+  console.warn('DataNRO unavailable; giữ cache/dữ liệu dự phòng',e);
+  spawn();
+  toast('Chưa tải được data NRO. Cần mở game online một lần để lưu offline.');
+ }
+}
 function spawn(){
  monsters=[];
- const count=Math.max(1,Math.min(8,nroData.mobs.length||8));
- for(let i=0;i<count;i++){
-  const t=nroData.mobs.length?nroData.mobs[i%nroData.mobs.length]:null;
-  const hp=t?Math.max(60,Math.min(500,Number(t.hp)||90)):90;
-  monsters.push({x:560+i*205,y:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t});
- }
+ if(!nroData.mobs.length)return;
+ const pool=nroData.mobs.filter(t=>Number.isFinite(Number(t.mobTemplateId))).slice(0,8);
+ pool.forEach((t,i)=>{
+  const hp=Math.max(1,Number(t.hp)||1);
+  const flying=Number(t.type)===4;
+  monsters.push({x:560+i*205,y:flying?350:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t});
+ });
 }
 loadGame();spawn();loadNroData();
 const npcX=330;
