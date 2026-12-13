@@ -22,20 +22,20 @@ button{background:#304b6a;color:#fff2cf;border:1px solid #8fa1b8;border-radius:7
 <body><main id="app">
 <header><div><h1>LONG KHÍ ONLINE</h1><div class="muted">Bản dựng mới · Map ID 21</div></div><div id="status">Đang nạp dữ liệu Nhà Gôhan…</div></header>
 <section id="viewport"><canvas id="game" width="768" height="480"></canvas><div id="notice">Đang tải ảnh bản đồ gốc…</div><div id="panel"><button style="float:right" onclick="closeNpc()">Đóng ✕</button><h3 id="npcName">NPC</h3><div id="npcInfo"></div></div></section>
-<footer><div class="muted">Di chuyển: A/D hoặc ◀ ▶ · Nhảy: Space / ▲ · Chạm NPC để tương tác</div></footer>
+<footer><div class="muted">Di chuyển: A/D hoặc ◀ ▶ · Nhảy: Space / ▲ · Nhân vật tiếp đất tại mốc nền map</div></footer>
 <div id="controls"><div class="group"><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="jump">▲</button></div><div class="group"><button id="talk">NPC</button></div></div>
 </main>
 <script>
 (()=>{
 'use strict';
-const MAP_ID=21, W=768,H=480;
+const MAP_ID=21, W=768,H=480, FLOOR_Y=336;
 const MAPS_URL='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/Server1/Maps.json';
 const NPC_URL='https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/Server1/NpcTemplates.json';
 const MAP_IMAGE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Maps/21.png';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const notice=document.getElementById('notice'),status=document.getElementById('status');
 const keys={left:false,right:false};let mapImage=new Image(),mapReady=false,npcs=[],nearest=null;
-const player={x:430,y:360,vx:0,vy:0,face:1,ground:false};
+const player={x:430,y:FLOOR_Y,vx:0,vy:0,face:1,ground:true};
 const localNpcPositions=[
  {npcTemplateId:4,name:'Đậu thần',x:348,y:336},
  {npcTemplateId:3,name:'Rương đồ',x:84,y:336},
@@ -66,7 +66,7 @@ function draw(){
   ctx.fillStyle='#17283d';ctx.fillRect(n.x-5,n.y-24,10,13);
   ctx.fillStyle='#fff';ctx.font='11px Tahoma';ctx.textAlign='center';ctx.fillText(n.name,n.x,n.y-36);
  }
- // Temporary player marker keeps movement testable until the verified player sprite set is integrated.
+ // Temporary player marker; feet are anchored to the current map-ground coordinate.
  ctx.fillStyle='#e9f4ff';ctx.fillRect(player.x-7,player.y-27,14,27);
  ctx.fillStyle='#d85d49';ctx.fillRect(player.x-7,player.y-27,14,8);
  ctx.fillStyle='#17283d';ctx.fillRect(player.x-3,player.y-19,6,5);
@@ -80,9 +80,8 @@ function update(){
  player.vx=(keys.right?2.8:0)-(keys.left?2.8:0);
  if(player.vx)player.face=Math.sign(player.vx);
  player.x=Math.max(18,Math.min(W-18,player.x+player.vx));
- player.vy+=.45;player.y+=player.vy;
- const floor=390;
- if(player.y>=floor){player.y=floor;player.vy=0;player.ground=true}else player.ground=false;
+ player.vy=Math.min(player.vy+.5,10);player.y+=player.vy;
+ if(player.y>=FLOOR_Y){player.y=FLOOR_Y;player.vy=0;player.ground=true}else player.ground=false;
 }
 function loop(){update();requestAnimationFrame(loop)}
 function openNpc(n){
