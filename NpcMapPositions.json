@@ -7,7 +7,7 @@
     "file": "database/nro.sql",
     "revision": "0f6b34c5feff6d096f32f2c4bccf99f67feff5ae",
     "table": "map_template.npcs",
-    "note": "Community server configuration, not an official TeaMobi export. The game activates a record only if map ID and normalized map name match Maps.json, NPC template ID and normalized NPC name match NpcTemplates.json, the template has visible parts, and coordinates fall inside the loaded map image."
+    "note": "Community server configuration, not an official TeaMobi export. Original candidate records retained and completed with every map_template.npcs record from the same pinned SQL snapshot. Runtime activates only records whose map and NPC ID+normalized name match DataNRO, whose template has visible parts, and whose coordinates fit the map image."
   },
   "records": [
     {
@@ -961,6 +961,310 @@
       "npcName": "Berry",
       "x": 1239,
       "y": 432
+    },
+    {
+      "mapId": 1,
+      "mapName": "Đồi hoa cúc",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 468,
+      "y": 312
+    },
+    {
+      "mapId": 2,
+      "mapName": "Thung lũng tre",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 360
+    },
+    {
+      "mapId": 3,
+      "mapName": "Rừng nấm",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 204,
+      "y": 408
+    },
+    {
+      "mapId": 4,
+      "mapName": "Rừng xương",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 312
+    },
+    {
+      "mapId": 6,
+      "mapName": "Đông Karin",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1092,
+      "y": 336
+    },
+    {
+      "mapId": 8,
+      "mapName": "Đồi nấm tím",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1020,
+      "y": 408
+    },
+    {
+      "mapId": 9,
+      "mapName": "Thị trấn Moori",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 156,
+      "y": 216
+    },
+    {
+      "mapId": 10,
+      "mapName": "Thung lũng Namếc",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1044,
+      "y": 288
+    },
+    {
+      "mapId": 11,
+      "mapName": "Thung lũng Maima",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 384
+    },
+    {
+      "mapId": 12,
+      "mapName": "Vực maima",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 408
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 252,
+      "y": 264
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 252,
+      "y": 408
+    },
+    {
+      "mapId": 15,
+      "mapName": "Đồi hoang",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 996,
+      "y": 264
+    },
+    {
+      "mapId": 16,
+      "mapName": "Làng Plant",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 396,
+      "y": 288
+    },
+    {
+      "mapId": 17,
+      "mapName": "Rừng nguyên sinh",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 204,
+      "y": 312
+    },
+    {
+      "mapId": 18,
+      "mapName": "Rừng thông Xayda",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 408
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 288
+    },
+    {
+      "mapId": 21,
+      "mapName": "Nhà Gôhan",
+      "npcTemplateId": 50,
+      "npcName": "Quả trứng",
+      "x": 700,
+      "y": 336
+    },
+    {
+      "mapId": 22,
+      "mapName": "Nhà Moori",
+      "npcTemplateId": 50,
+      "npcName": "Quả trứng",
+      "x": 700,
+      "y": 336
+    },
+    {
+      "mapId": 23,
+      "mapName": "Nhà Broly",
+      "npcTemplateId": 50,
+      "npcName": "Quả trứng",
+      "x": 700,
+      "y": 336
+    },
+    {
+      "mapId": 24,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 60,
+      "y": 336
+    },
+    {
+      "mapId": 25,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 540,
+      "y": 336
+    },
+    {
+      "mapId": 26,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 516,
+      "y": 336
+    },
+    {
+      "mapId": 28,
+      "mapName": "Rừng dương xỉ",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1236,
+      "y": 168
+    },
+    {
+      "mapId": 29,
+      "mapName": "Nam Kamê",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 252,
+      "y": 192
+    },
+    {
+      "mapId": 30,
+      "mapName": "Đảo Bulông",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 312
+    },
+    {
+      "mapId": 31,
+      "mapName": "Núi hoa vàng",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1068,
+      "y": 384
+    },
+    {
+      "mapId": 32,
+      "mapName": "Núi hoa tím",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1140,
+      "y": 288
+    },
+    {
+      "mapId": 33,
+      "mapName": "Nam Guru",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 228,
+      "y": 240
+    },
+    {
+      "mapId": 34,
+      "mapName": "Đông Nam Guru",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 156,
+      "y": 312
+    },
+    {
+      "mapId": 35,
+      "mapName": "Rừng cọ",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 228,
+      "y": 264
+    },
+    {
+      "mapId": 36,
+      "mapName": "Rừng đá",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 1140,
+      "y": 168
+    },
+    {
+      "mapId": 37,
+      "mapName": "Thung lũng đen",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 228,
+      "y": 216
+    },
+    {
+      "mapId": 38,
+      "mapName": "Bờ vực đen",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 228,
+      "y": 360
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 492,
+      "y": 432
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 517,
+      "y": 233
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 468,
+      "y": 312
+    },
+    {
+      "mapId": 124,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 6,
+      "npcName": "Khu vực",
+      "x": 180,
+      "y": 360
     }
   ]
 }
