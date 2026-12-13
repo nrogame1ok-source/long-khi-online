@@ -54,4 +54,19 @@ README của nguồn mô tả API miễn phí và yêu cầu không dùng để 
 - Không có bảng nhiệm vụ gốc, rơi đồ, option cụ thể của từng vật phẩm, cửa hàng/giá bán trong các bảng đang nạp. Nhiệm vụ nội bộ Long Khí Online vẫn được đánh dấu riêng, không giả làm nhiệm vụ NRO.
 - MapTiles chỉ có dữ liệu số; không có atlas/tile PNG tương ứng trong nguồn này nên chưa thể dựng map đúng hình chỉ từ MapTiles.
 
+
+## Tệp phụ đã rà soát
+
+- `index.json` liệt kê 18 bộ dữ liệu máy chủ của TeaMobi; bản này cố định `Server1`, không trộn dữ liệu Server2–15/Super1–3 vì các bảng có thể khác nhau.
+- `map.json` có 187 map và đã đối chiếu ID/tên khớp toàn bộ `Server1/Maps.json`; dùng `Maps.json` làm nguồn chuẩn.
+- `server.txt` là danh sách địa chỉ máy chủ trực tuyến, không cần cho game offline nên không đưa vào runtime.
+- `LinkMapsXmap.txt`, `GroupMapsXmap.txt`, `AutoLinkMapsWaypoint.txt` là đồ thị Xmap chép tay từ mod Dragonboy theo README của nguồn, không do máy chủ gửi và không tự cập nhật. Không trộn chúng vào dữ liệu cổng/map chính thức.
+- 3 tệp `KhongCo.json` / `Sizes.json` được nạp để nhận diện ảnh thiếu và tránh yêu cầu lặp lại. `EffectHinh/Anim.json` được nạp cùng `EffectHinh/{id}.png`; chưa gán vào kỹ năng vì không có bảng skill→effect.
+
+## Đối chiếu vị trí cộng đồng
+
+- `NpcMapPositions.json`: 157 bản ghi; 9 bản ghi bị loại do map/NPC ID hoặc tên không khớp; 148 bản ghi hợp lệ, trong đó 6 vị trí thuộc NPC thiếu ảnh ghép tĩnh (vẫn giữ tương tác, chỉ không vẽ ảnh).
+- `MapMobPlacements.json`: 691/691 bản ghi khớp map/quái, tọa độ, cấp và HP. Các vị trí trên map thiếu MapTiles không bị tự ý loại chỉ vì thiếu kích thước tile.
+- Đối chiếu MapTiles: không có vị trí cộng đồng hợp lệ nào vượt biên kích thước tile của các map có dữ liệu tile.
+
 Các tệp JSON và ảnh được tải qua API và lưu trong Cache Storage của trình duyệt để dùng offline sau lần đồng bộ đầu tiên.
