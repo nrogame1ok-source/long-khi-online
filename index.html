@@ -2,72 +2,84 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Long Khí Online — Bản thử nghiệm</title>
+<title>Long Khí Online</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#101827;color:#eef4ff;font-family:system-ui,Arial;overflow:hidden}
-#wrap{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px}
-#hud{width:min(100%,960px);display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;flex-wrap:wrap}
-.panel{background:#18263a;border:1px solid #334965;border-radius:9px;padding:7px 10px;box-shadow:0 3px 0 #0a1220}
-.meter{width:125px;height:9px;background:#091321;border-radius:9px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}
-.fill{height:100%;width:100%;background:#e94d59}.ki{background:#42b9ed}
-#game{width:min(100%,960px);aspect-ratio:16/9;max-height:68dvh;background:#8bd4ef;border:3px solid #344a65;border-radius:10px;image-rendering:pixelated;touch-action:none}
-#help{font-size:12px;opacity:.8;text-align:center}
-#touch{display:flex;justify-content:space-between;width:min(100%,960px);gap:8px;user-select:none}
-.group{display:flex;gap:8px}.ctl{background:#263b56;border:1px solid #54708e;color:white;border-radius:12px;min-width:54px;height:48px;font-weight:800;font-size:16px;touch-action:none}
-.ctl:active{background:#43668e}
-#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#15243aee;padding:9px 16px;border:1px solid #6683a3;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-</style>
-</head>
-<body><div id="wrap">
-<div id="hud">
- <div class="panel"><b>LONG KHÍ ONLINE</b> <span style="opacity:.7">· Bản thử 0.1</span></div>
- <div class="panel">HP <span class="meter"><span id="hp" class="fill" style="display:block"></span></span> <span id="hpv">100</span></div>
- <div class="panel">KI <span class="meter"><span id="ki" class="fill ki" style="display:block"></span></span> <span id="kiv">60</span></div>
- <div class="panel">Cấp <b id="lv">1</b> · Sức mạnh <b id="power">120</b> · Xu <b id="coin">0</b></div>
-</div>
-<canvas id="game" width="960" height="540"></canvas>
-<div id="help">PC: A/D hoặc ←/→ di chuyển · W/Space nhảy · J đánh thường · K chưởng · E nói chuyện NPC</div>
-<div id="touch">
- <div class="group"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button><button class="ctl" data-key="jump">⬆</button></div>
- <div class="group"><button class="ctl" data-key="hit">ĐÁNH</button><button class="ctl" data-key="blast">CHƯỞNG</button><button class="ctl" data-key="talk">NPC</button></div>
-</div></div><div id="toast"></div>
+:root{--ink:#f7edcf;--gold:#f3c96b;--panel:#19263a;--line:#65758b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101723;color:var(--ink);font:14px Tahoma,Arial,sans-serif;touch-action:manipulation}
+#stage{height:100dvh;display:flex;align-items:center;justify-content:center;padding:8px;background:radial-gradient(ellipse at 50% 0,#35465c,#0d1420 70%)}
+#shell{width:min(1100px,100%);display:flex;flex-direction:column;gap:6px}
+#top{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.panel{background:linear-gradient(#283b55,#142236);border:2px solid #77859a;border-radius:7px;box-shadow:inset 0 0 0 1px #0b1523,0 2px 4px #0008;padding:6px 9px}
+.brand{font-weight:900;color:#ffe08a;letter-spacing:1px;min-width:155px;text-shadow:1px 2px #633}
+.stats{display:flex;gap:8px;align-items:center;flex:1;min-width:260px}.stat{min-width:130px;font-size:12px}.bar{height:9px;background:#090f18;border:1px solid #65758b;border-radius:8px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;width:100%}.hp{background:linear-gradient(90deg,#a92332,#ff7770)}.ki{background:linear-gradient(90deg,#0876bb,#6eeaff)}.exp{background:linear-gradient(90deg,#a16b18,#ffe17a)}
+#numbers{font-size:12px;line-height:1.7;white-space:nowrap}
+#viewport{position:relative;border:3px solid #8b9ab0;border-radius:8px;overflow:hidden;background:#80c9e8;box-shadow:0 5px 18px #0009}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}
+#zone{position:absolute;left:10px;top:8px;color:#fff5d5;text-shadow:1px 2px #26364c;font-weight:bold;font-size:13px;pointer-events:none}
+#hint{position:absolute;right:9px;top:8px;color:white;text-shadow:1px 2px #26364c;font-size:11px;pointer-events:none}
+#toast{position:absolute;top:42px;left:50%;transform:translateX(-50%);background:#17243aee;border:1px solid #e3c77c;border-radius:6px;padding:7px 12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;z-index:5}
+#bottom{display:flex;gap:6px;align-items:stretch;justify-content:space-between;flex-wrap:wrap}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.uiBtn,.ctl{border:1px solid #8b9ab0;border-radius:6px;background:linear-gradient(#405b7b,#1b2b42);color:#fff1c9;padding:8px 12px;font-weight:bold;box-shadow:inset 0 1px #ffffff22;cursor:pointer}.uiBtn:active,.ctl:active{filter:brightness(1.35);transform:translateY(1px)}.uiBtn small{display:block;color:#a9c9e5;font-size:10px;font-weight:normal}
+#combat{display:flex;gap:5px}.ctl{min-width:58px;min-height:43px}.ctl.attack{background:linear-gradient(#9c513f,#522a2b)}.ctl.skill{background:linear-gradient(#286c9a,#183b63)}
+#window{position:absolute;inset:12% 18%;z-index:4;background:#18283eee;border:2px solid #d4b76d;border-radius:8px;box-shadow:0 8px 30px #000b;padding:12px;display:none;overflow:auto}
+#window h3{margin:0 0 9px;color:#ffe08a;text-align:center}#window .close{float:right;padding:4px 9px}#window p{line-height:1.55;margin:7px 0}.slotgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.slot{border:1px solid #71839a;background:#0e1a2b;border-radius:5px;min-height:58px;padding:7px;text-align:center;font-size:11px}.slot b{display:block;color:#ffdb85;font-size:12px;margin-bottom:5px}
+#touch{display:none;justify-content:space-between;gap:8px;user-select:none}.touchgroup{display:flex;gap:5px}
+@media(max-width:650px){#stage{padding:4px}#shell{gap:4px}.brand{min-width:100%;text-align:center}.stats{min-width:100%}.stat{flex:1;min-width:0}#numbers{display:none}#viewport{border-width:2px}#bottom{gap:4px}.actions{gap:3px}.uiBtn{padding:7px 8px;font-size:11px}.uiBtn small{display:none}#touch{display:flex}.ctl{min-width:48px;min-height:42px;padding:6px;font-size:12px}#window{inset:8% 5%;}}
+</style></head>
+<body><div id="stage"><main id="shell">
+<header id="top">
+ <div class="panel brand">LONG KHÍ ONLINE <small style="display:block;font-size:10px;color:#b9c8d8">Hành trình chiến binh</small></div>
+ <div class="panel stats">
+  <div class="stat">HP <b id="hpv">180/180</b><div class="bar"><i id="hpbar" class="hp"></i></div></div>
+  <div class="stat">KI <b id="kiv">120/120</b><div class="bar"><i id="kibar" class="ki"></i></div></div>
+  <div class="stat">EXP <b id="expv">0/100</b><div class="bar"><i id="expbar" class="exp"></i></div></div>
+ </div>
+ <div class="panel" id="numbers">Cấp <b id="lv">1</b><br>Sức mạnh <b id="power">120</b><br>Xu <b id="coin">0</b></div>
+</header>
+<section id="viewport"><canvas id="game" width="960" height="540"></canvas><div id="zone">LÀNG GIÓ · KHU 0</div><div id="hint">A/D di chuyển · Space nhảy · J đánh · K chưởng · E nói chuyện</div><div id="toast"></div>
+<div id="window"><button class="uiBtn close" onclick="closePanel()">Đóng ✕</button><h3 id="panelTitle">Hành trang</h3><div id="panelBody"></div></div>
+</section>
+<footer id="bottom">
+ <nav class="actions">
+  <button class="uiBtn" onclick="openPanel('Nhân vật')">Nhân vật<small>Thông tin</small></button>
+  <button class="uiBtn" onclick="openPanel('Hành trang')">Hành trang<small>Trang bị · vật phẩm</small></button>
+  <button class="uiBtn" onclick="openPanel('Kỹ năng')">Kỹ năng<small>Chiêu thức</small></button>
+  <button class="uiBtn" onclick="openPanel('Nhiệm vụ')">Nhiệm vụ<small>Hành trình</small></button>
+  <button class="uiBtn" onclick="openPanel('Bản đồ')">Bản đồ<small>Khu vực</small></button>
+ </nav>
+ <div id="combat"><button class="ctl attack" onclick="hit()">ĐÁNH<br>J</button><button class="ctl skill" onclick="blast()">CHƯỞNG<br>K</button></div>
+</footer>
+<div id="touch"><div class="touchgroup"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button><button class="ctl" data-key="jump">▲</button></div><div class="touchgroup"><button class="ctl attack" data-key="hit">ĐÁNH</button><button class="ctl skill" data-key="blast">CHƯỞNG</button><button class="ctl" data-key="talk">NPC</button></div></div>
+</main></div>
 <script>
-(()=> {
-const c=document.getElementById('game'),x=c.getContext('2d'),W=960,H=540;
-let p={x:120,y:390,vx:0,vy:0,hp:100,ki:60,face:1,on:false,atk:0,level:1,power:120,coin:0,exp:0};
-let cam=0,keys={},mob={x:620,y:405,hp:80,max:80,alive:true,hit:0},bolts=[],time=0;
-const ground=440;
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.opacity=0,1300)}
-function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
-function draw(){
- time++;x.clearRect(0,0,W,H);
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#75c9ef');g.addColorStop(1,'#e6e6bd');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle='#80b88d';for(let i=0;i<7;i++){let xx=((i*210-cam*.22)%1500+1500)%1500-100;x.beginPath();x.arc(xx,390,115,Math.PI,0);x.fill()}
- for(let i=0;i<5;i++){let xx=((i*260-cam*.12)%1150+1150)%1150-80;rect(xx,90+i%2*35,70,15,'#f5fbf4');rect(xx+15,78+i%2*35,38,15,'#f5fbf4')}
- rect(0,ground,W,H-ground,'#bd8a4c');rect(0,ground,W,13,'#4b9c50');for(let i=0;i<42;i++){let xx=((i*28-cam)%1000+1000)%1000;rect(xx,ground+22+(i%3)*13,13,4,'#9a6c3d')}
- for(let i=0;i<8;i++){let wx=80+i*250,sx=wx-cam;if(sx>-60&&sx<W+60){rect(sx+18,350,12,90,'#80512f');rect(sx,315,50,42,'#328a4f');rect(sx+8,295,34,32,'#45a65b')}}
- let nx=340-cam;rect(nx+9,372,18,48,'#d8a36a');rect(nx+6,355,24,22,'#f0c59b');rect(nx+4,349,28,10,'#3e2930');rect(nx+5,390,12,30,'#315f9d');rect(nx+19,390,12,30,'#315f9d');x.fillStyle='#fff';x.font='13px Arial';x.fillText('Ông lão',nx-4,340);
- if(mob.alive){let mx=mob.x-cam;rect(mx+4,382,42,35,'#a94f9d');rect(mx+10,370,30,20,'#c16ab2');rect(mx+11,377,6,6,'#fff');rect(mx+29,377,6,6,'#fff');rect(mx+13,379,3,3,'#202033');rect(mx+31,379,3,3,'#202033');rect(mx+8,415,10,15,'#623e83');rect(mx+32,415,10,15,'#623e83');x.fillStyle='#222';x.fillRect(mx,357,52,5);x.fillStyle='#e64c58';x.fillRect(mx,357,52*mob.hp/mob.max,5)}
- let px=p.x-cam,py=p.y;if(p.ki>0&&p.atk>0){x.fillStyle='#69dfff55';x.beginPath();x.ellipse(px+16,py+25,27,37,0,0,Math.PI*2);x.fill()}
- rect(px+7,py+12,19,29,'#f0c18d');rect(px+4,py+2,25,16,'#242536');rect(px+8,py+4,7,6,'#f6d2a9');rect(px+5,py+40,10,18,'#254b9b');rect(px+19,py+40,10,18,'#254b9b');rect(px+(p.face>0?23:-5),py+23,12,7,'#e9b27d');
- if(p.atk>0){x.strokeStyle='#fff4a3';x.lineWidth=5;x.beginPath();x.arc(px+16,py+28,34,-.8,1.2);x.stroke()}
- for(let b of bolts){x.fillStyle='#74eaff';x.beginPath();x.arc(b.x-cam,b.y,8,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(b.x-cam,b.y,3,0,Math.PI*2);x.fill()}
- x.fillStyle='#21354b';x.font='bold 16px Arial';x.fillText('THUNG LŨNG TÂN THỦ',22,28);x.fillStyle='#24354b';x.font='12px Arial';x.fillText('Một vùng đất yên bình… cho đến khi quái xuất hiện!',22,48);
-}
-function update(){
- p.vx=(keys.right?3.3:0)-(keys.left?3.3:0);if(p.vx)p.face=Math.sign(p.vx);p.x=Math.max(20,Math.min(2300,p.x+p.vx));p.vy+=.55;p.y+=p.vy;if(p.y+58>=ground){p.y=ground-58;p.vy=0;p.on=true}else p.on=false;
- if(p.atk>0)p.atk--;
- if(mob.alive){let d=p.x-mob.x;if(Math.abs(d)<240&&Math.abs(d)>45)mob.x+=Math.sign(d)*.55;if(Math.abs(d)<45&&time%55===0){p.hp=Math.max(0,p.hp-4);toast('Quái gây sát thương!')}}
- bolts.forEach(b=>{b.x+=b.vx;if(mob.alive&&Math.abs(b.x-mob.x)<30){mob.hp-=35;b.dead=true;if(mob.hp<=0){mob.alive=false;p.coin+=5;p.exp+=25;toast('Hạ quái! +5 xu · +25 kinh nghiệm');if(p.exp>=50){p.level++;p.power+=30;p.exp-=50;toast('LÊN CẤP '+p.level+'!')}}}});bolts=bolts.filter(b=>!b.dead&&Math.abs(b.x-p.x)<700);
- cam=Math.max(0,Math.min(2300-W,p.x-350));document.getElementById('hp').style.width=p.hp+'%';document.getElementById('ki').style.width=p.ki/60*100+'%';document.getElementById('hpv').textContent=p.hp;document.getElementById('kiv').textContent=Math.round(p.ki);document.getElementById('lv').textContent=p.level;document.getElementById('power').textContent=p.power;document.getElementById('coin').textContent=p.coin;
-}
-function hit(){p.atk=10;if(mob.alive&&Math.abs(p.x-mob.x)<75){mob.hp-=20;if(mob.hp<=0){mob.alive=false;p.coin+=5;p.exp+=25;toast('Hạ quái! +5 xu')}}}
-function blast(){if(p.ki<15){toast('Không đủ KI!');return}p.ki-=15;p.atk=12;bolts.push({x:p.x+16*p.face,y:p.y+26,vx:8*p.face});}
-function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&p.on)p.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk'){if(Math.abs(p.x-340)<95)toast('Ông lão: Chào chiến binh! Hãy thử sức với quái tím phía trước.');else toast('Đến gần NPC để trò chuyện.')}}
-function release(k){keys[k]=false}
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))act('left');if(['arrowright','d'].includes(k))act('right');if(['w',' ','arrowup'].includes(k))act('jump');if(k==='j')hit();if(k==='k')blast();if(k==='e')act('talk')});
-window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))release('left');if(['arrowright','d'].includes(k))release('right')});
-document.querySelectorAll('.ctl').forEach(btn=>{let k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);act(k)});btn.addEventListener('pointerup',()=>release(k));btn.addEventListener('pointercancel',()=>release(k));btn.addEventListener('pointerleave',()=>release(k))});
-function loop(){update();draw();requestAnimationFrame(loop)}loop();
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
+let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false};
+let camera=0,keys={},tick=0,projectiles=[],toastTimer,quest=0;
+const maps=[{name:'LÀNG GIÓ',length:2200,sky:'#78cbed',ground:'#c49a62',enemy:'Slime đá',npc:'Lão Trưởng Làng'},{name:'ĐỒI SƯƠNG',length:2400,sky:'#9cb9d0',ground:'#9b876b',enemy:'Dơi sương',npc:'Người Gác Đồi'},{name:'RỪNG CỔ',length:2600,sky:'#80bca0',ground:'#8a7951',enemy:'Cây ma',npc:'Nhà Thám Hiểm'}];
+let mapIndex=0,monsters=[];
+function spawn(){monsters=[];for(let i=0;i<8;i++)monsters.push({x:560+i*205,y:402,hp:90,max:90,alive:true,phase:i%3,hit:0})}spawn();
+const npcX=330;
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function text(s,x,y,size=13,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px Tahoma';ctx.fillText(s,x,y)}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1700)}
+function drawCloud(x,y){ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.arc(x+22,y-9,24,0,Math.PI*2);ctx.arc(x+48,y,18,0,Math.PI*2);ctx.fill()}
+function drawNpc(x){rect(x+12,370,18,52,'#e6b88b');rect(x+8,352,27,25,'#eac8a0');rect(x+5,347,32,11,'#453b32');rect(x+8,394,11,30,'#365a8b');rect(x+23,394,11,30,'#365a8b');text(maps[mapIndex].npc,x-20,338,12,'#fff2b6')}
+function drawMonster(m){let x=m.x-camera,y=m.y;if(!m.alive||x<-80||x>W+80)return;let bob=Math.sin(tick*.08+m.phase)*3;ctx.save();ctx.translate(x,y+bob);if(mapIndex===1){ctx.fillStyle='#67558e';ctx.beginPath();ctx.ellipse(25,15,28,20,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#47355e';ctx.beginPath();ctx.moveTo(3,10);ctx.lineTo(-12,-8);ctx.lineTo(12,1);ctx.moveTo(46,10);ctx.lineTo(60,-8);ctx.lineTo(37,1);ctx.fill()}else if(mapIndex===2){rect(4,0,43,34,'#567b43');rect(12,-9,28,18,'#739b50');rect(12,8,6,6,'#fff');rect(33,8,6,6,'#fff')}else{ctx.fillStyle='#8d58a6';ctx.beginPath();ctx.ellipse(25,17,26,22,0,0,Math.PI*2);ctx.fill();rect(11,7,6,6,'#fff');rect(34,7,6,6,'#fff');rect(14,9,3,3,'#222');rect(37,9,3,3,'#222')}ctx.restore();rect(x, y-15,52,5,'#202a37');rect(x,y-15,52*m.hp/m.max,5,'#ed5960');text(maps[mapIndex].enemy,x-5,y-22,10)}
+function drawPlayer(){let x=player.x-camera,y=player.y;ctx.save();if(player.face<0){ctx.translate(x+34,0);ctx.scale(-1,1);x=0}else x=x;rect(x+7,y+13,22,28,'#e8bb8b');rect(x+4,y+2,28,17,'#272a39');rect(x+9,y+5,7,7,'#ffe0b3');rect(x+5,y+40,11,19,'#245a9b');rect(x+21,y+40,11,19,'#245a9b');rect(x+27,y+22,12,7,'#e8bb8b');if(player.atk>0){ctx.strokeStyle='#fff0a1';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+19,y+29,36,-.9,1.1);ctx.stroke()}ctx.restore()}
+function draw(){tick++;let m=maps[mapIndex];ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,m.sky);grad.addColorStop(1,'#e6dfbd');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let i=0;i<6;i++)drawCloud(((i*230-tick*.25)%1150+1150)%1150-80,70+(i%3)*43);for(let i=0;i<8;i++){let xx=((i*190-camera*.22)%1550+1550)%1550-100;ctx.fillStyle=mapIndex===2?'#527f67':'#7ca77d';ctx.beginPath();ctx.arc(xx,420,110,Math.PI,0);ctx.fill()}rect(0,ground,W,H-ground,m.ground);rect(0,ground,W,13,'#4b9a56');for(let i=0;i<45;i++){let xx=((i*27-camera)%1000+1000)%1000;rect(xx,ground+24+(i%3)*14,12,4,'#795b3b')}for(let i=0;i<9;i++){let xx=((i*255-camera*.92)%2450+2450)%2450-80;if(xx>-80&&xx<W+60){rect(xx+20,344,13,100,'#805638');rect(xx,307,54,47,mapIndex===2?'#397b4c':'#398d55');rect(xx+9,284,37,39,mapIndex===2?'#4c9860':'#4ba65d')}}drawNpc(npcX-camera);monsters.forEach(drawMonster);projectiles.forEach(b=>{ctx.fillStyle='#8cecff';ctx.beginPath();ctx.arc(b.x-camera,b.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-camera,b.y,3,0,Math.PI*2);ctx.fill()});drawPlayer();text('LONG KHÍ · '+m.name,18,28,15,'#20344b')}
+function gainExp(n){player.exp+=n;while(player.exp>=100){player.exp-=100;player.level++;player.power+=45;player.maxHp+=15;player.hp=player.maxHp;toast('LÊN CẤP '+player.level+' · Sức mạnh +45')}} 
+function update(){player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(20,Math.min(maps[mapIndex].length-50,player.x+player.vx));player.vy+=.55;player.y+=player.vy;if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;if(player.atk>0)player.atk--;monsters.forEach(m=>{if(!m.alive)return;let d=player.x-m.x;if(Math.abs(d)<210&&Math.abs(d)>55)m.x+=Math.sign(d)*.45;if(Math.abs(d)<52&&tick%75===0){player.hp=Math.max(0,player.hp-5);if(player.hp===0){player.hp=player.maxHp;player.x=120;toast('Bạn đã được đưa về điểm hồi sinh')}}});projectiles.forEach(b=>{b.x+=b.vx;monsters.forEach(m=>{if(m.alive&&Math.abs(b.x-m.x)<32){m.hp-=55;b.dead=true;if(m.hp<=0){m.alive=false;player.coin+=8;gainExp(30);quest++;toast('Hạ '+maps[mapIndex].enemy+' · +8 xu · +30 EXP')}}})});projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);camera=Math.max(0,Math.min(maps[mapIndex].length-W,player.x-350));document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;document.getElementById('expv').textContent=player.exp+'/100';document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';document.getElementById('expbar').style.width=player.exp+'%';document.getElementById('lv').textContent=player.level;document.getElementById('power').textContent=player.power;document.getElementById('coin').textContent=player.coin}
+function hit(){player.atk=10;let target=monsters.find(m=>m.alive&&Math.abs(m.x-player.x)<78);if(target){target.hp-=28;if(target.hp<=0){target.alive=false;player.coin+=8;gainExp(30);quest++;toast('Hạ quái · +8 xu · +30 EXP')}}}
+function blast(){if(player.ki<18){toast('Không đủ KI!');return}player.ki-=18;player.atk=9;projectiles.push({x:player.x+player.face*25,y:player.y+28,vx:9*player.face,dead:false})}
+function talk(){if(Math.abs(player.x-npcX)<105){openPanel('Đối thoại');}else toast('Hãy đến gần NPC để trò chuyện')}
+function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
+function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Chiến binh cấp <b>'+player.level+'</b></p><p>Sức mạnh: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p><p>Xu: '+player.coin+'</p>';else if(name==='Hành trang')html='<div class="slotgrid">'+['Áo vải tân thủ','Quần vải tân thủ','Găng tập sự','Giày vải','Đậu hồi phục','Đá năng lượng','Vật phẩm nhiệm vụ','Ô trống'].map((v,i)=>'<div class="slot"><b>'+(i<4?'◆ ':'')+v+'</b>'+(i===4?'Hồi 50 HP':i===5?'Dùng để nâng cấp':'')+'</div>').join('')+'</div>';else if(name==='Kỹ năng')html='<div class="slotgrid"><div class="slot"><b>Đấm</b>Đánh thường · J</div><div class="slot"><b>Chưởng khí</b>Tốn 18 KI · K</div><div class="slot"><b>Khinh công</b>Nhảy · Space</div><div class="slot"><b>Phòng thủ</b>Đang phát triển</div></div>';else if(name==='Nhiệm vụ')html='<p><b>Thử thách đầu tiên</b></p><p>Đánh bại quái trong khu vực.</p><p>Tiến độ: '+Math.min(quest,5)+'/5</p><p>Phần thưởng dự kiến: 100 EXP, 50 xu.</p>';else if(name==='Bản đồ')html=maps.map((m,i)=>'<p><button class="uiBtn" onclick="travel('+i+')" '+(i>mapIndex+1?'disabled':'')+'>'+m.name+'</button> '+(i===mapIndex?'(Đang ở đây)':i===mapIndex+1?'(Khu kế tiếp)':'(Chưa mở)')+'</p>').join('');else if(name==='Đối thoại')html='<p><b>'+maps[mapIndex].npc+':</b> Chào chiến binh! Khu vực phía trước có '+maps[mapIndex].enemy+'. Hãy luyện tập để mạnh hơn.</p><p>Nhiệm vụ: Hạ 5 quái để làm quen chiến đấu.</p><button class="uiBtn" onclick="openPanel(\'Nhiệm vụ\')">Xem nhiệm vụ</button>';document.getElementById('panelBody').innerHTML=html;document.getElementById('window').style.display='block'}
+function closePanel(){document.getElementById('window').style.display='none'}
+function travel(i){if(i>mapIndex+1)return;mapIndex=i;player.x=100;camera=0;spawn();document.getElementById('zone').textContent=maps[i].name+' · KHU '+i;closePanel();toast('Đã đến '+maps[i].name)}
+window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);act(k)});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false);b.addEventListener('lostpointercapture',()=>keys[k]=false)});
+let last=0;function loop(t){if(t-last>16){update();draw();last=t}requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script></body></html>
