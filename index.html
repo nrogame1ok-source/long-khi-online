@@ -138,7 +138,7 @@ async function precacheNroAssets(){
  maps.slice(0,3).forEach(m=>{if(m.id!=null)paths.push('Maps/'+m.id+'.png')});
  nroData.mobs.slice(0,12).forEach(m=>paths.push('Monsters/'+m.mobTemplateId+'.png'));
  nroData.npcs.slice(0,12).forEach(n=>paths.push('NPCs/'+n.npcTemplateId+'.png'));
- nroData.items.slice(0,36).forEach(item=>{const id=Number(item.icon??item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
+ nroData.items.slice(0,36).forEach(item=>{const id=Number(item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
  nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.icon??skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
  const cache=await caches.open(DATA_CACHE_NAME);
  const unique=[...new Set(paths)];
@@ -167,8 +167,7 @@ function spawn(){
  const pool=getMapMobTemplates(maps[mapIndex]);
  pool.forEach((t,i)=>{
   const hp=Math.max(1,Number(t.hp)||1);
-  const flying=Number(t.type)===4;
-  monsters.push({x:560+i*205,y:flying?350:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t});
+  monsters.push({x:560+i*205,y:402,hp,max:hp,alive:true,phase:i%3,hit:0,template:t});
  });
 }
 loadGame();spawn();loadNroData();
@@ -385,12 +384,13 @@ function update(){
  if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);
  monsters.forEach(m=>{
   if(!m.alive)return;
-  const type=Number(m.template?.type);
   const distance=player.x-m.x;
-  if(type===4)m.y=350+Math.sin(tick*.07+m.phase)*15;
-  else if(type===1&&Math.abs(distance)<(Number(m.template?.rangeMove)||210)&&Math.abs(distance)>55){
-   const speed=Number(m.template?.speed)||1;
-   m.x+=Math.sign(distance)*Math.min(2,Math.max(.1,speed*.45));
+  const rangeMove=Math.max(0,Number(m.template?.rangeMove)||0);
+  const speed=Math.max(0,Number(m.template?.speed)||0);
+  // Mô phỏng di chuyển cục bộ chỉ dùng hai trường số được DataNRO công bố.
+  // Không suy diễn enum type thành bay/đi/chủ động tấn công khi nguồn không định nghĩa enum.
+  if(rangeMove>0&&speed>0&&Math.abs(distance)<rangeMove&&Math.abs(distance)>55){
+   m.x+=Math.sign(distance)*Math.min(2,speed*.45);
   }
  });
  projectiles.forEach(b=>{
