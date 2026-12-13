@@ -67,9 +67,10 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').then(()=>console.info('Offline cache ready')).catch(e=>console.warn('Service worker:',e));
 }
 let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false};
-let camera=0,keys={},tick=0,projectiles=[],drops=[],bag={beans:0,stones:0},gearLevels=[0,0,0,0],toastTimer,quest=0;
-function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,coin:player.coin,exp:player.exp},bag,gearLevels,mapIndex,quest}))}catch(e){}}
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});mapIndex=Math.max(0,Math.min(maps.length-1,s.mapIndex||0));quest=s.quest||0;bag=Object.assign(bag,s.bag||{});gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
+let camera=0,keys={},tick=0,projectiles=[],drops=[],bag={beans:0,stones:0},gearLevels=[0,0,0,0],toastTimer;
+function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,coin:player.coin,exp:player.exp},bag,gearLevels,mapId:maps[mapIndex]?.id??null,mapIndex}))}catch(e){}}
+let savedMapId=null,savedMapIndex=0;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('longkhi-save')||'null');if(s){Object.assign(player,s.player||{});savedMapId=s.mapId??null;savedMapIndex=Math.max(0,Number(s.mapIndex)||0);bag=Object.assign(bag,s.bag||{});gearLevels=Array.isArray(s.gearLevels)?s.gearLevels:gearLevels;}}catch(e){}}
 let maps=[{id:null,name:'Đang tải dữ liệu bản đồ',length:2200,sky:'#78cbed',ground:'#c49a62'}];
 let mapIndex=0,monsters=[];
 const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
@@ -99,7 +100,8 @@ async function readNroJson(file){
 async function loadNroData(){
  try{
   const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json'];
-  const data=await Promise.all(files.map(readNroJson));
+  const results=await Promise.allSettled(files.map(readNroJson));
+  const data=results.map(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value:[]);
   [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.itemOptions,nroData.classes,nroData.parts]=data.map(v=>Array.isArray(v)?v:[]);
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
   if(ordered.length){
@@ -111,13 +113,15 @@ async function loadNroData(){
     sky:'#78cbed',
     ground:'#c49a62'
    }));
-   mapIndex=Math.max(0,Math.min(mapIndex,maps.length-1));
+   const savedIndex=savedMapId==null?-1:maps.findIndex(m=>String(m.id)===String(savedMapId));
+   mapIndex=savedIndex>=0?savedIndex:Math.max(0,Math.min(savedMapIndex,maps.length-1));
   }
   spawn();
   if('caches' in window)precacheNroAssets().then(()=>{offlineDataReady=true;updateConnectionStatus()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
-  toast('Đã nạp TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm');
+  const missing=files.filter((file,i)=>results[i].status!=='fulfilled');
+  toast('Đã nạp data: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm'+(missing.length?' · thiếu '+missing.length+' tệp':''));
  }catch(e){
   console.warn('DataNRO unavailable; giữ cache/dữ liệu dự phòng',e);
   spawn();
@@ -152,9 +156,8 @@ function getMapMobTemplates(map){
   const found=nroData.mobs.find(m=>Number(m.mobTemplateId)===Number(single));
   return found?[found]:[];
  }
- // Maps.json chỉ chứa ID và tên map; khi không có danh sách quái theo map,
- // dùng một nhóm mẫu từ MobTemplates.json để game vẫn có thể chơi thử.
- return nroData.mobs.filter(t=>Number.isFinite(Number(t.mobTemplateId))).slice(0,8);
+ // Không có liên kết quái theo map trong dữ liệu đã tải: không gán bừa quái toàn server vào mọi map.
+ return [];
 }
 function spawn(){
  monsters=[];
@@ -372,7 +375,7 @@ function drawPlayer(){
  text('LONG KHÍ · '+m.name,18,28,15,'#20344b');
 }
 function gainExp(n){player.exp+=n;while(player.exp>=100){player.exp-=100;player.level++;player.power+=45;player.maxHp+=15;player.hp=player.maxHp;player.maxKi+=10;player.ki=player.maxKi;toast('LÊN CẤP '+player.level+' · Sức mạnh +45')}saveGame()}
-function killReward(x,y){player.coin+=8;gainExp(30);if(Math.random()<.38)drops.push({x:x+18,y:y-10,type:'bean',life:900});else if(Math.random()<.18)drops.push({x:x+18,y:y-10,type:'stone',life:900});quest++;if(quest===5){player.coin+=50;gainExp(100);toast('Hoàn thành thử thách! +50 xu, +100 EXP')}saveGame()} 
+function killReward(x,y){player.coin+=8;gainExp(30);const roll=Math.random();if(roll<.38)drops.push({x:x+18,y:y-10,type:'bean',life:900});else if(roll<.56)drops.push({x:x+18,y:y-10,type:'stone',life:900});saveGame()} 
 function update(){
  const map=maps[mapIndex]||{length:2200};
  player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);
@@ -505,7 +508,7 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const image=Number.isFinite(icon)?'<img src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="28" height="28" style="object-fit:contain" onerror="this.style.display=\'none\'">':'';
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>Điểm tối đa: '+esc(sk.maxPoint)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Sát thương: '+esc(lv.damage)+' · KI: '+esc(lv.manaUse)+'<br>Yêu cầu SM: '+esc(lv.powRequire)+' · Hồi: '+esc(lv.coolDown)+' ms':'')+'</div>';
  }).join(''):'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';
-}else if(name==='Nhiệm vụ')html='<p><b>Thử thách đầu tiên</b></p><p>Đánh bại 5 quái trong khu vực để mở đường sang Đồi Sương.</p><p>Tiến độ: '+Math.min(quest,5)+'/5 '+(quest>=5?'✓ Hoàn thành':'')+'</p><p>Phần thưởng: 100 EXP, 50 xu (đã nhận khi hoàn thành).</p>';else if(name==='Cửa hàng')html='<p>Xu hiện có: <b>'+player.coin+'</b></p><div class="slotgrid"><div class="slot"><b>Đậu hồi phục</b>20 xu<br><button class="uiBtn" onclick="buyItem(\'bean\')">Mua</button></div><div class="slot"><b>Đá năng lượng</b>40 xu<br><button class="uiBtn" onclick="buyItem(\'stone\')">Mua</button></div></div><p>Vật phẩm mua sẽ được cất trong hành trang.</p>';else if(name==='Bản đồ'){
+}else if(name==='Nhiệm vụ')html='<p><b>Dữ liệu nhiệm vụ chưa có trong bộ data đã tải.</b></p><p>Game không tự tạo tên nhiệm vụ, điều kiện mở map hoặc phần thưởng giả. Khi có tệp nhiệm vụ chính thức, mục này sẽ hiển thị theo dữ liệu đó.</p>';else if(name==='Cửa hàng')html='<p>Xu hiện có: <b>'+player.coin+'</b></p><div class="slotgrid"><div class="slot"><b>Đậu hồi phục</b>20 xu<br><button class="uiBtn" onclick="buyItem(\'bean\')">Mua</button></div><div class="slot"><b>Đá năng lượng</b>40 xu<br><button class="uiBtn" onclick="buyItem(\'stone\')">Mua</button></div></div><p>Vật phẩm mua sẽ được cất trong hành trang.</p>';else if(name==='Bản đồ'){
  html=maps.map((m,i)=>{
   const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')">'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':'(Có thể đến)')+'</p>';
