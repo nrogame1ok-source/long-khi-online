@@ -358,7 +358,7 @@ function drawPlayer(){
   }
   drawEnvironment(m);
  }
- if(nroData.npcs.length)drawNpc(npcX-camera);
+ drawNpc(npcX-camera);
  monsters.forEach(drawMonster);
  projectiles.forEach(b=>{
   const x=b.x-camera;
@@ -474,8 +474,9 @@ function blast(){
  projectiles.push({x:player.x+player.face*25,y:player.y+28,vx:9*player.face,damage,dead:false});
 }
 function talk(){
- if(Math.abs(player.x-npcX)>=105){toast('Hãy đến vị trí NPC để trò chuyện');return}
- if(!getCurrentNpcTemplate()){toast('Maps.json không có ID NPC cho bản đồ này; không tự gán NPC sai dữ liệu');return}
+ const npc=getCurrentNpcTemplate();
+ if(!npc){toast('DataNRO chưa xác định NPC cho bản đồ này; không tự gán NPC sai dữ liệu');return}
+ if(Math.abs(player.x-npcX)>=105){toast('Hãy đến gần '+npc.name+' để trò chuyện');return}
  openPanel('Đối thoại');
 }
 function act(k){if(k==='left'||k==='right')keys[k]=true;if(k==='jump'&&player.onGround)player.vy=-11;if(k==='hit')hit();if(k==='blast')blast();if(k==='talk')talk()}
@@ -530,7 +531,8 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Cấp chiêu: '+esc(lv.point)+' · Sát thương: '+esc(lv.damage)+'<br>KI: '+esc(lv.manaUse)+' · Hồi: '+esc(lv.coolDown)+' ms<br>Yêu cầu SM: '+esc(lv.powRequire):'')+'<br>'+status+'<br>'+action+'</div>';
  }).join('');
  html='<p>Hệ phái theo NClasses.json:</p><select class="uiBtn" onchange="selectClass(this.value)">'+(classOptions||'<option>Chưa có dữ liệu</option>')+'</select><p><b>'+esc(cls?.name||'Chưa có dữ liệu')+'</b> · Sức mạnh hiện tại: '+player.power+'</p><div class="slotgrid">'+(skillCards||'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';}else if(name==='Nhiệm vụ')html='<p><b>Dữ liệu nhiệm vụ chưa có trong bộ data đã tải.</b></p><p>Game không tự tạo tên nhiệm vụ, điều kiện mở map hoặc phần thưởng giả. Khi có tệp nhiệm vụ chính thức, mục này sẽ hiển thị theo dữ liệu đó.</p>';else if(name==='Cửa hàng')html='<p>Chưa có dữ liệu cửa hàng và bảng giá chính thức trong bộ DataNRO hiện có. Không hiển thị món hàng hoặc giá tự đặt.</p>';else if(name==='Bản đồ'){
- html=maps.map((m,i)=>{
+ html='<p><b>Nguồn bản đồ:</b> Maps.json cung cấp ID và tên bản đồ. Tệp hiện tại không khai báo bãi quái, NPC, cổng dịch chuyển hoặc điều kiện mở khóa theo từng map. Game chỉ hiển thị những liên kết có trong dữ liệu, không tự gán thêm.</p>';
+ html+=maps.map((m,i)=>{
   const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')">'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':'(Có thể đến)')+'</p>';
  }).join('');
