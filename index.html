@@ -167,7 +167,7 @@ function getAssetUrl(path){
  if(clean.startsWith('NpcHinh/')||clean.startsWith('MobHinh/')||clean.startsWith('Mobs/')||clean.startsWith('Effects/')||clean.startsWith('EffectHinh/'))return NRO_ASSET_BASE+clean;
  return NRO_ASSET_BASE+clean;
 }
-function getIconUrl(id){const value=Number(id);return Number.isInteger(value)&&value>=0?getAssetUrl('Icons/'+value+'.png'):''}
+function getIconUrl(id){const value=Number(id);if(!Number.isInteger(value)||value<0)return '';if(Object.keys(nroData.iconSizes||{}).length&&!Object.prototype.hasOwnProperty.call(nroData.iconSizes,String(value)))return '';return getAssetUrl('Icons/'+value+'.png')}
 function getSprite(path){
  const url=getAssetUrl(path);
  if(!spriteCache[url]){
