@@ -324,7 +324,61 @@ function drawPlayer(){
 }
 function gainExp(n){player.exp+=n;while(player.exp>=100){player.exp-=100;player.level++;player.power+=45;player.maxHp+=15;player.hp=player.maxHp;player.maxKi+=10;player.ki=player.maxKi;toast('LÊN CẤP '+player.level+' · Sức mạnh +45')}saveGame()}
 function killReward(x,y){player.coin+=8;gainExp(30);if(Math.random()<.38)drops.push({x:x+18,y:y-10,type:'bean',life:900});else if(Math.random()<.18)drops.push({x:x+18,y:y-10,type:'stone',life:900});quest++;if(quest===5){player.coin+=50;gainExp(100);toast('Hoàn thành thử thách! +50 xu, +100 EXP')}saveGame()} 
-function update(){player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(20,Math.min(maps[mapIndex].length-50,player.x+player.vx));player.vy+=.55;player.y+=player.vy;if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;if(player.atk>0)player.atk--;if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);monsters.forEach(m=>{if(!m.alive)return;let d=player.x-m.x;if(Math.abs(d)<210&&Math.abs(d)>55)m.x+=Math.sign(d)*.45;if(Math.abs(d)<52&&tick%75===0){player.hp=Math.max(0,player.hp-5);if(player.hp===0){player.hp=player.maxHp;player.x=120;toast('Bạn đã được đưa về điểm hồi sinh')}}});projectiles.forEach(b=>{b.x+=b.vx;monsters.forEach(m=>{if(m.alive&&Math.abs(b.x-m.x)<32){m.hp-=Number(b.damage)||55;b.dead=true;if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Hạ '+maps[mapIndex].enemy+' · +8 xu · +30 EXP')}}})});projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);drops.forEach(d=>{d.life--;if(Math.abs(d.x-player.x)<38&&Math.abs(d.y-player.y)<90){if(d.type==='bean'){bag.beans++;toast('Nhặt được Đậu hồi phục!')}else{bag.stones++;toast('Nhặt được Đá năng lượng!')}d.life=0;saveGame()}});drops=drops.filter(d=>d.life>0);camera=Math.max(0,Math.min(maps[mapIndex].length-W,player.x-350));document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;document.getElementById('expv').textContent=player.exp+'/100';document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';document.getElementById('expbar').style.width=player.exp+'%';document.getElementById('lv').textContent=player.level;document.getElementById('power').textContent=player.power;document.getElementById('coin').textContent=player.coin}
+function update(){
+ const map=maps[mapIndex]||{length:2200};
+ player.vx=(keys.right?3.6:0)-(keys.left?3.6:0);
+ if(player.vx)player.face=Math.sign(player.vx);
+ player.x=Math.max(20,Math.min((Number(map.length)||2200)-50,player.x+player.vx));
+ player.vy+=.55;
+ player.y+=player.vy;
+ if(player.y+59>=ground){player.y=ground-59;player.vy=0;player.onGround=true}else player.onGround=false;
+ if(player.atk>0)player.atk--;
+ if(tick%12===0&&player.ki<player.maxKi)player.ki=Math.min(player.maxKi,player.ki+1);
+ monsters.forEach(m=>{
+  if(!m.alive)return;
+  const type=Number(m.template?.type);
+  const distance=player.x-m.x;
+  if(type===4)m.y=350+Math.sin(tick*.07+m.phase)*15;
+  else if(type===1&&Math.abs(distance)<(Number(m.template?.rangeMove)||210)&&Math.abs(distance)>55){
+   const speed=Number(m.template?.speed)||1;
+   m.x+=Math.sign(distance)*Math.min(2,Math.max(.1,speed*.45));
+  }
+  if(Math.abs(distance)<52&&tick%75===0){
+   player.hp=Math.max(0,player.hp-5);
+   if(player.hp===0){player.hp=player.maxHp;player.x=120;player.y=ground-59;toast('Bạn đã được đưa về điểm hồi sinh')}
+  }
+ });
+ projectiles.forEach(b=>{
+  if(b.dead)return;
+  b.x+=b.vx;
+  monsters.forEach(m=>{
+   if(!b.dead&&m.alive&&Math.abs(b.x-m.x)<32){
+    m.hp-=Number(b.damage)||55;b.dead=true;
+    if(m.hp<=0){m.alive=false;killReward(m.x,m.y);toast('Hạ '+(m.template?.name||'quái')+' · nhận thưởng')}
+   }
+  });
+ });
+ projectiles=projectiles.filter(b=>!b.dead&&Math.abs(b.x-player.x)<850);
+ drops.forEach(d=>{
+  d.life--;
+  if(Math.abs(d.x-player.x)<38&&Math.abs(d.y-player.y)<90){
+   if(d.type==='bean'){bag.beans++;toast('Nhặt được Đậu hồi phục!')}
+   else{bag.stones++;toast('Nhặt được Đá năng lượng!')}
+   d.life=0;saveGame();
+  }
+ });
+ drops=drops.filter(d=>d.life>0);
+ camera=Math.max(0,Math.min((Number(map.length)||2200)-W,player.x-350));
+ document.getElementById('hpv').textContent=Math.ceil(player.hp)+'/'+player.maxHp;
+ document.getElementById('kiv').textContent=Math.floor(player.ki)+'/'+player.maxKi;
+ document.getElementById('expv').textContent=player.exp+'/100';
+ document.getElementById('hpbar').style.width=100*player.hp/player.maxHp+'%';
+ document.getElementById('kibar').style.width=100*player.ki/player.maxKi+'%';
+ document.getElementById('expbar').style.width=player.exp+'%';
+ document.getElementById('lv').textContent=player.level;
+ document.getElementById('power').textContent=player.power;
+ document.getElementById('coin').textContent=player.coin;
+}
 function getSkillAction(wantsKi){
  const cls=nroData.classes.find(c=>Number(c.classId)===0)||nroData.classes[0];
  const templates=(cls?.skillTemplates||[]).filter(t=>Array.isArray(t.skills)&&t.skills.length);
@@ -403,7 +457,7 @@ function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(type){const price=type==='bean'?20:40;if(player.coin<price){toast('Không đủ xu!');return}player.coin-=price;if(type==='bean')bag.beans++;else bag.stones++;saveGame();openPanel('Cửa hàng');toast(type==='bean'?'Đã mua Đậu hồi phục!':'Đã mua Đá năng lượng!')}
 function upgradeGear(i){const cost=20+gearLevels.reduce((a,b)=>a+b,0)*10;if(bag.stones<1){toast('Cần 1 đá năng lượng!');return}if(player.coin<cost){toast('Cần '+cost+' xu để nâng cấp!');return}bag.stones--;player.coin-=cost;gearLevels[i]++;player.power+=i===2?12:8;if(i<2){player.maxHp+=10;player.hp+=10}saveGame();openPanel('Hành trang');toast('Nâng cấp thành công! '+['Áo','Quần','Găng','Giày'][i]+' +'+gearLevels[i])}
 function useBean(){if(bag.beans<1){toast('Không có đậu hồi phục!');return}if(player.hp>=player.maxHp){toast('HP đang đầy!');return}bag.beans--;player.hp=Math.min(player.maxHp,player.hp+50);saveGame();openPanel('Hành trang');toast('Đã dùng đậu hồi phục · +50 HP')}
-function travel(i){if(i>mapIndex+1)return;if(i>0&&quest<5){toast('Hoàn thành thử thách 5 quái để mở đường!');return}mapIndex=i;player.x=100;camera=0;spawn();document.getElementById('zone').textContent=maps[i].name+' · KHU '+i;closePanel();toast('Đã đến '+maps[i].name)}
+function travel(i){if(i>mapIndex+1)return;if(i>0&&quest<5){toast('Hoàn thành thử thách 5 quái để mở đường!');return}mapIndex=i;player.x=100;camera=0;spawn();document.getElementById('zone').textContent=maps[i].name+' · ID '+(maps[i].id??'?');closePanel();toast('Đã đến '+maps[i].name)}
 window.addEventListener('beforeunload',saveGame);setInterval(saveGame,5000);
 window.openPanel=openPanel;window.closePanel=closePanel;window.travel=travel;window.hit=hit;window.blast=blast;window.useBean=useBean;window.upgradeGear=upgradeGear;window.buyItem=buyItem;
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k)){keys.left=true;e.preventDefault()}if(['arrowright','d'].includes(k)){keys.right=true;e.preventDefault()}if([' ','w','arrowup'].includes(k)){if(!e.repeat)act('jump');e.preventDefault()}if(k==='j'&&!e.repeat)hit();if(k==='k'&&!e.repeat)blast();if(k==='e'&&!e.repeat)talk();if(k==='escape')closePanel()});window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false});
