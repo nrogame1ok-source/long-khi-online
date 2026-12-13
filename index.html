@@ -56,7 +56,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
-let offlineDataReady=false,offlineAssetStatus='';
+let offlineDataReady=false,offlineAssetStatus='',offlineAssetFailureCount=0;
 function updateConnectionStatus(){
  const el=document.getElementById('connectionStatus');
  if(el){const cacheNote=offlineAssetStatus?' · ảnh '+offlineAssetStatus:'';el.textContent=navigator.onLine?(offlineDataReady?'Online · data đã lưu'+cacheNote:'Online · đang đồng bộ'):(offlineDataReady?'Offline · data đã lưu'+cacheNote:'Offline · chưa có cache');}
@@ -125,7 +125,7 @@ async function loadNroData(){
   const missing=files.filter((file,i)=>results[i].status!=='fulfilled');
   offlineDataReady=missing.length===0;
   updateConnectionStatus();
-  if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;updateConnectionStatus()}).catch(e=>console.warn('Asset cache:',e));
+  if('caches' in window)precacheNroAssets().then(stats=>{offlineAssetStatus=stats.saved+'/'+stats.total;offlineAssetFailureCount=stats.failed;updateConnectionStatus();if(document.getElementById('dataAudit'))renderDataAudit()}).catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
   toast('Đã nạp data: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm'+(missing.length?' · thiếu '+missing.length+' tệp':''));
@@ -138,16 +138,26 @@ async function loadNroData(){
 async function precacheNroAssets(){
  if(!('caches' in window))return;
  const paths=[];
- maps.slice(0,3).forEach(m=>{if(m.id!=null)paths.push('Maps/'+m.id+'.png')});
- nroData.mobs.slice(0,12).forEach(m=>paths.push('Monsters/'+m.mobTemplateId+'.png'));
- nroData.npcs.slice(0,12).forEach(n=>paths.push('NPCs/'+n.npcTemplateId+'.png'));
- nroData.items.slice(0,36).forEach(item=>{const id=Number(item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
- nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.icon??skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
- const cache=await caches.open(DATA_CACHE_NAME);
- const unique=[...new Set(paths)];
+ maps.forEach(m=>{const id=Number(m.id);if(Number.isFinite(id))paths.push('Maps/'+id+'.png')});
+ nroData.mobs.forEach(m=>{const id=Number(m.mobTemplateId);if(Number.isFinite(id))paths.push('Monsters/'+id+'.png')});
+ nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(Number.isFinite(id))paths.push('NPCs/'+id+'.png')});
+ nroData.items.forEach(item=>{const id=Number(item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
+ nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
+ const cache=await caches.open(DATA_CACHE_NAME),unique=[...new Set(paths)];
  let cursor=0,saved=0,failed=0;
- async function worker(){while(cursor<unique.length){const index=cursor++;const url=NRO_ASSET_BASE+unique[index];try{if(await cache.match(url)){saved++;continue}const response=await fetch(url);if(response.ok){await cache.put(url,response.clone());saved++}else failed++}catch(e){failed++}}}
+ async function worker(){
+  while(cursor<unique.length){
+   const index=cursor++,url=NRO_ASSET_BASE+unique[index];
+   try{
+    if(await cache.match(url)){saved++;continue}
+    const response=await fetch(url);
+    if(response.ok||response.type==='opaque'){await cache.put(url,response.clone());saved++}
+    else failed++;
+   }catch(e){failed++}
+  }
+ }
  await Promise.all(Array.from({length:Math.min(4,unique.length)},()=>worker()));
+ offlineAssetFailureCount=failed;
  console.info('NRO assets cached:',saved+'/'+unique.length,'failed:',failed);
  return {total:unique.length,saved,failed};
 }
@@ -513,7 +523,7 @@ function renderDataAudit(){
  const defs=[['Maps.json',nroData.maps,'id'],['MobTemplates.json',nroData.mobs,'mobTemplateId'],['NpcTemplates.json',nroData.npcs,'npcTemplateId'],['ItemTemplates.json',nroData.items,'id'],['ItemOptionTemplates.json',nroData.itemOptions,'id'],['NClasses.json',nroData.classes,'classId'],['Parts.json',nroData.parts,'type']];
  const rows=defs.map(([file,items,key])=>{const status=nroDataFileStatus.find(x=>x.file===file);const ids=items.map(x=>x?.[key]).filter(v=>v!==undefined&&v!==null).map(String);const duplicate=ids.length-new Set(ids).size;const missing=items.filter(x=>x?.[key]===undefined||x?.[key]===null).length;return '<div class="slot" style="text-align:left"><b>'+escapeHtml(file)+'</b><small>'+items.length+' bản ghi · '+(status?.loaded?'Đã tải':'Chưa tải')+' · thiếu '+key+': '+missing+' · ID trùng: '+duplicate+'</small>'+(status?.error?'<small>'+escapeHtml(status.error)+'</small>':'')+'</div>'}).join('');
  const partsCount=nroData.parts.reduce((n,p)=>n+(Array.isArray(p.pi)?p.pi.length:0),0);
- target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn chỉ công bố ID và độ lệch dx/dy; chưa xác nhận file ảnh part để ghép nhân vật.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
+ target.innerHTML='<p>Kiểm tra cấu trúc dữ liệu nhận được từ 7 tệp nguồn. Bộ đếm không tự bổ sung dữ liệu bị thiếu và không suy ra liên kết map/quái/NPC.</p><div class="slotgrid">'+rows+'</div><p><b>Ảnh nguồn:</b> '+(offlineAssetStatus?'đã lưu '+escapeHtml(offlineAssetStatus)+' ảnh · lỗi/không có ảnh: '+offlineAssetFailureCount:'đang chuẩn bị bộ nhớ ảnh offline')+'. ID ảnh lấy từ các trường có trong JSON nguồn.</p><p><b>Parts.json:</b> '+nroData.parts.length+' nhóm type · '+partsCount+' dòng pi. Nguồn ghi nhận dữ liệu part cho nhân vật/NPC nhưng không công bố đường dẫn file ảnh part độc lập; không tự ghép ảnh theo ID chưa xác minh.</p><p><b>Ảnh nhân vật:</b> nhân vật hiện tại vẫn là hình minh họa cục bộ, không phải sprite NRO xác thực.</p><p><b>Giới hạn dữ liệu:</b> Maps.json không có quan hệ map–quái/NPC; ItemOptionTemplates.json không chỉ ra option của từng item; không có bảng nhiệm vụ, rơi đồ, cửa hàng hoặc giá bán trong 7 tệp đang nạp.</p>';
 }
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Thông số khởi tạo và tiến trình nhân vật hiện là dữ liệu cục bộ của bản thử nghiệm; DataNRO hiện có không xác nhận chỉ số khởi tạo, EXP hoặc xu.</p><p>Cấp cục bộ: <b>'+player.level+'</b> · Sức mạnh cục bộ: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p>';else if(name==='Hành trang'){
  html='<p><b>Chưa có dữ liệu túi đồ đang sở hữu hoặc bảng rơi vật phẩm theo quái.</b> Danh mục bên dưới chỉ là thư viện mẫu vật phẩm từ ItemTemplates.json.</p>';
