@@ -1,0 +1,53 @@
+# Long Khi Online — nguồn dữ liệu
+
+## Nguồn bảng mẫu và tài nguyên ảnh
+
+Nguồn dữ liệu chính: [duykhongphai/DataNro](https://github.com/duykhongphai/DataNro), nhánh `main`, snapshot được kiểm tra tại commit `0ff08ab34602722cae391db29fdfc5f7b581df29` (2026-12-12).
+
+Ứng dụng đọc các tệp JSON tĩnh trực tiếp từ:
+
+`https://raw.githubusercontent.com/duykhongphai/DataNro/main/TeaMobi/`
+
+Các bảng ở `Server1/`:
+- `Maps.json`
+- `MobTemplates.json`
+- `NpcTemplates.json`
+- `ItemTemplates.json`
+- `ItemOptionTemplates.json`
+- `NClasses.json`
+- `Parts.json`
+- `SkillOptionTemplates.json`
+
+Dữ liệu bổ sung:
+- `Mobs/MobFrames.json`: khung cắt và hoạt ảnh sprite quái.
+- `Maps/MapTiles.json`: kích thước và bố cục tile của map.
+- `Effects/EffectFrames.json`: khung cắt/hoạt ảnh hiệu ứng.
+- `Icons/Sizes.json`: kích thước ảnh theo ID.
+
+Đường dẫn ảnh của nguồn:
+- Icon/vật phẩm/kỹ năng/part: `Icons/{floor(id/1000)}/{id}.png`.
+- NPC ghép sẵn: `NpcHinh/{npcTemplateId}.png`.
+- Quái ghép sẵn: `MobHinh/{mobTemplateId}.png`.
+- Sprite sheet quái: `Mobs/{mobTemplateId}.png`.
+- Hiệu ứng: `Effects/{effectId}.png`.
+
+README của nguồn mô tả API miễn phí và yêu cầu không dùng để kiếm tiền; Long Khí Online chỉ dùng nguồn này cho bản thử nghiệm phi thương mại. Không sao chép mã nguồn client/server từ các kho khác.
+
+## Nguồn bố trí map cộng đồng
+
+`NpcMapPositions.json` và `MapMobPlacements.json` trong repo Long Khí Online được trích xuất từ dữ liệu cộng đồng của [ahwuoc/GameNro](https://github.com/ahwuoc/GameNro), SQL tại commit `0f6b34c5feff6d096f32f2c4bccf99f67feff5ae`.
+
+Đây không phải tọa độ xuất chính thức TeaMobi. Ứng dụng kiểm tra ID + tên map/template, tọa độ, cấp và HP trước khi sử dụng.
+
+## Giới hạn đã xác minh
+
+- Snapshot TeaMobi Server1: 187 map, 97 mẫu quái, 88 mẫu NPC, 2.130 vật phẩm, 269 loại option vật phẩm, 7 lớp nhân vật, 2.097 nhóm part, 63 option kỹ năng.
+- Có 93 bộ MobFrames và 93 sprite sheet quái; 4 mẫu quái chưa có bộ frame/sheet.
+- Có 85 ảnh NPC ghép sẵn; 3 NPC template chưa có ảnh ghép.
+- Có 186 bố cục MapTiles cho 187 map; map ID 78 thiếu bố cục tile.
+- Nguồn DataNro không có ảnh nền map hoặc bộ ảnh tile để dựng nền từ MapTiles. Ứng dụng tiếp tục thử ảnh nền từ API DataNRO cũ; nếu thiếu thì dùng nền dự phòng.
+- Parts.json có mapping ID ảnh và offset; Icons có nhiều ảnh part, nhưng dữ liệu không xác định bộ đầu/thân/chân mặc định của nhân vật người chơi theo từng hành tinh và không kèm đầy đủ bảng tư thế/hoạt ảnh người chơi. Vì vậy không tự ghép hoặc vẽ canvas thay thế nhân vật Trái đất/Namek/Xayda.
+- Không có bảng nhiệm vụ gốc, rơi đồ, option cụ thể của từng vật phẩm, cửa hàng/giá bán trong các bảng đang nạp. Nhiệm vụ nội bộ Long Khí Online vẫn được đánh dấu riêng, không giả làm nhiệm vụ NRO.
+- MapTiles chỉ có dữ liệu số; không có atlas/tile PNG tương ứng trong nguồn này nên chưa thể dựng map đúng hình chỉ từ MapTiles.
+
+Các tệp JSON và ảnh được tải qua API và lưu trong Cache Storage của trình duyệt để dùng offline sau lần đồng bộ đầu tiên.
