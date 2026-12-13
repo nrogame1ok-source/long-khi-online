@@ -1,0 +1,109 @@
+name: Temporary large source archive bridge
+on:
+  push:
+    paths:
+      - ".github/workflows/bridge-toolcaigame-large.yml"
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify original archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-delay 2 "https://github.com/nrogame1ok-source/long-khi-online/releases/download/source-inspection-2026-12-13/ToolCaiGameV3.rar" -o ToolCaiGameV3.rar
+          test "$(stat -c%s ToolCaiGameV3.rar)" = "1213100624"
+          echo "b42d68b140a8fe2672fc9ad8a9645d7ad4c4fe494dc27bffbfdea439c9b5b931  ToolCaiGameV3.rar" | sha256sum -c -
+          split -b 90m -d -a 2 ToolCaiGameV3.rar toolcai_
+      - name: Upload chunk 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-00
+          path: toolcai_00
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-01
+          path: toolcai_01
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-02
+          path: toolcai_02
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-03
+          path: toolcai_03
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 04
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-04
+          path: toolcai_04
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 05
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-05
+          path: toolcai_05
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 06
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-06
+          path: toolcai_06
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 07
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-07
+          path: toolcai_07
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 08
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-08
+          path: toolcai_08
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 09
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-09
+          path: toolcai_09
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-10
+          path: toolcai_10
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 11
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-11
+          path: toolcai_11
+          compression-level: 0
+          retention-days: 1
+      - name: Upload chunk 12
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolcai-chunk-12
+          path: toolcai_12
+          compression-level: 0
+          retention-days: 1
