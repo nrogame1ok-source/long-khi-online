@@ -1,4 +1,4 @@
-const SHELL_CACHE='longkhi-shell-v4';
+const SHELL_CACHE='longkhi-shell-v5';
 const DATA_CACHE='longkhi-nro-data-v1';
 const APP_FILES=['./','./index.html','./manifest.webmanifest','./NpcMapPositions.json','./MapMobPlacements.json'];
 self.addEventListener('install',event=>{
