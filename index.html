@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Long Khí Online</title>
+<meta name="theme-color" content="#19263a"><link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{--ink:#f7edcf;--gold:#f3c96b;--panel:#19263a;--line:#65758b}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101723;color:var(--ink);font:14px Tahoma,Arial,sans-serif;touch-action:manipulation}
@@ -28,7 +29,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 </style></head>
 <body><div id="stage"><main id="shell">
 <header id="top">
- <div class="panel brand">LONG KHÍ ONLINE <small style="display:block;font-size:10px;color:#b9c8d8">Hành trình chiến binh</small></div>
+ <div class="panel brand">LONG KHÍ ONLINE <small style="display:block;font-size:10px;color:#b9c8d8">Hành trình chiến binh · <span id="connectionStatus">Đang kết nối</span></small></div>
  <div class="panel stats">
   <div class="stat">HP <b id="hpv">180/180</b><div class="bar"><i id="hpbar" class="hp"></i></div></div>
   <div class="stat">KI <b id="kiv">120/120</b><div class="bar"><i id="kibar" class="ki"></i></div></div>
@@ -54,6 +55,16 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540,ground=444;
+function updateConnectionStatus(){
+ const el=document.getElementById('connectionStatus');
+ if(el)el.textContent=navigator.onLine?'Online · có thể lưu offline':'Offline · dùng dữ liệu đã lưu';
+}
+window.addEventListener('online',updateConnectionStatus);
+window.addEventListener('offline',updateConnectionStatus);
+updateConnectionStatus();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.register('./sw.js').then(()=>console.info('Offline cache ready')).catch(e=>console.warn('Service worker:',e));
+}
 let player={x:120,y:386,vx:0,vy:0,face:1,hp:180,maxHp:180,ki:120,maxKi:120,level:1,power:120,coin:0,exp:0,atk:0,onGround:false};
 let camera=0,keys={},tick=0,projectiles=[],drops=[],bag={beans:0,stones:0},gearLevels=[0,0,0,0],toastTimer,quest=0;
 function saveGame(){try{localStorage.setItem('longkhi-save',JSON.stringify({player:{x:player.x,hp:player.hp,ki:player.ki,level:player.level,power:player.power,coin:player.coin,exp:player.exp},bag,gearLevels,mapIndex,quest}))}catch(e){}}
@@ -75,14 +86,11 @@ async function readNroJson(file){
  try{
   const response=await fetch(url);
   if(!response.ok)throw Error('HTTP '+response.status+' · '+file);
-  const cache=await caches.open(DATA_CACHE_NAME);
-  cache.put(url,response.clone()).catch(()=>{});
+  if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);cache.put(url,response.clone()).catch(()=>{});}
   return await response.json();
  }catch(error){
   try{
-   const cache=await caches.open(DATA_CACHE_NAME);
-   const saved=await cache.match(url);
-   if(saved)return await saved.json();
+   if('caches' in window){const cache=await caches.open(DATA_CACHE_NAME);const saved=await cache.match(url);if(saved)return await saved.json();}
   }catch(cacheError){console.warn('Offline cache unavailable',cacheError)}
   throw error;
  }
