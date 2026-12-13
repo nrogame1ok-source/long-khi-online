@@ -1,0 +1,11 @@
+{
+ "name":"Long Khí Online",
+ "short_name":"Long Khí",
+ "lang":"vi",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#101723",
+ "theme_color":"#19263a",
+ "orientation":"landscape"
+}
