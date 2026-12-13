@@ -1,0 +1,966 @@
+{
+  "schemaVersion": 1,
+  "coordinateUnit": "source-map-pixels; scaled to rendered map image dimensions at runtime",
+  "source": {
+    "name": "GameNro community server map-template snapshot",
+    "repository": "https://github.com/ahwuoc/GameNro",
+    "file": "database/nro.sql",
+    "revision": "0f6b34c5feff6d096f32f2c4bccf99f67feff5ae",
+    "table": "map_template.npcs",
+    "note": "Community server configuration, not an official TeaMobi export. The game activates a record only if map ID and normalized map name match Maps.json, NPC template ID and normalized NPC name match NpcTemplates.json, the template has visible parts, and coordinates fall inside the loaded map image."
+  },
+  "records": [
+    {
+      "mapId": 0,
+      "mapName": "Làng Aru",
+      "npcTemplateId": 60,
+      "npcName": "Bunma",
+      "x": 228,
+      "y": 432
+    },
+    {
+      "mapId": 5,
+      "mapName": "Đảo Kamê",
+      "npcTemplateId": 39,
+      "npcName": "Santa",
+      "x": 984,
+      "y": 408
+    },
+    {
+      "mapId": 5,
+      "mapName": "Đảo Kamê",
+      "npcTemplateId": 13,
+      "npcName": "Quy Lão Kame",
+      "x": 1068,
+      "y": 408
+    },
+    {
+      "mapId": 5,
+      "mapName": "Đảo Kamê",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 1205,
+      "y": 408
+    },
+    {
+      "mapId": 5,
+      "mapName": "Đảo Kamê",
+      "npcTemplateId": 54,
+      "npcName": "Lý Tiểu Nương",
+      "x": 1492,
+      "y": 456
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "npcTemplateId": 61,
+      "npcName": "Dende",
+      "x": 564,
+      "y": 432
+    },
+    {
+      "mapId": 7,
+      "mapName": "Làng Mori",
+      "npcTemplateId": 8,
+      "npcName": "Dende",
+      "x": 300,
+      "y": 432
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "npcTemplateId": 22,
+      "npcName": "Trọng tài",
+      "x": 1384,
+      "y": 312
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "npcTemplateId": 39,
+      "npcName": "Santa",
+      "x": 846,
+      "y": 384
+    },
+    {
+      "mapId": 13,
+      "mapName": "Đảo Guru",
+      "npcTemplateId": 14,
+      "npcName": "Trưởng lão Guru",
+      "x": 732,
+      "y": 384
+    },
+    {
+      "mapId": 14,
+      "mapName": "Làng Kakarot",
+      "npcTemplateId": 62,
+      "npcName": "Appule",
+      "x": 396,
+      "y": 408
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "npcTemplateId": 12,
+      "npcName": "Cui",
+      "x": 1140,
+      "y": 360
+    },
+    {
+      "mapId": 19,
+      "mapName": "Thành phố Vegeta",
+      "npcTemplateId": 53,
+      "npcName": "Tapion",
+      "x": 1064,
+      "y": 360
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "npcTemplateId": 39,
+      "npcName": "Santa",
+      "x": 916,
+      "y": 360
+    },
+    {
+      "mapId": 20,
+      "mapName": "Vách núi đen",
+      "npcTemplateId": 15,
+      "npcName": "Vua Vegeta",
+      "x": 996,
+      "y": 360
+    },
+    {
+      "mapId": 21,
+      "mapName": "Nhà Gôhan",
+      "npcTemplateId": 4,
+      "npcName": "Đậu thần",
+      "x": 348,
+      "y": 336
+    },
+    {
+      "mapId": 21,
+      "mapName": "Nhà Gôhan",
+      "npcTemplateId": 3,
+      "npcName": "Rương đồ",
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 21,
+      "mapName": "Nhà Gôhan",
+      "npcTemplateId": 0,
+      "npcName": "Ông Gôhan",
+      "x": 228,
+      "y": 336
+    },
+    {
+      "mapId": 22,
+      "mapName": "Nhà Moori",
+      "npcTemplateId": 4,
+      "npcName": "Đậu thần",
+      "x": 372,
+      "y": 336
+    },
+    {
+      "mapId": 22,
+      "mapName": "Nhà Moori",
+      "npcTemplateId": 2,
+      "npcName": "Ông Moori",
+      "x": 516,
+      "y": 336
+    },
+    {
+      "mapId": 22,
+      "mapName": "Nhà Moori",
+      "npcTemplateId": 3,
+      "npcName": "Rương đồ",
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 23,
+      "mapName": "Nhà Broly",
+      "npcTemplateId": 3,
+      "npcName": "Rương đồ",
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 23,
+      "mapName": "Nhà Broly",
+      "npcTemplateId": 1,
+      "npcName": "Ông Paragus",
+      "x": 228,
+      "y": 336
+    },
+    {
+      "mapId": 23,
+      "mapName": "Nhà Broly",
+      "npcTemplateId": 4,
+      "npcName": "Đậu thần",
+      "x": 348,
+      "y": 336
+    },
+    {
+      "mapId": 24,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 10,
+      "npcName": "Dr. Brief",
+      "x": 516,
+      "y": 336
+    },
+    {
+      "mapId": 24,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 16,
+      "npcName": "Uron",
+      "x": 390,
+      "y": 336
+    },
+    {
+      "mapId": 24,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 29,
+      "npcName": "Rồng Omega",
+      "x": 651,
+      "y": 264
+    },
+    {
+      "mapId": 24,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 63,
+      "npcName": "Jaco",
+      "x": 99,
+      "y": 336
+    },
+    {
+      "mapId": 25,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 16,
+      "npcName": "Uron",
+      "x": 510,
+      "y": 336
+    },
+    {
+      "mapId": 25,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 11,
+      "npcName": "Cargo",
+      "x": 348,
+      "y": 336
+    },
+    {
+      "mapId": 25,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 29,
+      "npcName": "Rồng Omega",
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 26,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 12,
+      "npcName": "Cui",
+      "x": 228,
+      "y": 336
+    },
+    {
+      "mapId": 26,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 16,
+      "npcName": "Uron",
+      "x": 510,
+      "y": 336
+    },
+    {
+      "mapId": 26,
+      "mapName": "Trạm tàu vũ trụ",
+      "npcTemplateId": 29,
+      "npcName": "Rồng Omega",
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "npcTemplateId": 25,
+      "npcName": "Lính canh",
+      "x": 1452,
+      "y": 336
+    },
+    {
+      "mapId": 27,
+      "mapName": "Rừng Bamboo",
+      "npcTemplateId": 38,
+      "npcName": "Ca Lích",
+      "x": 156,
+      "y": 192
+    },
+    {
+      "mapId": 42,
+      "mapName": "Vách núi Aru",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 588,
+      "y": 408
+    },
+    {
+      "mapId": 43,
+      "mapName": "Vách núi Moori",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 780,
+      "y": 384
+    },
+    {
+      "mapId": 43,
+      "mapName": "Vách núi Moori",
+      "npcTemplateId": 42,
+      "npcName": "Quốc Vương",
+      "x": 247,
+      "y": 432
+    },
+    {
+      "mapId": 44,
+      "mapName": "Vách núi Kakarot",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 732,
+      "y": 288
+    },
+    {
+      "mapId": 45,
+      "mapName": "Thần điện",
+      "npcTemplateId": 19,
+      "npcName": "Thượng Đế",
+      "x": 396,
+      "y": 408
+    },
+    {
+      "mapId": 46,
+      "mapName": "Tháp Karin",
+      "npcTemplateId": 18,
+      "npcName": "Thần mèo Karin",
+      "x": 420,
+      "y": 408
+    },
+    {
+      "mapId": 47,
+      "mapName": "Rừng Karin",
+      "npcTemplateId": 17,
+      "npcName": "Bò Mộng",
+      "x": 636,
+      "y": 336
+    },
+    {
+      "mapId": 48,
+      "mapName": "Hành tinh Kaio",
+      "npcTemplateId": 55,
+      "npcName": "Bill",
+      "x": 330,
+      "y": 230
+    },
+    {
+      "mapId": 48,
+      "mapName": "Hành tinh Kaio",
+      "npcTemplateId": 56,
+      "npcName": "Whis",
+      "x": 285,
+      "y": 230
+    },
+    {
+      "mapId": 48,
+      "mapName": "Hành tinh Kaio",
+      "npcTemplateId": 20,
+      "npcName": "Thần Vũ Trụ",
+      "x": 420,
+      "y": 240
+    },
+    {
+      "mapId": 50,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 268,
+      "y": 330
+    },
+    {
+      "mapId": 50,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 45,
+      "npcName": "Kibit",
+      "x": 238,
+      "y": 336
+    },
+    {
+      "mapId": 50,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 43,
+      "npcName": "Tổ Sư Kaio",
+      "x": 400,
+      "y": 336
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 184,
+      "y": 330
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 45,
+      "npcName": "Kibit",
+      "x": 215,
+      "y": 330
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 23,
+      "npcName": "Ghi danh",
+      "x": 252,
+      "y": 336
+    },
+    {
+      "mapId": 52,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 23,
+      "npcName": "Ghi danh",
+      "x": 492,
+      "y": 336
+    },
+    {
+      "mapId": 57,
+      "mapName": "Tầng 4",
+      "npcTemplateId": 26,
+      "npcName": "Độc Nhãn",
+      "x": 132,
+      "y": 312
+    },
+    {
+      "mapId": 68,
+      "mapName": "Thung lũng Nappa",
+      "npcTemplateId": 12,
+      "npcName": "Cui",
+      "x": 84,
+      "y": 408
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 7,
+      "npcName": "Bunma",
+      "x": 228,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 64,
+      "npcName": "Thiên Sứ Whis",
+      "x": 542,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 49,
+      "npcName": "Đường Tăng",
+      "x": 605,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 19,
+      "npcName": "Thượng Đế",
+      "x": 439,
+      "y": 432
+    },
+    {
+      "mapId": 78,
+      "mapName": "Lãnh địa Fize",
+      "npcTemplateId": 20,
+      "npcName": "Thần Vũ Trụ",
+      "x": 495,
+      "y": 432
+    },
+    {
+      "mapId": 80,
+      "mapName": "Núi khỉ vàng",
+      "npcTemplateId": 60,
+      "npcName": "Bunma",
+      "x": 800,
+      "y": 408
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 17,
+      "npcName": "Bò Mộng",
+      "x": 84,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 7,
+      "npcName": "Bunma",
+      "x": 180,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 276,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 16,
+      "npcName": "Uron",
+      "x": 372,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 9,
+      "npcName": "Appule",
+      "x": 468,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 8,
+      "npcName": "Dende",
+      "x": 564,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 10,
+      "npcName": "Dr. Brief",
+      "x": 760,
+      "y": 336
+    },
+    {
+      "mapId": 84,
+      "mapName": "Siêu Thị",
+      "npcTemplateId": 28,
+      "npcName": "Cửa hàng ký gửi",
+      "x": 660,
+      "y": 336
+    },
+    {
+      "mapId": 85,
+      "mapName": "Hành tinh M-2",
+      "npcTemplateId": 36,
+      "npcName": "Rồng 1 sao",
+      "x": 1044,
+      "y": 360
+    },
+    {
+      "mapId": 86,
+      "mapName": "Hành tinh Polaris",
+      "npcTemplateId": 30,
+      "npcName": "Rồng 2 sao",
+      "x": 765,
+      "y": 336
+    },
+    {
+      "mapId": 87,
+      "mapName": "Hành tinh Cretaceous",
+      "npcTemplateId": 31,
+      "npcName": "Rồng 3 sao",
+      "x": 780,
+      "y": 384
+    },
+    {
+      "mapId": 88,
+      "mapName": "Hành tinh Monmaasu",
+      "npcTemplateId": 32,
+      "npcName": "Rồng 4 sao",
+      "x": 780,
+      "y": 336
+    },
+    {
+      "mapId": 89,
+      "mapName": "Hành tinh Rudeeze",
+      "npcTemplateId": 33,
+      "npcName": "Rồng 5 sao",
+      "x": 924,
+      "y": 192
+    },
+    {
+      "mapId": 90,
+      "mapName": "Hành tinh Gelbo",
+      "npcTemplateId": 34,
+      "npcName": "Rồng 6 sao",
+      "x": 804,
+      "y": 240
+    },
+    {
+      "mapId": 91,
+      "mapName": "Hành tinh Tigere",
+      "npcTemplateId": 35,
+      "npcName": "Rồng 7 sao",
+      "x": 804,
+      "y": 120
+    },
+    {
+      "mapId": 102,
+      "mapName": "Nhà Bunma",
+      "npcTemplateId": 37,
+      "npcName": "Bunma",
+      "x": 276,
+      "y": 360
+    },
+    {
+      "mapId": 102,
+      "mapName": "Nhà Bunma",
+      "npcTemplateId": 38,
+      "npcName": "Ca Lích",
+      "x": 143,
+      "y": 360
+    },
+    {
+      "mapId": 112,
+      "mapName": "Võ đài Hạt Mít",
+      "npcTemplateId": 21,
+      "npcName": "Bà Hạt Mít",
+      "x": 217,
+      "y": 408
+    },
+    {
+      "mapId": 113,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 22,
+      "npcName": "Trọng tài",
+      "x": 295,
+      "y": 360
+    },
+    {
+      "mapId": 113,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 22,
+      "npcName": "Trọng tài",
+      "x": 474,
+      "y": 360
+    },
+    {
+      "mapId": 114,
+      "mapName": "Cổng phi thuyền",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 128,
+      "y": 330
+    },
+    {
+      "mapId": 114,
+      "mapName": "Cổng phi thuyền",
+      "npcTemplateId": 45,
+      "npcName": "Kibit",
+      "x": 160,
+      "y": 336
+    },
+    {
+      "mapId": 114,
+      "mapName": "Cổng phi thuyền",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 336
+    },
+    {
+      "mapId": 115,
+      "mapName": "Phòng chờ",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 231,
+      "y": 330
+    },
+    {
+      "mapId": 115,
+      "mapName": "Phòng chờ",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 330
+    },
+    {
+      "mapId": 116,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 268,
+      "y": 330
+    },
+    {
+      "mapId": 116,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 45,
+      "npcName": "Kibit",
+      "x": 238,
+      "y": 336
+    },
+    {
+      "mapId": 116,
+      "mapName": "Thánh địa Kaio",
+      "npcTemplateId": 43,
+      "npcName": "Tổ Sư Kaio",
+      "x": 400,
+      "y": 336
+    },
+    {
+      "mapId": 117,
+      "mapName": "Cửa Ải 1",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 231,
+      "y": 330
+    },
+    {
+      "mapId": 117,
+      "mapName": "Cửa Ải 1",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 330
+    },
+    {
+      "mapId": 118,
+      "mapName": "Cửa Ải 2",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 231,
+      "y": 330
+    },
+    {
+      "mapId": 118,
+      "mapName": "Cửa Ải 2",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 330
+    },
+    {
+      "mapId": 119,
+      "mapName": "Cửa Ải 3",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 231,
+      "y": 330
+    },
+    {
+      "mapId": 119,
+      "mapName": "Cửa Ải 3",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 330
+    },
+    {
+      "mapId": 120,
+      "mapName": "Phòng chỉ huy",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 231,
+      "y": 330
+    },
+    {
+      "mapId": 120,
+      "mapName": "Phòng chỉ huy",
+      "npcTemplateId": 46,
+      "npcName": "Babiđây",
+      "x": 480,
+      "y": 330
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 49,
+      "npcName": "Đường Tăng",
+      "x": 1060,
+      "y": 408
+    },
+    {
+      "mapId": 122,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 48,
+      "npcName": "Ngộ Không",
+      "x": 979,
+      "y": 418
+    },
+    {
+      "mapId": 123,
+      "mapName": "Ngũ Hành Sơn",
+      "npcTemplateId": 49,
+      "npcName": "Đường Tăng",
+      "x": 140,
+      "y": 384
+    },
+    {
+      "mapId": 126,
+      "mapName": "Thành phố Santa",
+      "npcTemplateId": 53,
+      "npcName": "Tapion",
+      "x": 137,
+      "y": 360
+    },
+    {
+      "mapId": 127,
+      "mapName": "Cổng phi thuyền",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 108,
+      "y": 312
+    },
+    {
+      "mapId": 129,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 23,
+      "npcName": "Ghi danh",
+      "x": 295,
+      "y": 360
+    },
+    {
+      "mapId": 129,
+      "mapName": "Đại hội võ thuật",
+      "npcTemplateId": 23,
+      "npcName": "Ghi danh",
+      "x": 474,
+      "y": 360
+    },
+    {
+      "mapId": 131,
+      "mapName": "Hành Tinh Yardart",
+      "npcTemplateId": 60,
+      "npcName": "Bunma",
+      "x": 941,
+      "y": 144
+    },
+    {
+      "mapId": 133,
+      "mapName": "Hành Tinh Yardart 3",
+      "npcTemplateId": 61,
+      "npcName": "Dende",
+      "x": 1359,
+      "y": 288
+    },
+    {
+      "mapId": 139,
+      "mapName": "Hành tinh Potaufeu",
+      "npcTemplateId": 63,
+      "npcName": "Jaco",
+      "x": 134,
+      "y": 408
+    },
+    {
+      "mapId": 140,
+      "mapName": "Hang động Potaufeu",
+      "npcTemplateId": 62,
+      "npcName": "Appule",
+      "x": 434,
+      "y": 336
+    },
+    {
+      "mapId": 141,
+      "mapName": "Con đường rắn độc",
+      "npcTemplateId": 19,
+      "npcName": "Thượng Đế",
+      "x": 250,
+      "y": 336
+    },
+    {
+      "mapId": 145,
+      "mapName": "Võ Đài Siêu Cấp",
+      "npcTemplateId": 64,
+      "npcName": "Thiên Sứ Whis",
+      "x": 754,
+      "y": 160
+    },
+    {
+      "mapId": 153,
+      "mapName": "Lãnh địa Bang Hội",
+      "npcTemplateId": 47,
+      "npcName": "Giu-ma Đầu Bò",
+      "x": 369,
+      "y": 432
+    },
+    {
+      "mapId": 153,
+      "mapName": "Lãnh địa Bang Hội",
+      "npcTemplateId": 10,
+      "npcName": "Dr. Brief",
+      "x": 915,
+      "y": 192
+    },
+    {
+      "mapId": 153,
+      "mapName": "Lãnh địa Bang Hội",
+      "npcTemplateId": 68,
+      "npcName": "Panchy",
+      "x": 667,
+      "y": 744
+    },
+    {
+      "mapId": 154,
+      "mapName": "Hành tinh Bill",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 810,
+      "y": 312
+    },
+    {
+      "mapId": 154,
+      "mapName": "Hành tinh Bill",
+      "npcTemplateId": 55,
+      "npcName": "Bill",
+      "x": 645,
+      "y": 312
+    },
+    {
+      "mapId": 154,
+      "mapName": "Hành tinh Bill",
+      "npcTemplateId": 56,
+      "npcName": "Whis",
+      "x": 725,
+      "y": 312
+    },
+    {
+      "mapId": 155,
+      "mapName": "Hành tinh ngục tù",
+      "npcTemplateId": 44,
+      "npcName": "Ôsin",
+      "x": 127,
+      "y": 792
+    },
+    {
+      "mapId": 160,
+      "mapName": "Khu hang động",
+      "npcTemplateId": 70,
+      "npcName": "Bardock",
+      "x": 1189,
+      "y": 432
+    },
+    {
+      "mapId": 160,
+      "mapName": "Khu hang động",
+      "npcTemplateId": 71,
+      "npcName": "Berry",
+      "x": 1239,
+      "y": 432
+    }
+  ]
+}
