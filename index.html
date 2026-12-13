@@ -446,7 +446,7 @@ function getSkillAction(wantsKi){
   return {template,entry,cost:getSkillManaCost(template,entry)};
  }).filter(x=>wantsKi?x.cost>0:x.cost===0);
  const selectedId=wantsKi?player.kiSkillId:player.meleeSkillId;
- return candidates.find(x=>Number(x.template.id)===Number(selectedId))||candidates[0]||null;
+ return candidates.find(x=>selectedId!=null&&Number(x.template.id)===Number(selectedId))||candidates[0]||null;
 }
 function selectClass(id){
  const cls=nroData.classes.find(c=>Number(c.classId)===Number(id));if(!cls)return;
@@ -525,7 +525,7 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const unlocked=levels.filter(level=>Number(level.powRequire||0)<=player.power);
   const lv=unlocked.length?unlocked[unlocked.length-1]:levels[0];
   const icon=Number(sk.icon??sk.iconId),cost=lv?getSkillManaCost(sk,lv):0,kind=cost>0?'ki':'melee';
-  const chosen=kind==='ki'?Number(player.kiSkillId)===Number(sk.id):Number(player.meleeSkillId)===Number(sk.id);
+  const chosen=kind==='ki'?(player.kiSkillId!=null&&Number(player.kiSkillId)===Number(sk.id)):(player.meleeSkillId!=null&&Number(player.meleeSkillId)===Number(sk.id));
   const image=Number.isFinite(icon)?'<img src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="28" height="28" style="object-fit:contain" onerror="this.style.display=\'none\'">':'';
   const usable=Number(sk.type)===1&&!!lv;
   const status=usable?(Number(lv.powRequire||0)>player.power?'Chưa đủ sức mạnh':(chosen?'Đang chọn':(kind==='ki'?'Chọn chưởng':'Chọn đánh thường'))):'Không phải chiêu tấn công';
