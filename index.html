@@ -138,11 +138,11 @@ async function loadNroData(){
 async function precacheNroAssets(){
  if(!('caches' in window))return;
  const paths=[];
- maps.forEach(m=>{const id=Number(m.id);if(Number.isFinite(id))paths.push('Maps/'+id+'.png')});
- nroData.mobs.forEach(m=>{const id=Number(m.mobTemplateId);if(Number.isFinite(id))paths.push('Monsters/'+id+'.png')});
- nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(Number.isFinite(id))paths.push('NPCs/'+id+'.png')});
- nroData.items.forEach(item=>{const id=Number(item.iconID);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')});
- nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.iconId);if(Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
+ maps.forEach(m=>{const id=Number(m.id);if(m.id!=null&&Number.isFinite(id))paths.push('Maps/'+id+'.png')});
+ nroData.mobs.forEach(m=>{const id=Number(m.mobTemplateId);if(m.mobTemplateId!=null&&Number.isFinite(id))paths.push('Monsters/'+id+'.png')});
+ nroData.npcs.forEach(n=>{const id=Number(n.npcTemplateId);if(n.npcTemplateId!=null&&Number.isFinite(id))paths.push('NPCs/'+id+'.png')});
+ nroData.items.forEach(item=>{const id=Number(item.iconID);if(item.iconID!=null&&Number.isFinite(id))paths.push('Icons/'+id+'.png')});
+ nroData.classes.forEach(cls=>(cls.skillTemplates||[]).forEach(skill=>{const id=Number(skill.iconId);if(skill.iconId!=null&&Number.isFinite(id))paths.push('Icons/'+id+'.png')}));
  const cache=await caches.open(DATA_CACHE_NAME),unique=[...new Set(paths)];
  let cursor=0,saved=0,failed=0;
  async function worker(){
