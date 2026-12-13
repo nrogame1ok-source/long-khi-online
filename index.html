@@ -505,27 +505,35 @@ function renderItemCatalog(query=''){
  const target=document.getElementById('itemCatalog');if(!target)return;
  const q=String(query||'').trim().toLocaleLowerCase('vi');
  const items=[...nroData.items].filter(item=>{
-  const text=[item.name,item.description,item.itemTemplateId,item.id,item.type,item.gender,item.level].map(v=>String(v??'')).join(' ').toLocaleLowerCase('vi');
-  return !q||text.includes(q);
+  const fields=['id','itemTemplateId','name','description','type','gender','level','strRequire','iconID','part','isUpToUp'];
+  return !q||fields.some(key=>String(item[key]??'').toLocaleLowerCase('vi').includes(q));
  });
  const esc=escapeHtml;
  const rows=items.map(item=>{
-  const id=item.itemTemplateId??item.id??'?';
-  const icon=Number(item.icon??item.iconID);
+  const id=item.id??item.itemTemplateId??'?';
+  const icon=Number(item.iconID);
   const iconHtml=Number.isFinite(icon)?'<img loading="lazy" src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="32" height="32" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   const facts=[];
-  for(const key of ['type','gender','level','part','icon','iconID','power','hp','mp','options']){
-   if(item[key]!==undefined&&item[key]!==null&&item[key]!=='')facts.push('<span>'+esc(key)+': '+esc(typeof item[key]==='object'?JSON.stringify(item[key]):item[key])+'</span>');
+  const labels={type:'Loại',gender:'Hành tinh/giới',level:'Cấp',strRequire:'Sức mạnh yêu cầu',iconID:'ID biểu tượng',part:'Part',isUpToUp:'Có thể xếp chồng'};
+  for(const key of Object.keys(labels)){
+   if(item[key]!==undefined&&item[key]!==null&&item[key]!=='')facts.push('<span>'+labels[key]+': '+esc(item[key])+'</span>');
   }
   return '<div class="slot" style="text-align:left">'+iconHtml+' <b>'+esc(item.name||('Vật phẩm #'+id))+'</b><small>ID: '+esc(id)+'</small><div>'+esc(item.description||'Không có mô tả trong dữ liệu.')+'</div><small>'+facts.join(' · ')+'</small></div>';
  }).join('');
  target.innerHTML='<p>Hiển thị '+items.length+'/'+nroData.items.length+' mẫu vật phẩm.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy vật phẩm phù hợp.</div>')+'</div>';
 }
+function renderItemOptionCatalog(query=''){
+ const target=document.getElementById('itemOptionCatalog');if(!target)return;
+ const q=String(query||'').trim().toLocaleLowerCase('vi');
+ const options=nroData.itemOptions.filter(option=>[option.id,option.type,option.name].some(v=>String(v??'').toLocaleLowerCase('vi').includes(q)));
+ const rows=options.map(option=>'<div class="slot" style="text-align:left"><b>'+escapeHtml(option.name||('Thuộc tính #'+option.id))+'</b><small>ID thuộc tính: '+escapeHtml(option.id)+' · Type: '+escapeHtml(option.type)+'</small></div>').join('');
+ target.innerHTML='<p>'+options.length+'/'+nroData.itemOptions.length+' định nghĩa thuộc tính. Đây là danh mục loại thuộc tính, không phải option đã gắn lên từng món đồ.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy thuộc tính.</div>')+'</div>';
+}
 function openPanel(name){let body=document.getElementById('panelBody');document.getElementById('panelTitle').textContent=name;let html='';if(name==='Nhân vật')html='<p>Chiến binh cấp <b>'+player.level+'</b></p><p>Sức mạnh: <b>'+player.power+'</b></p><p>HP: '+player.hp+'/'+player.maxHp+' · KI: '+Math.floor(player.ki)+'/'+player.maxKi+'</p><p>Xu: '+player.coin+'</p>';else if(name==='Hành trang'){
  html='<p><b>Vật phẩm hỗ trợ trong bản lưu:</b> Đậu hồi phục: '+bag.beans+' <button class="uiBtn" onclick="useBean()">Dùng 1 đậu</button> · Đá năng lượng: '+bag.stones+'</p>';
  html+='<p>Danh mục tra cứu bên dưới lấy trực tiếp từ toàn bộ ItemTemplates.json. Đây là mẫu vật phẩm trong dữ liệu, không đồng nghĩa nhân vật đang sở hữu.</p>';
  html+='<input id="itemSearch" class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm theo tên, mô tả hoặc ID..." oninput="renderItemCatalog(this.value)">';
- html+='<div id="itemCatalog"></div>';
+ html+='<div id="itemCatalog"></div><hr><p><b>Định nghĩa thuộc tính ItemOptionTemplates.json</b></p><input class="uiBtn" style="width:100%;text-align:left;margin:5px 0" placeholder="Tìm thuộc tính theo tên hoặc ID..." oninput="renderItemOptionCatalog(this.value)"><div id="itemOptionCatalog"></div>';
 }else if(name==='Kỹ năng'){
  const cls=getCurrentClass(),classes=nroData.classes,skills=cls?.skillTemplates||[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -547,7 +555,7 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'.png" width="64" height="48" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
   return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')">'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':'(Có thể đến)')+'</p>';
  }).join('');
-}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}document.getElementById('panelBody').innerHTML=html;if(name==='Hành trang')renderItemCatalog('');document.getElementById('window').style.display='block'}
+}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();html=npc?'<p><b>'+escapeHtml(npc.name)+'</b></p><p>'+escapeHtml((npc.menu||[]).flat().join(' · '))+'</p>':'<p>DataNRO có danh sách NPC toàn server nhưng Maps.json không chứa liên kết NPC theo bản đồ. Game không tự gán NPC để tránh sai dữ liệu.</p>';}document.getElementById('panelBody').innerHTML=html;if(name==='Hành trang'){renderItemCatalog('');renderItemOptionCatalog('');}document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(){toast('Chưa có dữ liệu NPC cửa hàng và giá bán chính thức; không tự tạo giao dịch.');}
 function upgradeGear(){toast('Chưa có công thức nâng cấp chính thức trong dữ liệu NRO đã nạp; không tự cộng chỉ số.');}
