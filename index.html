@@ -74,7 +74,7 @@ let mapIndex=0,monsters=[];
 const NRO_DATA_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/Server1/';
 const NRO_ASSET_BASE='https://electroheavenvn.github.io/DataNRO/TeaMobi/';
 const DATA_CACHE_NAME='longkhi-nro-data-v1';
-const nroData={maps:[],mobs:[],npcs:[],items:[],classes:[]},spriteCache={};
+const nroData={maps:[],mobs:[],npcs:[],items:[],itemOptions:[],classes:[],parts:[]},spriteCache={};
 function getSprite(path){
  const clean=String(path).split('/').filter(Boolean).join('/');
  const url=NRO_ASSET_BASE+clean;
@@ -97,9 +97,9 @@ async function readNroJson(file){
 }
 async function loadNroData(){
  try{
-  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','NClasses.json'];
+  const files=['Maps.json','MobTemplates.json','NpcTemplates.json','ItemTemplates.json','ItemOptionTemplates.json','NClasses.json','Parts.json'];
   const data=await Promise.all(files.map(readNroJson));
-  [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.classes]=data.map(v=>Array.isArray(v)?v:[]);
+  [nroData.maps,nroData.mobs,nroData.npcs,nroData.items,nroData.itemOptions,nroData.classes,nroData.parts]=data.map(v=>Array.isArray(v)?v:[]);
   const ordered=[...nroData.maps].filter(m=>Number.isFinite(Number(m.id))).sort((a,b)=>Number(a.id)-Number(b.id));
   if(ordered.length){
    maps=ordered.map(m=>({
@@ -116,7 +116,7 @@ async function loadNroData(){
   precacheNroAssets().catch(e=>console.warn('Asset cache:',e));
   const current=maps[mapIndex];
   document.getElementById('zone').textContent=current.name+' · ID '+(current.id??'?');
-  toast('Đã nạp data TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC');
+  toast('Đã nạp TeaMobi: '+nroData.maps.length+' map · '+nroData.mobs.length+' quái · '+nroData.npcs.length+' NPC · '+nroData.items.length+' vật phẩm');
  }catch(e){
   console.warn('DataNRO unavailable; giữ cache/dữ liệu dự phòng',e);
   spawn();
@@ -471,7 +471,12 @@ function openPanel(name){let body=document.getElementById('panelBody');document.
   const image=Number.isFinite(icon)?'<img src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="28" height="28" style="object-fit:contain" onerror="this.style.display=\'none\'">':'';
   return '<div class="slot">'+image+'<b>'+esc(sk.name)+'</b>'+esc(sk.description)+'<br>Điểm tối đa: '+esc(sk.maxPoint)+'<br>'+esc(sk.damInfo||'')+(lv?'<br>Sát thương: '+esc(lv.damage)+' · KI: '+esc(lv.manaUse)+'<br>Yêu cầu SM: '+esc(lv.powRequire)+' · Hồi: '+esc(lv.coolDown)+' ms':'')+'</div>';
  }).join(''):'<div class="slot">Chưa tải được NClasses.json</div>')+'</div>';
-}else if(name==='Nhiệm vụ')html='<p><b>Thử thách đầu tiên</b></p><p>Đánh bại 5 quái trong khu vực để mở đường sang Đồi Sương.</p><p>Tiến độ: '+Math.min(quest,5)+'/5 '+(quest>=5?'✓ Hoàn thành':'')+'</p><p>Phần thưởng: 100 EXP, 50 xu (đã nhận khi hoàn thành).</p>';else if(name==='Cửa hàng')html='<p>Xu hiện có: <b>'+player.coin+'</b></p><div class="slotgrid"><div class="slot"><b>Đậu hồi phục</b>20 xu<br><button class="uiBtn" onclick="buyItem(\'bean\')">Mua</button></div><div class="slot"><b>Đá năng lượng</b>40 xu<br><button class="uiBtn" onclick="buyItem(\'stone\')">Mua</button></div></div><p>Vật phẩm mua sẽ được cất trong hành trang.</p>';else if(name==='Bản đồ')html=maps.map((m,i)=>'<p><button class="uiBtn" onclick="travel('+i+')" '+(i>mapIndex+1?'disabled':'')+'>'+m.name+'</button> '+(i===mapIndex?'(Đang ở đây)':i===mapIndex+1?'(Khu kế tiếp)':'(Chưa mở)')+'</p>').join('');else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();const mob=nroData.mobs[0];html='<p><b>'+escapeHtml(npc?.name||'NPC')+':</b> Chào chiến binh!</p><p>Dữ liệu quái trong nguồn: '+escapeHtml(mob?.name||'chưa tải')+'. Hãy xem mục Nhiệm vụ để theo dõi tiến độ.</p>';}document.getElementById('panelBody').innerHTML=html;document.getElementById('window').style.display='block'}
+}else if(name==='Nhiệm vụ')html='<p><b>Thử thách đầu tiên</b></p><p>Đánh bại 5 quái trong khu vực để mở đường sang Đồi Sương.</p><p>Tiến độ: '+Math.min(quest,5)+'/5 '+(quest>=5?'✓ Hoàn thành':'')+'</p><p>Phần thưởng: 100 EXP, 50 xu (đã nhận khi hoàn thành).</p>';else if(name==='Cửa hàng')html='<p>Xu hiện có: <b>'+player.coin+'</b></p><div class="slotgrid"><div class="slot"><b>Đậu hồi phục</b>20 xu<br><button class="uiBtn" onclick="buyItem(\'bean\')">Mua</button></div><div class="slot"><b>Đá năng lượng</b>40 xu<br><button class="uiBtn" onclick="buyItem(\'stone\')">Mua</button></div></div><p>Vật phẩm mua sẽ được cất trong hành trang.</p>';else if(name==='Bản đồ'){
+ html=maps.map((m,i)=>{
+  const img=m.id!=null?'<img src="'+NRO_ASSET_BASE+'Maps/'+m.id+'_tile.png" width="64" height="48" style="object-fit:contain;vertical-align:middle">':'';
+  return '<p>'+img+' <button class="uiBtn" onclick="travel('+i+')" '+(i>mapIndex+1?'disabled':'')+'>'+escapeHtml(m.name)+'</button> <small>ID '+escapeHtml(m.id)+'</small> '+(i===mapIndex?'(Đang ở đây)':i===mapIndex+1?'(Khu kế tiếp)':'(Chưa mở)')+'</p>';
+ }).join('');
+}else if(name==='Đối thoại'){const npc=getCurrentNpcTemplate();const mob=nroData.mobs[0];html='<p><b>'+escapeHtml(npc?.name||'NPC')+':</b> Chào chiến binh!</p><p>Dữ liệu quái trong nguồn: '+escapeHtml(mob?.name||'chưa tải')+'. Hãy xem mục Nhiệm vụ để theo dõi tiến độ.</p>';}document.getElementById('panelBody').innerHTML=html;document.getElementById('window').style.display='block'}
 function closePanel(){document.getElementById('window').style.display='none'}
 function buyItem(type){const price=type==='bean'?20:40;if(player.coin<price){toast('Không đủ xu!');return}player.coin-=price;if(type==='bean')bag.beans++;else bag.stones++;saveGame();openPanel('Cửa hàng');toast(type==='bean'?'Đã mua Đậu hồi phục!':'Đã mua Đá năng lượng!')}
 function upgradeGear(i){const cost=20+gearLevels.reduce((a,b)=>a+b,0)*10;if(bag.stones<1){toast('Cần 1 đá năng lượng!');return}if(player.coin<cost){toast('Cần '+cost+' xu để nâng cấp!');return}bag.stones--;player.coin-=cost;gearLevels[i]++;player.power+=i===2?12:8;if(i<2){player.maxHp+=10;player.hp+=10}saveGame();openPanel('Hành trang');toast('Nâng cấp thành công! '+['Áo','Quần','Găng','Giày'][i]+' +'+gearLevels[i])}
