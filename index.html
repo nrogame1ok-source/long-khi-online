@@ -681,21 +681,16 @@ function renderMobCatalog(query=''){
 function renderItemCatalog(query=''){
  const target=document.getElementById('itemCatalog');if(!target)return;
  const q=String(query||'').trim().toLocaleLowerCase('vi');
- const items=[...nroData.items].filter(item=>{
+ const items=nroData.items.filter(item=>{
   const fields=['id','itemTemplateId','name','description','type','gender','level','strRequire','iconID','part','isUpToUp'];
   return !q||fields.some(key=>String(item[key]??'').toLocaleLowerCase('vi').includes(q));
  });
- const esc=escapeHtml;
  const rows=items.map(item=>{
-  const id=item.id??item.itemTemplateId??'?';
-  const icon=Number(item.iconID);
-  const iconHtml=Number.isFinite(icon)?'<img loading="lazy" src="'+NRO_ASSET_BASE+'Icons/'+icon+'.png" width="32" height="32" style="object-fit:contain;vertical-align:middle" onerror="this.style.display=\'none\'">':'';
-  const facts=[];
-  const labels={type:'Loại',gender:'Hành tinh/giới',level:'Cấp',strRequire:'Sức mạnh yêu cầu',iconID:'ID biểu tượng',part:'Part',isUpToUp:'Có thể xếp chồng'};
-  for(const key of Object.keys(labels)){
-   if(item[key]!==undefined&&item[key]!==null&&item[key]!=='')facts.push('<span>'+labels[key]+': '+esc(item[key])+'</span>');
-  }
-  return '<div class="slot" style="text-align:left">'+iconHtml+' <b>'+esc(item.name||('Vật phẩm #'+id))+'</b><small>ID: '+esc(id)+'</small><div>'+esc(item.description||'Không có mô tả trong dữ liệu.')+'</div><small>'+facts.join(' · ')+'</small></div>';
+  const id=item.id??item.itemTemplateId??'?',icon=Number(item.iconID),iconUrl=getIconUrl(icon);
+  const iconHtml=Number.isFinite(icon)&&iconUrl?'<img loading="lazy" src="'+iconUrl+'" width="32" height="32" style="object-fit:contain;vertical-align:middle" onerror="this.remove()">':'';
+  const facts=[],labels={type:'Loại',gender:'Hành tinh/giới',level:'Cấp',strRequire:'Sức mạnh yêu cầu',iconID:'ID biểu tượng',part:'Part',isUpToUp:'Có thể xếp chồng'};
+  for(const key of Object.keys(labels))if(item[key]!==undefined&&item[key]!==null&&item[key]!=='')facts.push('<span>'+labels[key]+': '+escapeHtml(item[key])+'</span>');
+  return '<div class="slot" style="text-align:left">'+iconHtml+' <b>'+escapeHtml(item.name||('Vật phẩm #'+id))+'</b><small>ID: '+escapeHtml(id)+'</small><div>'+escapeHtml(item.description||'Không có mô tả trong dữ liệu.')+'</div><small>'+facts.join(' · ')+'</small></div>';
  }).join('');
  target.innerHTML='<p>Hiển thị '+items.length+'/'+nroData.items.length+' mẫu vật phẩm.</p><div class="slotgrid">'+(rows||'<div class="slot">Không tìm thấy vật phẩm phù hợp.</div>')+'</div>';
 }
